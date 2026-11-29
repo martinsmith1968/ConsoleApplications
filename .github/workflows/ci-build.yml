@@ -192,7 +192,7 @@ jobs:
         Get-ChildItem "${{ env.BUILD_OUTPUTFOLDER }}" -recurse -File | select-object { $_.FullName }
 
     - name: Compress Artifact
-      uses: OctopusDeploy/create-zip-package-action@v3
+      uses: OctopusDeploy/create-zip-package-action@v4
       with:
         package_id: ${{ env.PROJECT_NAME }}.${{ env.BUILD_PLATFORM }}
         version: v${{ needs.setup.outputs.executable_version }}
