@@ -1,0 +1,124 @@
+{
+  "FileVersion": 2,
+  "Id": "c1d77c5b-bb71-62f5-2ad5-5704e661a743",
+  "Items": [
+    {
+      "Id": "954e47bb-9cb5-4b6c-91f5-214c242a37ac",
+      "Command": "DynamicText",
+      "Items": [
+        {
+          "Id": "197cf3b5-14d1-417e-8964-ceb72fbe770d",
+          "Command": "-t \"It is now {now:hh:mm}\""
+        },
+        {
+          "Id": "da19e511-4865-47a3-97f3-daca373a42da",
+          "Command": "-ti \"%COMPUTERNAME% Time Of Day\""
+        },
+        {
+          "Id": "bfe73a5e-b6aa-49bb-936c-15e4f3174abb",
+          "Command": "-tia Centre"
+        }
+      ]
+    },
+    {
+      "Id": "69bde005-ce1d-4033-8ec1-d6debed24cae",
+      "Command": "Default",
+      "Items": [
+        {
+          "Id": "b7dac975-40a7-4d13-968c-f067a90a4b7b",
+          "Command": "-t \"Hello World\""
+        },
+        {
+          "Id": "d494ac78-4448-49cd-920c-2a314ff538fb",
+          "Command": "-ti \"My App\""
+        },
+        {
+          "Id": "041ec3f7-f82f-4f05-a62f-6481c0b2616d",
+          "Command": "-l All"
+        },
+        {
+          "Id": "9fda4321-4cce-4238-be43-0f10a12c6f27",
+          "Command": "-m All"
+        },
+        {
+          "Id": "09a842cd-9e40-4615-8f83-ad06818d18a5",
+          "Command": "-bg Green"
+        },
+        {
+          "Id": "88e1cdba-1a51-4e4b-9ee4-675849eab172",
+          "Command": "-tt 1500"
+        },
+        {
+          "Id": "6bbb3daf-53b6-4756-b996-10c22cab5ffd",
+          "Command": "-hi 1"
+        },
+        {
+          "Id": "a25bda7e-e86d-404b-ab90-0e4ee82208a4",
+          "Command": "-s 8"
+        },
+        {
+          "Id": "89670e1e-2071-4827-9566-c7900c390433",
+          "Command": "-fg Auto"
+        },
+        {
+          "Id": "ca74276c-e824-40ca-aa09-3faba4cf3ea8",
+          "Command": "-tfn Consolas"
+        },
+        {
+          "Id": "33817cea-183f-4961-9317-3ea6401d4790",
+          "Command": "-tfs 16"
+        },
+        {
+          "Id": "ee7554a5-ea31-4859-b837-91edd14afbd4",
+          "Command": "-tifn \"Segoe UI\""
+        },
+        {
+          "Id": "bf8c0edd-da4e-4d98-9154-c61981ce57ae",
+          "Command": "-tifs 20"
+        }
+      ]
+    },
+    {
+      "Id": "bd0d22da-7366-4211-806d-45dc0f867de6",
+      "Command": "Gradient Text",
+      "Items": [
+        {
+          "Id": "86632521-8c77-497f-9d59-c878ccd9ee44",
+          "Command": "-t \"It is now {now:h:mm tt}\""
+        },
+        {
+          "Id": "b621488a-94cc-475f-a7b2-325b669015b7",
+          "Command": "-bgf Vertical"
+        },
+        {
+          "Id": "a7d6b79d-7a53-41c7-8205-8c1abcd815de",
+          "Command": "-snd Beep"
+        },
+        {
+          "Id": "5c0dd0cf-e144-411c-8b6b-c8fd8897c161",
+          "Command": "-snd \"C:\\Windows\\Media\\dm\\Windows Foreground.wav\""
+        },
+        {
+          "Id": "b5a75468-56a5-4d3c-b33a-26e281f28161",
+          "Command": "-bg Red:White"
+        },
+        {
+          "Id": "a9016408-6dc3-4499-9166-508fa5633da0",
+          "Command": "-w Auto"
+        },
+        {
+          "Id": "7f18a86a-61e8-4680-b821-f332d7453fe5",
+          "Command": "-hi 1"
+        },
+        {
+          "Id": "77cce582-32d2-419e-a92f-9e827206a3bf",
+          "Command": "-tfs 15"
+        },
+        {
+          "Id": "a1b72a78-dd0d-4e8f-aef3-3b51b7909ac5",
+          "Command": "-ta Centre"
+        }
+      ]
+    }
+  ]
+}
