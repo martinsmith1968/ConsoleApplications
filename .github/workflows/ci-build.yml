@@ -259,7 +259,7 @@ jobs:
         path: build
 
     - name: Build Changelog
-      uses: mikepenz/release-changelog-builder-action@v5
+      uses: mikepenz/release-changelog-builder-action@v6
       with:
         mode: ${{ needs.setup.outputs.changelog_mode }}
       env:
