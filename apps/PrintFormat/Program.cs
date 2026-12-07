@@ -17,7 +17,7 @@ public class Program
                 CommonCommandApp.Configure(config);
             });
 
-            return await app.RunAsync(args);
+            return await app.RunAsync(CommonCommandApp.ExpandArguments<PrintFormatCommand>(args));
         }
         catch (CommandRuntimeException ex)
         {

@@ -1,0 +1,198 @@
+using ConsoleApplications.Common.CommandLine;
+using Shouldly;
+
+namespace ConsoleApplications.Common.Tests.CommandLine;
+
+public sealed class ArgumentsFileExpanderTests : IDisposable
+{
+    private readonly string _root = Path.Combine(Path.GetTempPath(), "argsfiles-" + Guid.NewGuid().ToString("N"));
+    private readonly string _exeDir;
+    private readonly string _homeDir;
+    private readonly string _currentDir;
+
+    private static readonly CommandArgumentSchema Single = new(null, ["u"]);
+    private static readonly CommandArgumentSchema[] SingleCommand = [Single];
+    private static readonly CommandArgumentSchema[] MultiCommand = [new("month", ["u"]), new("year")];
+
+    public ArgumentsFileExpanderTests()
+    {
+        _exeDir = Directory.CreateDirectory(Path.Combine(_root, "exe")).FullName;
+        _homeDir = Directory.CreateDirectory(Path.Combine(_root, "home")).FullName;
+        _currentDir = Directory.CreateDirectory(Path.Combine(_root, "cwd")).FullName;
+    }
+
+    public void Dispose()
+    {
+        if (Directory.Exists(_root))
+            Directory.Delete(_root, true);
+    }
+
+    private ArgumentsFileExpander CreateExpander() => new("App", _exeDir, _homeDir, _currentDir);
+
+    private static void WriteFile(string directory, string name, params string[] lines)
+        => File.WriteAllLines(Path.Combine(directory, name), lines);
+
+    [Fact]
+    public void NoFiles_ReturnsArgumentsUnchanged()
+    {
+        CreateExpander().Expand(["-a", "1"], SingleCommand).ShouldBe(["-a", "1"]);
+    }
+
+    [Fact]
+    public void FileOptions_AreAddedBeforeCommandLine()
+    {
+        WriteFile(_exeDir, "App.options", "-t 600", "-hlc \"=\"");
+
+        CreateExpander().Expand(["-x", "1"], SingleCommand)
+            .ShouldBe(["-t", "600", "-hlc", "=", "-x", "1"]);
+    }
+
+    [Fact]
+    public void FilesLoadInOrder_ExeThenHomeThenCurrent()
+    {
+        WriteFile(_exeDir, "App.options", "-a exe");
+        WriteFile(_homeDir, "App.options", "-a home");
+        WriteFile(_currentDir, "App.options", "-a cwd");
+
+        CreateExpander().Expand([], SingleCommand)
+            .ShouldBe(["-a", "exe", "-a", "home", "-a", "cwd"]);
+    }
+
+    [Fact]
+    public void IgnoreDefault_SkipsExeAndHomeFiles()
+    {
+        WriteFile(_exeDir, "App.options", "-a exe");
+        WriteFile(_homeDir, "App.options", "-a home");
+        WriteFile(_currentDir, "App.options", "-a cwd");
+
+        CreateExpander().Expand(["-@"], SingleCommand)
+            .ShouldBe(["-a", "cwd", "--ignore-default-arguments-file"]);
+    }
+
+    [Fact]
+    public void IgnoreLocal_SkipsCurrentFolderFile()
+    {
+        WriteFile(_exeDir, "App.options", "-a exe");
+        WriteFile(_currentDir, "App.options", "-a cwd");
+
+        CreateExpander().Expand(["--ignore-local-arguments-file"], SingleCommand)
+            .ShouldBe(["-a", "exe", "--ignore-local-arguments-file"]);
+    }
+
+    [Fact]
+    public void ShortIgnoreOptions_AreTranslatedToLongNames()
+    {
+        CreateExpander().Expand(["-@", "-$"], SingleCommand)
+            .ShouldBe(["--ignore-default-arguments-file", "--ignore-local-arguments-file"]);
+    }
+
+    [Fact]
+    public void SameFolderForExeAndCurrent_LoadsFileOnce()
+    {
+        WriteFile(_exeDir, "App.options", "-a exe");
+        var expander = new ArgumentsFileExpander("App", _exeDir, _homeDir, _exeDir);
+
+        expander.Expand([], SingleCommand).ShouldBe(["-a", "exe"]);
+    }
+
+    [Fact]
+    public void FilePositional_FillsMissingCommandLinePositional()
+    {
+        WriteFile(_exeDir, "App.options", "\"Pls wait\"", "-t 600");
+
+        CreateExpander().Expand([], SingleCommand)
+            .ShouldBe(["-t", "600", "Pls wait"]);
+    }
+
+    [Fact]
+    public void CommandLinePositional_OverridesFilePositional()
+    {
+        WriteFile(_exeDir, "App.options", "\"Pls wait\"", "-t 600");
+
+        CreateExpander().Expand(["Hurry"], SingleCommand)
+            .ShouldBe(["-t", "600", "Hurry"]);
+    }
+
+    [Fact]
+    public void OptionValue_IsNotCountedAsPositional()
+    {
+        WriteFile(_exeDir, "App.options", "filepos");
+
+        // -x takes a value, so "1" isn't a positional and the file one still applies
+        CreateExpander().Expand(["-x", "1"], SingleCommand)
+            .ShouldBe(["-x", "1", "filepos"]);
+    }
+
+    [Fact]
+    public void FlagOption_DoesNotConsumeFollowingPositional()
+    {
+        WriteFile(_exeDir, "App.options", "filepos");
+
+        // -u is a flag, so "cmdpos" is a positional and overrides the file one
+        CreateExpander().Expand(["-u", "cmdpos"], SingleCommand)
+            .ShouldBe(["-u", "cmdpos"]);
+    }
+
+    [Fact]
+    public void MultiCommand_UsesCommandSpecificFileName_AndInsertsAfterCommand()
+    {
+        WriteFile(_exeDir, "App.month.options", "-y 2020");
+        WriteFile(_exeDir, "App.year.options", "-y 1999");
+        WriteFile(_exeDir, "App.options", "-y 1");
+
+        CreateExpander().Expand(["month", "-m", "2"], MultiCommand)
+            .ShouldBe(["month", "-y", "2020", "-m", "2"]);
+    }
+
+    [Fact]
+    public void MultiCommand_UnknownCommand_IsLeftAlone()
+    {
+        WriteFile(_exeDir, "App.month.options", "-y 2020");
+
+        CreateExpander().Expand(["bogus"], MultiCommand).ShouldBe(["bogus"]);
+    }
+
+    [Fact]
+    public void IncludeFile_IsExpandedInPlace()
+    {
+        WriteFile(_currentDir, "extra.txt", "-y 1999", "\"two words\"");
+
+        CreateExpander().Expand(["-m", "2", "@extra.txt"], SingleCommand)
+            .ShouldBe(["-m", "2", "-y", "1999", "two words"]);
+    }
+
+    [Fact]
+    public void IncludeFile_Missing_Throws()
+    {
+        Should.Throw<FileNotFoundException>(() => CreateExpander().Expand(["@nope.txt"], SingleCommand));
+    }
+
+    [Theory]
+    [InlineData("-h")]
+    [InlineData("-?")]
+    [InlineData("--help")]
+    [InlineData("--version")]
+    public void HelpAndVersion_SkipExpansion(string option)
+    {
+        WriteFile(_exeDir, "App.options", "-a exe");
+
+        CreateExpander().Expand([option], SingleCommand).ShouldBe([option]);
+    }
+
+    [Fact]
+    public void BlankLines_AreIgnored()
+    {
+        WriteFile(_exeDir, "App.options", "", "  -a 1  ", "   ");
+
+        CreateExpander().Expand([], SingleCommand).ShouldBe(["-a", "1"]);
+    }
+
+    [Theory]
+    [InlineData("App", null, "App.options")]
+    [InlineData("App", "", "App.options")]
+    [InlineData("App", "get", "App.get.options")]
+    public void GetFileName_Variants(string app, string? command, string expected)
+    {
+        ArgumentsFileExpander.GetFileName(app, command).ShouldBe(expected);
+    }
+}

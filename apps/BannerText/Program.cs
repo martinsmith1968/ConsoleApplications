@@ -19,7 +19,7 @@ internal class Program
                 CommonCommandApp.Configure(config);
             });
 
-            return await app.RunAsync(args);
+            return await app.RunAsync(CommonCommandApp.ExpandArguments<BannerTextCommand>(args));
         }
         catch (CommandRuntimeException ex)
         {

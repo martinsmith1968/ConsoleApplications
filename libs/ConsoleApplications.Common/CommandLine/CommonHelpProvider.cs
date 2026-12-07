@@ -166,7 +166,9 @@ public class CommonHelpProvider : HelpProvider
                     ? null
                     : option.DefaultValue?.Value;
 
-                var row = new OptionRow(option.ShortNames, option.LongNames, option.ValueName, option.ValueIsOptional, option.IsRequired, option.Description, defaultValue);
+                var shortNames = option.ShortNames.Concat(GetExtraShortNames(option)).ToList();
+
+                var row = new OptionRow(shortNames, option.LongNames, option.ValueName, option.ValueIsOptional, option.IsRequired, option.Description, defaultValue);
 
                 var isCommon = option.LongNames.Any(n => commonOptionNames.Contains(n, StringComparer.Ordinal));
 
@@ -190,6 +192,16 @@ public class CommonHelpProvider : HelpProvider
         }
 
         return [.. userRows, .. commonRows, .. builtInRows];
+    }
+
+    /// <summary>The <c>-@</c> / <c>-$</c> aliases are handled by <see cref="ArgumentsFileExpander"/>, not Spectre, so are added here for display.</summary>
+    private static IEnumerable<string> GetExtraShortNames(ICommandOption option)
+    {
+        if (option.LongNames.Contains(CommonCommandSettings.IgnoreDefaultArgumentsFileOptionName))
+            yield return CommonCommandSettings.IgnoreDefaultArgumentsFileShortName;
+
+        if (option.LongNames.Contains(CommonCommandSettings.IgnoreLocalArgumentsFileOptionName))
+            yield return CommonCommandSettings.IgnoreLocalArgumentsFileShortName;
     }
 
     private string BuildOptionNamesMarkup(OptionRow row)
@@ -270,6 +282,23 @@ public class CommonHelpProvider : HelpProvider
                 result.Add(new Markup($"    {note.EscapeMarkup()}"));
                 result.Add(Text.NewLine);
             }
+        }
+
+        var target = command ?? model.DefaultCommand;
+        if (target is not null && !target.IsBranch)
+        {
+            var headerStyle = _helpProviderStyles?.Options?.Header ?? Style.Plain;
+            var fileName = ArgumentsFileExpander.GetFileName(CommonCommandApp.GetApplicationName(), target.IsDefaultCommand ? null : target.Name);
+
+            result.Add(Text.NewLine);
+            result.Add(new Markup("OPTIONS FILES:", headerStyle));
+            result.Add(Text.NewLine);
+            result.Add(new Markup($"    Defaults can be set in {fileName.EscapeMarkup()}, read from the application folder,"));
+            result.Add(Text.NewLine);
+            result.Add(new Markup("    then your home folder, then the current folder. Later values override earlier ones,"));
+            result.Add(Text.NewLine);
+            result.Add(new Markup("    and the command line overrides all. Use @filename to read arguments from a file."));
+            result.Add(Text.NewLine);
         }
 
         result.AddRange(base.GetFooter(model, command));

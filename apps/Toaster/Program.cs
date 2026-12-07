@@ -27,7 +27,7 @@ internal class Program
             // Must stay synchronous: an awaited RunAsync would resume on a thread-pool
             // thread (no SynchronizationContext in a console app), losing STA-ness
             // before the WPF Window gets created.
-            return app.Run(args);
+            return app.Run(CommonCommandApp.ExpandArguments<ToastCommand>(args));
         }
         catch (CommandRuntimeException ex)
         {

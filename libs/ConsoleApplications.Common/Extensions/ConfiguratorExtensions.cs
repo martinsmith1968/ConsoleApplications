@@ -1,3 +1,4 @@
+using ConsoleApplications.Common.CommandLine;
 using ConsoleApplications.Common.Interfaces;
 using DNX.Extensions.Strings;
 using Spectre.Console.Cli;
@@ -11,6 +12,8 @@ public static class ConfiguratorExtensions
     {
         var name = T.GetCommandName()
             .CoalesceNullOrEmptyWith(typeof(T).Name);
+
+        CommonCommandApp.RegisterCommand(name, typeof(T));
 
         var commandConfigurator = configurator.AddCommand<T>(name);
 

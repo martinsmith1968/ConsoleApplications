@@ -17,7 +17,7 @@ internal class Program
                 CommonCommandApp.Configure(config);
             });
 
-            return await app.RunAsync(args);
+            return await app.RunAsync(CommonCommandApp.ExpandArguments<SpecialFoldersCommand>(args));
         }
         catch (CommandRuntimeException ex)
         {

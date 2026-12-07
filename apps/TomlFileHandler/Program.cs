@@ -23,7 +23,7 @@ internal class Program
                 CommonCommandApp.Configure(config);
             });
 
-            return await app.RunAsync(args);
+            return await app.RunAsync(CommonCommandApp.ExpandArguments(args));
         }
         catch (ReturnCodeException e)
         {

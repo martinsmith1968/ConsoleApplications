@@ -21,7 +21,7 @@ internal class Program
                 }
             );
 
-            return await app.RunAsync(args);
+            return await app.RunAsync(CommonCommandApp.ExpandArguments(args));
         }
         catch (Exception e)
         {

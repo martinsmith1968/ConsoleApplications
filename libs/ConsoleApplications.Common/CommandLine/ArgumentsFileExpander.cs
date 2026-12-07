@@ -1,0 +1,242 @@
+namespace ConsoleApplications.Common.CommandLine;
+
+/// <summary>
+/// Expands a command line with arguments read from <c>.options</c> files.
+/// </summary>
+/// <remarks>
+/// Mirrors the options file handling of the C++ console applications. For an app called <c>App</c>
+/// (and, for multi-command apps, a command called <c>cmd</c>) the following files are loaded, in order,
+/// with later values overriding earlier ones:
+/// <list type="number">
+/// <item><description><c>App.options</c> / <c>App.cmd.options</c> in the folder the application runs from</description></item>
+/// <item><description>The same file name in the user's home folder</description></item>
+/// <item><description>The same file name in the current folder</description></item>
+/// <item><description>The command line itself (which may include <c>@filename</c> arguments)</description></item>
+/// </list>
+/// The first two are the "default" files (skipped by <c>-@</c> / <c>--ignore-default-arguments-file</c>); the
+/// last is the "local" file (skipped by <c>-$</c> / <c>--ignore-local-arguments-file</c>).
+/// File format: one argument per line - either a positional value (quoted with <c>"</c> if it contains
+/// whitespace), or an option name followed by whitespace and its value.
+/// </remarks>
+public sealed class ArgumentsFileExpander
+{
+    public const string FileExtension = "options";
+
+    private static readonly string[] IgnoreDefaultNames = ["--" + CommonCommandSettings.IgnoreDefaultArgumentsFileOptionName, "-" + CommonCommandSettings.IgnoreDefaultArgumentsFileShortName];
+    private static readonly string[] IgnoreLocalNames = ["--" + CommonCommandSettings.IgnoreLocalArgumentsFileOptionName, "-" + CommonCommandSettings.IgnoreLocalArgumentsFileShortName];
+    private static readonly string[] HelpAndVersionNames = ["-h", "-?", "--help", "--version"];
+
+    private readonly string _applicationName;
+    private readonly string _executableDirectory;
+    private readonly string _homeDirectory;
+    private readonly string _currentDirectory;
+
+    public ArgumentsFileExpander(
+        string applicationName,
+        string? executableDirectory = null,
+        string? homeDirectory = null,
+        string? currentDirectory = null)
+    {
+        _applicationName = applicationName;
+        _executableDirectory = executableDirectory ?? AppContext.BaseDirectory;
+        _homeDirectory = homeDirectory ?? Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        _currentDirectory = currentDirectory ?? Directory.GetCurrentDirectory();
+    }
+
+    public static string GetFileName(string applicationName, string? commandName)
+    {
+        return string.IsNullOrWhiteSpace(commandName)
+            ? $"{applicationName}.{FileExtension}"
+            : $"{applicationName}.{commandName}.{FileExtension}";
+    }
+
+    /// <summary>The candidate files, in the order they are loaded (existing or not).</summary>
+    public IReadOnlyList<FileInfo> GetCandidateFiles(string? commandName, bool ignoreDefault = false, bool ignoreLocal = false)
+    {
+        var fileName = GetFileName(_applicationName, commandName);
+        var files = new List<FileInfo>();
+
+        void Add(string directory)
+        {
+            if (string.IsNullOrWhiteSpace(directory))
+                return;
+
+            var file = new FileInfo(Path.Combine(directory, fileName));
+            if (!files.Any(f => string.Equals(f.FullName, file.FullName, StringComparison.OrdinalIgnoreCase)))
+                files.Add(file);
+        }
+
+        if (!ignoreDefault)
+        {
+            Add(_executableDirectory);
+            Add(_homeDirectory);
+        }
+
+        if (!ignoreLocal)
+            Add(_currentDirectory);
+
+        return files;
+    }
+
+    public string[] Expand(string[] args, IReadOnlyCollection<CommandArgumentSchema> commands)
+    {
+        args = args.Select(TranslateShortIgnoreOption).ToArray();
+
+        if (commands.Count == 0 || args.Any(a => HelpAndVersionNames.Contains(a, StringComparer.Ordinal)))
+            return args;
+
+        var commandLine = ExpandIncludes(args);
+
+        // Work out which command (if any) the command line is for
+        CommandArgumentSchema? schema;
+        var commandIndex = -1;
+
+        if (commands.FirstOrDefault(c => c.Name is null) is { } defaultSchema)
+        {
+            schema = defaultSchema;
+        }
+        else
+        {
+            commandIndex = Array.FindIndex(commandLine, t => !IsOption(t));
+            schema = commandIndex < 0
+                ? null
+                : commands.FirstOrDefault(c => string.Equals(c.Name, commandLine[commandIndex], StringComparison.Ordinal));
+
+            if (schema is null)
+                return commandLine;
+        }
+
+        var ignoreDefault = commandLine.Any(t => IgnoreDefaultNames.Contains(t, StringComparer.Ordinal));
+        var ignoreLocal = commandLine.Any(t => IgnoreLocalNames.Contains(t, StringComparer.Ordinal));
+
+        // Load the files - options simply accumulate (the parser takes the last value of a repeated option),
+        // positionals are overridden by position
+        var fileOptions = new List<string>();
+        var filePositionals = new List<string>();
+
+        foreach (var file in GetCandidateFiles(schema.Name, ignoreDefault, ignoreLocal).Where(f => f.Exists))
+        {
+            var positionalIndex = 0;
+
+            foreach (var entry in ParseLines(File.ReadAllLines(file.FullName)))
+            {
+                if (entry.IsOption)
+                {
+                    fileOptions.AddRange(entry.Tokens);
+                    continue;
+                }
+
+                if (positionalIndex < filePositionals.Count)
+                    filePositionals[positionalIndex] = entry.Tokens[0];
+                else
+                    filePositionals.Add(entry.Tokens[0]);
+
+                positionalIndex++;
+            }
+        }
+
+        // Positionals on the command line take precedence over those from files, by position
+        var commandLinePositionalCount = CountPositionals(commandLine, commandIndex, schema);
+
+        var result = new List<string>();
+        result.AddRange(commandLine.Take(commandIndex + 1));
+        result.AddRange(fileOptions);
+        result.AddRange(commandLine.Skip(commandIndex + 1));
+        result.AddRange(filePositionals.Skip(commandLinePositionalCount));
+
+        return result.ToArray();
+    }
+
+    /// <summary>Replaces any <c>@filename</c> arguments with the arguments read from that file.</summary>
+    private string[] ExpandIncludes(string[] args)
+    {
+        var result = new List<string>();
+
+        foreach (var arg in args)
+        {
+            if (arg.Length <= 1 || arg[0] != '@')
+            {
+                result.Add(arg);
+                continue;
+            }
+
+            var path = Path.GetFullPath(arg[1..], _currentDirectory);
+            if (!File.Exists(path))
+                throw new FileNotFoundException($"Arguments file not found: {path}", path);
+
+            result.AddRange(ParseLines(File.ReadAllLines(path)).SelectMany(e => e.Tokens));
+        }
+
+        return result.ToArray();
+    }
+
+    private static int CountPositionals(string[] tokens, int commandIndex, CommandArgumentSchema schema)
+    {
+        var count = 0;
+
+        for (var i = 0; i < tokens.Length; i++)
+        {
+            if (i == commandIndex)
+                continue;
+
+            var token = tokens[i];
+            if (!IsOption(token))
+            {
+                count++;
+                continue;
+            }
+
+            var hasInlineValue = token.IndexOfAny(['=', ':']) >= 0;
+            var name = token.TrimStart('-');
+            var takesValue = !hasInlineValue && !schema.FlagOptions.Contains(name);
+
+            if (takesValue && i + 1 < tokens.Length && !IsOption(tokens[i + 1]))
+                i++;
+        }
+
+        return count;
+    }
+
+    /// <summary>Spectre can't define <c>-@</c> / <c>-$</c> itself, so they are mapped to the long option names.</summary>
+    private static string TranslateShortIgnoreOption(string token) => token switch
+    {
+        "-" + CommonCommandSettings.IgnoreDefaultArgumentsFileShortName => IgnoreDefaultNames[0],
+        "-" + CommonCommandSettings.IgnoreLocalArgumentsFileShortName => IgnoreLocalNames[0],
+        _ => token
+    };
+
+    private static bool IsOption(string token)
+    {
+        return token.Length > 1 && token[0] == '-' && !char.IsDigit(token[1]);
+    }
+
+    private sealed record Entry(bool IsOption, string[] Tokens);
+
+    private static IEnumerable<Entry> ParseLines(IEnumerable<string> lines)
+    {
+        foreach (var raw in lines)
+        {
+            var line = raw.Trim();
+            if (line.Length == 0)
+                continue;
+
+            if (!IsOption(line))
+            {
+                yield return new Entry(false, [Unquote(line)]);
+                continue;
+            }
+
+            var split = line.IndexOfAny([' ', '\t']);
+            yield return split < 0
+                ? new Entry(true, [line])
+                : new Entry(true, [line[..split], Unquote(line[(split + 1)..].Trim())]);
+        }
+    }
+
+    private static string Unquote(string value)
+    {
+        return value.Length >= 2 && value[0] == '"' && value[^1] == '"'
+            ? value[1..^1]
+            : value;
+    }
+}

@@ -17,7 +17,7 @@ internal class Program
                 CommonCommandApp.Configure(config);
             });
 
-            return await app.RunAsync(args);
+            return await app.RunAsync(CommonCommandApp.ExpandArguments<IniFileHandlerCommand>(args));
         }
         catch (CommandRuntimeException ex)
         {

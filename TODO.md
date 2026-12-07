@@ -30,13 +30,13 @@ System.CommandLine.
 
 - [x] Spectre Console option ordering (`CommonHelpProvider.GetOptionRows`)
   - Command's own options first, then `--ignore-default / local-arguments-file`, then `-h|--help` / `--version` last
-  - `-?` is shown as a help alias (Spectre already accepted it); `-@` / `-$` are not implemented, see options-file item below
+  - `-?` is shown as a help alias (Spectre already accepted it); `-@` / `-$` are the ignore-file aliases
 - [x] Help grid is padded to full width (`TrimTrailingWhitespaceRenderable` strips trailing padding)
-- [ ] Implement --ignore-default / local (options exist on `CommonCommandSettings`, nothing reads arguments files yet)
+- [x] Arguments files implemented (`ArgumentsFileExpander`): `<app>[.<command>].options` from exe folder, home folder, current folder, then the command line (`@file` supported); `-@` / `--ignore-default-arguments-file` skips exe+home, `-$` / `--ignore-local-arguments-file` skips current folder
+  - Known limits: repeated array options append rather than override; `-@`/`-$` are translated by the expander because Spectre only allows letter short names
 - [ ] Remaining gaps against original parser requirements
   - Negatable booleans (e.g. `-u-`)
   - `-!` for version output
-  - `-@` / `-$` for options-file overriding
 - [ ] Push `task/app-alignment` / raise a PR (3 local commits, no upstream) and confirm `ci-build.yml` passes after the Ookii removal
 
 ### TomlFileHandler
