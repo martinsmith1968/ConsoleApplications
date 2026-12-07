@@ -4,57 +4,27 @@
 
 ### Library Evaluation and Selection
 
-- [ ] Determine which Argument parsing library to use
-  - SpectreConsole doesn't quite seem to fit the bill
-  - Consider:
-    - Discussion: https://softwarerecs.stackexchange.com/questions/76953/which-c-command-line-parser-library-should-i-use
-    - https://github.com/natemcmaster/CommandLineUtils
-    - https://github.com/Tyrrrz/CliFx
-    - https://github.com/bilal-fazlani/commanddotnet
-    - https://github.com/commandlineparser/commandline
-    - Discussion: https://www.reddit.com/r/csharp/comments/shifxh/whats_your_favorite_command_line_arg_parser/
-  - Requirements
-    - Simple mechanism for structuring single command arguments
-      - Prefer Attributes, Fluent builder API aligns with CPP project
-    - Supports multiple commands easily in structure separated way
-    - Argument parsing from `main` is straightforward, simple and easy to read
-      - Supports exception handling with output control and optional usage output
-    - Help output aligns with CPP, or is configurable to be output that way
-      - Can be invoked via `-?` or `--help`
-    - Supports (or can be made to support) argument / option files
-      - Supports `-@` and/or `-$` for options file overriding (as per CPP)
-    - Supports version output via argument
-      - CPP uses `-!`
-    - Boolean options can be negated (when default is `True`)
-      - E.g. `-u Uppercase` with a default `True` can be specified as `-u-` to force Lowercase
+- [x] Argument parsing library selected: **Spectre.Console.Cli**
+  - All apps are now on it (see [CommandLineLibraries.md](CommandLineLibraries.md))
+  - Shared setup lives in `ConsoleApplications.Common` (`CommonCommandApp`, `CommonCommandSettings`, `CommonHelpProvider`)
+  - Ookii.CommandLine is now only referenced by its spike
+  - Remaining gaps against the original requirements are tracked under Fixes below
+    (options-file overriding, help option ordering, negatable booleans, `-!` version output)
 
-#### Evaluation
-
-- Single Command structure
-  - Accept:
-    - string[]
-    - Enum
-    -
+#### Evaluation (historical)
 
 ##### Ookii.Commandline
 
 - Rating: **40%**
 - [Notes](spikes/Ookii.CommandLine.Spike.SingleCommand/notes.md)
 
-##### SpectreConsole.cli
-
 ##### CommandlineParser
 
 - Rating: **10%**
 - [Notes](spikes/CommandLineParser.Spike.SingleCommand/notes.md)
 
-##### CommandLineUtils (NateMcMaster)
-
-##### CliFx
-
-##### CommandDotNet (BilalFazlani)
-
-##### System.Commandline
+Not evaluated (superseded by the Spectre.Console.Cli decision): CommandLineUtils, CliFx, CommandDotNet,
+System.CommandLine.
 
 ### Fixes
 

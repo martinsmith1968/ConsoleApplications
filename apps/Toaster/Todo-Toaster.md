@@ -5,12 +5,10 @@ title alignment all work and were smoke-tested (stacking across instances, 4 cor
 parsing, invalid-argument errors, host exit after expiry). The solution builds with 0 errors. Nothing here has
 been tested by eye beyond pixel/rect checks.
 
-Arguments (current): `Text` (positional, `-t`), `-Title` (`-ti`), `-TimeoutSeconds` (`-s`),
-`-TextAlignment` (`-ta`), `-TitleAlignment` (`-tia`), `-Location` (`-l`), `-Monitor` (`-m`),
-`-BackgroundColour` (`-bg`), `-ForegroundColour` (`-fg`, default `Auto`).
-
-**Uncommitted:** foreground colour, alignment options, `TextAlignmentType.cs` and this
-file are not yet committed (last commit: `f491501`).
+Arguments are defined in `Commands/ToastCommand.cs` (Spectre.Console.Cli): `<text>` (positional), then
+options such as `--ti|--Title`, `-s|--TimeoutSeconds`, `--ta|--TextAlignment`, `--tia|--TitleAlignment`,
+`-l|--Location`, `-m|--Monitor`, `--bg|--BackgroundColour`, `--fg|--ForegroundColour` (default `Auto`), plus
+fill style, transition, indent, width, sound and font options. See that file or `--help` for the full list.
 
 ## Not yet verified
 
@@ -58,12 +56,12 @@ file are not yet committed (last commit: `f491501`).
       cmd/PowerShell the process returns immediately (GUI app), so output can interleave with the next prompt,
       and the exit code isn't seen unless the caller waits (`start /wait`, `Start-Process -Wait`). `-?` /
       `--help` output has not been tested.
-- [x] **`Arguments.cs` tidy-ups.** Both `Description` typos are fixed ("Monitor for where the Toast popup
-      shows"; foreground description now just says "Text" instead of the misleading "Message Text"), and
-      `Arguments` is now `partial` with `[GeneratedParser]`, clearing the OCL0040 warning (0 warnings on build).
+- [x] **Argument tidy-ups.** Both `Description` typos are fixed ("Monitor for where the Toast popup
+      shows"; foreground description now just says "Text" instead of the misleading "Message Text"). The
+      arguments have since moved from Ookii.CommandLine to Spectre.Console.Cli (`ToastCommand.Settings`).
 - [x] **`Centre` only.** Fixed: `AlternateSpellingEnumConverter` + `AlternateSpellings` accept `Center` (and any
       case variant) for every enum argument, mapping it to the canonical `Centre` before normal enum parsing;
-      a truly invalid value still gets Ookii's usual "must be one of the following values" error. Add more
+      a truly invalid value still gets the parser's usual "invalid value" error. Add more
       entries to `AlternateSpellings.Map` if other spelling variants come up.
 - [x] **Unused `using System.Drawing;`** in `Arguments.cs` (harmless).
 - [x] **Colour names.** Decided: restrict to non-system colours. `ColourParser.TryParse` now rejects any
@@ -95,12 +93,8 @@ file are not yet committed (last commit: `f491501`).
 
 ## Housekeeping noticed elsewhere in the repo
 
-- [ ] `TomlFileHandler.Tests` is still on older test packages (`Microsoft.NET.Test.Sdk` 17.12.0, `xunit` 2.9.2,
-      `xunit.runner.visualstudio` 2.8.2) than the other test projects.
+- [x] `TomlFileHandler.Tests` is now on the same test package versions as the other test projects.
 - [x] Apps still reference `Microsoft.Extensions.DependencyInjection` 9.0.0 while `ConsoleApplications.Common`
       resolves 10.0.x; Toaster dropped its direct references for this reason (NU1605). The same tidy-up applies to
-      the other apps. All in-solution apps now reference `10.0.15`, matching `ConsoleApplications.Common`;
-      only `BannerText` and `VarList` (outside the solution, see below) are still on `9.0.0`.
-- [ ] `BannerText` and `VarList` were backfilled with settings from the deleted `Directory.Build.props`, and
-      `BannerText` needed a `TriState` fix for Ookii 5; both were only built standalone, and they are outside
-      the solution.
+      the other apps. All apps now reference `10.0.15` (or none directly), matching `ConsoleApplications.Common`.
+- [x] `BannerText` and `VarList` are now in the solution, built with it, and converted to Spectre.Console.Cli.
