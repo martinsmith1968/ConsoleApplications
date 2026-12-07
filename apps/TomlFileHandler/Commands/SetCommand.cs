@@ -1,34 +1,38 @@
 using System.ComponentModel;
-using Ookii.CommandLine;
-using Ookii.CommandLine.Commands;
+using ConsoleApplications.Common.Interfaces;
+using Spectre.Console;
+using Spectre.Console.Cli;
 using TomlFileHandler.Services;
 
 namespace TomlFileHandler.Commands;
 
-[GeneratedParser]
-[Command("SET")]
 [Description("Set a value in a TOML file")]
-internal partial class SetCommand : BaseTOMLValueCommand
+public sealed class SetCommand : Command<SetCommand.Settings>, ICustomCommand
 {
-    [CommandLineArgument(IsRequired = true)]
-    [Description("The value to set")]
-    [Alias("v")]
-    public string Value { get; set; } = string.Empty;
+    public static string GetCommandName() => "set";
 
-    public override void Validate()
+    public sealed class Settings : TomlValueSettings
     {
-        base.Validate();
+        [Description("The value to set")]
+        [CommandOption("-v|--Value", isRequired: true)]
+        public string Value { get; set; } = string.Empty;
 
-        if (ValueIndex is < 0)
-            throw new ArgumentOutOfRangeException(nameof(ValueIndex), "Must be 0 or greater");
+        public override ValidationResult Validate()
+        {
+            return ValueIndex is < 0
+                ? ValidationResult.Error($"{nameof(ValueIndex)} must be 0 or greater")
+                : base.Validate();
+        }
     }
 
-    public override void Execute()
+    public override int Execute(CommandContext context, Settings settings, CancellationToken cancellationToken)
     {
-        var table = TommyTOMLFileService.ReadFile(FileNameInfo.FullName);
+        var table = TommyTOMLFileService.ReadFile(settings.FileNameInfo.FullName);
 
-        TommyTOMLFileService.SetTomlValue(table, SectionName, KeyName, ValueIndex, Value);
+        TommyTOMLFileService.SetTomlValue(table, settings.SectionName, settings.KeyName, settings.ValueIndex, settings.Value);
 
-        TommyTOMLFileService.WriteFile(table, FileNameInfo.FullName);
+        TommyTOMLFileService.WriteFile(table, settings.FileNameInfo.FullName);
+
+        return 0;
     }
 }

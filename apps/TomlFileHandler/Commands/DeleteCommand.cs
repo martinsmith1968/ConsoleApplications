@@ -1,16 +1,20 @@
-using Ookii.CommandLine.Commands;
-using Ookii.CommandLine;
 using System.ComponentModel;
+using ConsoleApplications.Common.Interfaces;
+using Spectre.Console.Cli;
 
 namespace TomlFileHandler.Commands;
 
-[GeneratedParser]
-[Command("DELETE")]
 [Description("Delete a Section or Value from a TOML file")]
-public partial class DeleteCommand : BaseTOMLSectionCommand
+public sealed class DeleteCommand : Command<DeleteCommand.Settings>, ICustomCommand
 {
+    public static string GetCommandName() => "delete";
+
+    public sealed class Settings : TomlSectionSettings
+    {
+    }
+
     // TODO
-    public override void Execute()
+    public override int Execute(CommandContext context, Settings settings, CancellationToken cancellationToken)
     {
         throw new NotImplementedException();
     }

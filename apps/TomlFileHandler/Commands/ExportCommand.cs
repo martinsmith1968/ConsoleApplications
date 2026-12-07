@@ -1,33 +1,29 @@
 using System.ComponentModel;
-using Ookii.CommandLine;
-using Ookii.CommandLine.Commands;
+using ConsoleApplications.Common.Interfaces;
+using Spectre.Console.Cli;
 
 namespace TomlFileHandler.Commands;
 
-[GeneratedParser]
-[Command("EXPORT")]
 [Description("Export a TOML file in a different format")]
-public partial class ExportCommand : BaseTOMLCommand
+public sealed class ExportCommand : Command<ExportCommand.Settings>, ICustomCommand
 {
+    public static string GetCommandName() => "export";
+
     public enum ExportFormatType
     {
-        JSON=1,
+        JSON = 1,
         INI
     }
 
-    [CommandLineArgument(IsRequired = true)]
-    public ExportFormatType FormatType { get; set; }
-
-    public override void Validate()
+    public sealed class Settings : TomlFileSettings
     {
-        base.Validate();
-
-        if (!Enum.GetValues<ExportFormatType>().Contains(FormatType))
-            throw new ArgumentOutOfRangeException(nameof(FormatType), $"Unknown Export Format - allowed values: {string.Join(",", Enum.GetNames<ExportFormatType>())}");
+        [Description("The format to export to")]
+        [CommandOption("-t|--FormatType", isRequired: true)]
+        public ExportFormatType FormatType { get; set; }
     }
 
     // TODO
-    public override void Execute()
+    public override int Execute(CommandContext context, Settings settings, CancellationToken cancellationToken)
     {
         throw new NotImplementedException();
     }

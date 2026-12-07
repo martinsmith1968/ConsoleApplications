@@ -4,7 +4,7 @@
   "Items": [
     {
       "Id": "67ea7327-becd-4826-a08f-0dfc9bc0a174",
-      "Command": "SET"
+      "Command": "set"
     },
     {
       "Id": "bca81ea6-6deb-43c4-8e62-d8433f0555e2",
@@ -23,4 +23,4 @@
       "Command": "-v somehost"
     }
   ]
-}
+}
