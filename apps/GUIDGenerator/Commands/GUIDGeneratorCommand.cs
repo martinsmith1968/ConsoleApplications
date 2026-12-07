@@ -1,7 +1,7 @@
 using System.ComponentModel;
 using System.Text;
-using DNX.Helpers.Linq;
-using DNX.Helpers.Strings;
+using DNX.Extensions.Linq;
+using DNX.Extensions.Strings;
 using GUIDGenerator.Services;
 using GUIDGenerator.Services.Converters;
 using GUIDGenerator.Services.Converters.Interfaces;
