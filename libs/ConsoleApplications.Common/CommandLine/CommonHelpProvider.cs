@@ -129,7 +129,7 @@ public class CommonHelpProvider : HelpProvider
             Text.NewLine,
             new Markup("OPTIONS:", _helpProviderStyles?.Options?.Header ?? Style.Plain),
             Text.NewLine,
-            grid,
+            new TrimTrailingWhitespaceRenderable(grid),
         ];
     }
 
@@ -143,22 +143,20 @@ public class CommonHelpProvider : HelpProvider
         string? Description,
         object? DefaultValue);
 
+    /// <summary>
+    /// Builds the option rows in display order: the command's own options first, then the common
+    /// <c>--ignore-*-arguments-file</c> options, then the built-in help / version options last.
+    /// </summary>
     private static IReadOnlyList<OptionRow> GetOptionRows(ICommandModel model, ICommandInfo? command)
     {
-        var rows = new List<OptionRow>
-        {
-            new(["h"], ["help"], null, false, false, "Prints help information", null),
-        };
+        string[] commonOptionNames =
+        [
+            CommonCommandSettings.IgnoreDefaultArgumentsFileOptionName,
+            CommonCommandSettings.IgnoreLocalArgumentsFileOptionName,
+        ];
 
-        if (command?.Parent is null && (command is null || !command.IsBranch) && (command is null || command.IsDefaultCommand))
-        {
-            var hasVersionOption = command?.Parameters.OfType<ICommandOption>()
-                .Any(o => o.ShortNames.Any(v => v.Equals("v", StringComparison.OrdinalIgnoreCase))
-                          || o.LongNames.Any(v => v.Equals("version", StringComparison.OrdinalIgnoreCase))) ?? false;
-
-            if (!hasVersionOption && model.ApplicationVersion is not null)
-                rows.Add(new OptionRow(["v"], ["version"], null, false, false, "Prints version information", null));
-        }
+        var userRows = new List<OptionRow>();
+        var commonRows = new List<OptionRow>();
 
         if (command is not null)
         {
@@ -168,11 +166,30 @@ public class CommonHelpProvider : HelpProvider
                     ? null
                     : option.DefaultValue?.Value;
 
-                rows.Add(new OptionRow(option.ShortNames, option.LongNames, option.ValueName, option.ValueIsOptional, option.IsRequired, option.Description, defaultValue));
+                var row = new OptionRow(option.ShortNames, option.LongNames, option.ValueName, option.ValueIsOptional, option.IsRequired, option.Description, defaultValue);
+
+                var isCommon = option.LongNames.Any(n => commonOptionNames.Contains(n, StringComparer.Ordinal));
+
+                (isCommon ? commonRows : userRows).Add(row);
             }
         }
 
-        return rows;
+        var builtInRows = new List<OptionRow>
+        {
+            new(["h", "?"], ["help"], null, false, false, "Prints help information", null),
+        };
+
+        if (command?.Parent is null && (command is null || !command.IsBranch) && (command is null || command.IsDefaultCommand))
+        {
+            var hasVersionOption = command?.Parameters.OfType<ICommandOption>()
+                .Any(o => o.ShortNames.Any(v => v.Equals("v", StringComparison.OrdinalIgnoreCase))
+                          || o.LongNames.Any(v => v.Equals("version", StringComparison.OrdinalIgnoreCase))) ?? false;
+
+            if (!hasVersionOption && model.ApplicationVersion is not null)
+                builtInRows.Add(new OptionRow(["v"], ["version"], null, false, false, "Prints version information", null));
+        }
+
+        return [.. userRows, .. commonRows, .. builtInRows];
     }
 
     private string BuildOptionNamesMarkup(OptionRow row)

@@ -8,13 +8,16 @@ public class CommonCommandSettings : CommandSettings
 {
     public const string DefaultArgumentsFileExtension = "options";
 
+    public const string IgnoreDefaultArgumentsFileOptionName = "ignore-default-arguments-file";
+    public const string IgnoreLocalArgumentsFileOptionName = "ignore-local-arguments-file";
+
     [Description("Control whether to read the Default arguments file (if present)")]
-    [CommandOption("--ignore-default-arguments-file", isRequired: false, IsHidden = false)]
+    [CommandOption($"--{IgnoreDefaultArgumentsFileOptionName}", isRequired: false, IsHidden = false)]
     [DefaultValue(false)]
     public bool IgnoreDefaultArgumentsFile { get; set; }
 
     [Description("Control whether to read the Local arguments file (if present)")]
-    [CommandOption("--ignore-local-arguments-file", isRequired: false, IsHidden = false)]
+    [CommandOption($"--{IgnoreLocalArgumentsFileOptionName}", isRequired: false, IsHidden = false)]
     [DefaultValue(false)]
     public bool IgnoreLocalArgumentsFile { get; set; }
 
