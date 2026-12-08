@@ -162,6 +162,39 @@ public sealed class ArgumentsFileExpanderTests : IDisposable
     }
 
     [Fact]
+    public void DoubleAt_IsEscapeForLiteralAt()
+    {
+        CreateExpander().Expand(["@@someone", "@@"], SingleCommand)
+            .ShouldBe(["@someone", "@"]);
+    }
+
+    [Fact]
+    public void IncludeFile_ContainingNestedInclude_Throws()
+    {
+        WriteFile(_currentDir, "outer.txt", "-y 1999", "@inner.txt");
+        WriteFile(_currentDir, "inner.txt", "-m 2");
+
+        var ex = Should.Throw<InvalidDataException>(() => CreateExpander().Expand(["@outer.txt"], SingleCommand));
+        ex.Message.ShouldContain("line 2");
+    }
+
+    [Fact]
+    public void OptionsFile_ContainingInclude_Throws()
+    {
+        WriteFile(_exeDir, "App.options", "@other.txt");
+
+        Should.Throw<InvalidDataException>(() => CreateExpander().Expand([], SingleCommand));
+    }
+
+    [Fact]
+    public void DoubleAtLine_InFile_IsLiteralAt()
+    {
+        WriteFile(_exeDir, "App.options", "@@someone");
+
+        CreateExpander().Expand([], SingleCommand).ShouldBe(["@someone"]);
+    }
+
+    [Fact]
     public void IncludeFile_Missing_Throws()
     {
         Should.Throw<FileNotFoundException>(() => CreateExpander().Expand(["@nope.txt"], SingleCommand));

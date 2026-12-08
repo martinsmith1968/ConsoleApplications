@@ -118,7 +118,7 @@ public sealed class ArgumentsFileExpander
         {
             var positionalIndex = 0;
 
-            foreach (var entry in ParseLines(File.ReadAllLines(file.FullName)))
+            foreach (var entry in ParseLines(File.ReadAllLines(file.FullName), file.FullName))
             {
                 if (entry.IsOption)
                 {
@@ -147,13 +147,22 @@ public sealed class ArgumentsFileExpander
         return result.ToArray();
     }
 
-    /// <summary>Replaces any <c>@filename</c> arguments with the arguments read from that file.</summary>
+    /// <summary>
+    /// Replaces any <c>@filename</c> arguments with the arguments read from that file.
+    /// <c>@@value</c> is an escape for a literal argument <c>@value</c>.
+    /// </summary>
     private string[] ExpandIncludes(string[] args)
     {
         var result = new List<string>();
 
         foreach (var arg in args)
         {
+            if (arg.StartsWith("@@", StringComparison.Ordinal))
+            {
+                result.Add(arg[1..]);
+                continue;
+            }
+
             if (arg.Length <= 1 || arg[0] != '@')
             {
                 result.Add(arg);
@@ -164,7 +173,7 @@ public sealed class ArgumentsFileExpander
             if (!File.Exists(path))
                 throw new FileNotFoundException($"Arguments file not found: {path}", path);
 
-            result.AddRange(ParseLines(File.ReadAllLines(path)).SelectMany(e => e.Tokens));
+            result.AddRange(ParseLines(File.ReadAllLines(path), path).SelectMany(e => e.Tokens));
         }
 
         return result.ToArray();
@@ -212,13 +221,33 @@ public sealed class ArgumentsFileExpander
 
     private sealed record Entry(bool IsOption, string[] Tokens);
 
-    private static IEnumerable<Entry> ParseLines(IEnumerable<string> lines)
+    /// <summary>
+    /// Parses the lines of an arguments file. Includes are not supported inside files, so a line starting
+    /// with <c>@</c> is an error; <c>@@value</c> is an escape for a literal <c>@value</c> positional.
+    /// </summary>
+    private static IEnumerable<Entry> ParseLines(IEnumerable<string> lines, string source)
     {
+        var lineNumber = 0;
+
         foreach (var raw in lines)
         {
+            lineNumber++;
+
             var line = raw.Trim();
             if (line.Length == 0)
                 continue;
+
+            if (line.StartsWith("@@", StringComparison.Ordinal))
+            {
+                yield return new Entry(false, [Unquote(line[1..])]);
+                continue;
+            }
+
+            if (line.Length > 1 && line[0] == '@')
+            {
+                throw new InvalidDataException(
+                    $"Nested arguments file includes are not supported ({source}, line {lineNumber}: {line}). Use @@ for a literal @");
+            }
 
             if (!IsOption(line))
             {
@@ -226,7 +255,7 @@ public sealed class ArgumentsFileExpander
                 continue;
             }
 
-            var split = line.IndexOfAny([' ', '\t']);
+            var split = line.IndexOfAny([' ', '	']);
             yield return split < 0
                 ? new Entry(true, [line])
                 : new Entry(true, [line[..split], Unquote(line[(split + 1)..].Trim())]);

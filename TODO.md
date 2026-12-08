@@ -33,6 +33,8 @@ System.CommandLine.
   - `-?` is shown as a help alias (Spectre already accepted it); `-@` / `-$` are the ignore-file aliases
 - [x] Help grid is padded to full width (`TrimTrailingWhitespaceRenderable` strips trailing padding)
 - [x] Arguments files implemented (`ArgumentsFileExpander`): `<app>[.<command>].options` from exe folder, home folder, current folder, then the command line (`@file` supported); `-@` / `--ignore-default-arguments-file` skips exe+home, `-$` / `--ignore-local-arguments-file` skips current folder
+  - `@@value` escapes a literal `@value` argument
+  - Nested `@file` includes (a line starting with `@` inside any arguments file) are an error; use `@@` for a literal `@`
   - Known limits: repeated array options append rather than override; `-@`/`-$` are translated by the expander because Spectre only allows letter short names
 - [ ] Remaining gaps against original parser requirements
   - Negatable booleans (e.g. `-u-`)

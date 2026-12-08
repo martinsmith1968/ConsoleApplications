@@ -297,7 +297,7 @@ public class CommonHelpProvider : HelpProvider
             result.Add(Text.NewLine);
             result.Add(new Markup("    then your home folder, then the current folder. Later values override earlier ones,"));
             result.Add(Text.NewLine);
-            result.Add(new Markup("    and the command line overrides all. Use @filename to read arguments from a file."));
+            result.Add(new Markup("    and the command line overrides all. Use @filename to read arguments from a file (@@ for a literal @)."));
             result.Add(Text.NewLine);
         }
 
