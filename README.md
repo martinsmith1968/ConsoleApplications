@@ -13,7 +13,7 @@ Useful Console Applications in .NET
 - PauseN (Just because...)
 - PrintFormat (Formats a .NET composite format string against supplied arguments)
 - SpecialFolders (Lists Windows special folder names and their resolved paths)
-- Disk Summary (Can use [`Breakdown Chart`](https://spectreconsole.net/widgets/breakdownchart) from Spectre
+- DiskSummary (Summarises disk space used by the top level folders under a base folder, as a table)
 - Toaster (Windows toast-style popup notifications, stacked across instances, with dynamic text, gradient
   backgrounds and more - see [Toaster Todo](apps/Toaster/Todo-Toaster.md))
 - TomlFileHandler (Reads or writes a key's value in a TOML file)
