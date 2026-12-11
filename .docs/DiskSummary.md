@@ -1,0 +1,74 @@
+# DiskSummary
+
+## Overview
+
+Summarises the disk space occupied by the top level folders under a base folder, as a table, breakdown chart or bar chart.
+
+## Version
+
+[//]: # (APP_LATESTVERSION)
+
+> DiskSummary -!
+
+```text
+0.1
+```
+
+## Usage
+
+[//]: # (APP_HELPOUTPUT)
+
+> DiskSummary -?
+
+```text
+DiskSummary v0.1 - Summarises the disk space occupied by the top level folders under a base folder
+Copyright © 2004-2026 Martin Smith
+
+USAGE:
+    DiskSummary [OPTIONS] <COMMAND>
+
+COMMANDS:
+    space <folder>    Show the disk space occupied by each top level folder under a base folder
+
+OPTIONS:
+    -h, -?, --help       Prints help information
+    -!, -v, --version    Prints version information
+
+EXAMPLES:
+    DiskSummary space C:\Dev -o TotalSize -d
+```
+
+### space
+
+[//]: # (CMD_HELPOUTPUT space)
+
+> DiskSummary space -?
+
+```text
+DiskSummary v0.1 - Summarises the disk space occupied by the top level folders under a base folder
+Copyright © 2004-2026 Martin Smith
+
+DESCRIPTION:
+Show the disk space occupied by each top level folder under a base folder
+
+USAGE:
+    DiskSummary space <folder> [OPTIONS]
+
+ARGUMENTS:
+    <folder>    The base folder to scan
+
+OPTIONS:
+                                           DEFAULT
+    -s, --Style                            Table      The output style. Values: Table, Breakdown, Barchart
+    -o, --OrderBy                          Name       The property to order the results by. Values: Name, TotalSize
+    -d, --OrderByDescending                           Order the results descending
+    --totals-row <SHOW>                    True       Show a totals row (true/false)
+    -@, --ignore-default-arguments-file               Control whether to read the Default arguments file (if present)
+    -$, --ignore-local-arguments-file                 Control whether to read the Local arguments file (if present)
+    -h, -?, --help                                    Prints help information
+
+OPTIONS FILES:
+    Defaults can be set in DiskSummary.space.options, read from the application folder,
+    then your home folder, then the current folder. Later values override earlier ones,
+    and the command line overrides all. Use @filename to read arguments from a file (@@ for a literal @).
+```

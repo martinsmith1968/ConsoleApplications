@@ -5,6 +5,8 @@ namespace ConsoleApplications.Common.CommandLine;
 
 public class CommonCommandSettings : CommandSettings
 {
+    // Spectre only allows letters as short option names, so -! is translated to --version by ArgumentsFileExpander
+    public const string VersionShortName = "!";
     public const string IgnoreDefaultArgumentsFileOptionName = "ignore-default-arguments-file";
     // Spectre only allows letters as short option names, so these are handled by ArgumentsFileExpander
     // (translated to the long option names before parsing) and added to the help output by CommonHelpProvider

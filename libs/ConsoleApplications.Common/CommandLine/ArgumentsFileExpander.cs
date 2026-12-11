@@ -206,11 +206,12 @@ public sealed class ArgumentsFileExpander
         return count;
     }
 
-    /// <summary>Spectre can't define <c>-@</c> / <c>-$</c> itself, so they are mapped to the long option names.</summary>
+    /// <summary>Spectre can't define <c>-@</c> / <c>-$</c> itself, so they are mapped to the long option names (as is <c>-!</c>, for <c>--version</c>).</summary>
     private static string TranslateShortIgnoreOption(string token) => token switch
     {
         "-" + CommonCommandSettings.IgnoreDefaultArgumentsFileShortName => IgnoreDefaultNames[0],
         "-" + CommonCommandSettings.IgnoreLocalArgumentsFileShortName => IgnoreLocalNames[0],
+        "-" + CommonCommandSettings.VersionShortName => "--version",
         _ => token
     };
 

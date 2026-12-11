@@ -87,6 +87,15 @@ public sealed class ArgumentsFileExpanderTests : IDisposable
     }
 
     [Fact]
+    public void ShortVersionOption_IsTranslatedToLongName_WithoutReadingOptionsFiles()
+    {
+        WriteFile(_exeDir, "App.options", "-a exe");
+
+        CreateExpander().Expand(["-!"], SingleCommand)
+            .ShouldBe(["--version"]);
+    }
+
+    [Fact]
     public void SameFolderForExeAndCurrent_LoadsFileOnce()
     {
         WriteFile(_exeDir, "App.options", "-a exe");

@@ -1,0 +1,158 @@
+# TomlFileHandler
+
+## Overview
+
+Reads or writes a key's value in a TOML file.
+
+## Version
+
+[//]: # (APP_LATESTVERSION)
+
+> TomlFileHandler -!
+
+```text
+0.1
+```
+
+## Usage
+
+[//]: # (APP_HELPOUTPUT)
+
+> TomlFileHandler -?
+
+```text
+TomlFileHandler v0.1 -
+
+USAGE:
+    TomlFileHandler [OPTIONS] <COMMAND>
+
+COMMANDS:
+    get       Get a value from a TOML file
+    set       Set a value in a TOML file
+    delete    Delete a Section or Value from a TOML file
+    export    Export a TOML file in a different format
+
+OPTIONS:
+    -h, -?, --help       Prints help information
+    -!, -v, --version    Prints version information
+```
+
+### get
+
+[//]: # (CMD_HELPOUTPUT get)
+
+> TomlFileHandler get -?
+
+```text
+TomlFileHandler v0.1 -
+
+DESCRIPTION:
+Get a value from a TOML file
+
+USAGE:
+    TomlFileHandler get [OPTIONS]
+
+OPTIONS:
+                                           DEFAULT
+    -f, --FileName                                    The TOML file name to read. Required
+    -s, --SectionName                                 The TOML section to access
+    -n, --KeyName                                     The TOML Key name to access. Required
+    -i, --ValueIndex                                  The TOML Key value index to access (For Array values)
+    -t, --type                             String     The specific Data Type to expect (Default: String). Values: String, Int, Long, Bool, Float, DateTime, DateTimeOffset
+    --fmt, --Format                                   How to format the value before output
+    -@, --ignore-default-arguments-file               Control whether to read the Default arguments file (if present)
+    -$, --ignore-local-arguments-file                 Control whether to read the Local arguments file (if present)
+    -h, -?, --help                                    Prints help information
+
+OPTIONS FILES:
+    Defaults can be set in TomlFileHandler.get.options, read from the application folder,
+    then your home folder, then the current folder. Later values override earlier ones,
+    and the command line overrides all. Use @filename to read arguments from a file (@@ for a literal @).
+```
+
+### set
+
+[//]: # (CMD_HELPOUTPUT set)
+
+> TomlFileHandler set -?
+
+```text
+TomlFileHandler v0.1 -
+
+DESCRIPTION:
+Set a value in a TOML file
+
+USAGE:
+    TomlFileHandler set [OPTIONS]
+
+OPTIONS:
+    -f, --FileName                         The TOML file name to read. Required
+    -s, --SectionName                      The TOML section to access
+    -n, --KeyName                          The TOML Key name to access. Required
+    -i, --ValueIndex                       The TOML Key value index to access (For Array values)
+    -v, --Value                            The value to set. Required
+    -@, --ignore-default-arguments-file    Control whether to read the Default arguments file (if present)
+    -$, --ignore-local-arguments-file      Control whether to read the Local arguments file (if present)
+    -h, -?, --help                         Prints help information
+
+OPTIONS FILES:
+    Defaults can be set in TomlFileHandler.set.options, read from the application folder,
+    then your home folder, then the current folder. Later values override earlier ones,
+    and the command line overrides all. Use @filename to read arguments from a file (@@ for a literal @).
+```
+
+### delete
+
+[//]: # (CMD_HELPOUTPUT delete)
+
+> TomlFileHandler delete -?
+
+```text
+TomlFileHandler v0.1 -
+
+DESCRIPTION:
+Delete a Section or Value from a TOML file
+
+USAGE:
+    TomlFileHandler delete [OPTIONS]
+
+OPTIONS:
+    -f, --FileName                         The TOML file name to read. Required
+    -s, --SectionName                      The TOML section to access
+    -@, --ignore-default-arguments-file    Control whether to read the Default arguments file (if present)
+    -$, --ignore-local-arguments-file      Control whether to read the Local arguments file (if present)
+    -h, -?, --help                         Prints help information
+
+OPTIONS FILES:
+    Defaults can be set in TomlFileHandler.delete.options, read from the application folder,
+    then your home folder, then the current folder. Later values override earlier ones,
+    and the command line overrides all. Use @filename to read arguments from a file (@@ for a literal @).
+```
+
+### export
+
+[//]: # (CMD_HELPOUTPUT export)
+
+> TomlFileHandler export -?
+
+```text
+TomlFileHandler v0.1 -
+
+DESCRIPTION:
+Export a TOML file in a different format
+
+USAGE:
+    TomlFileHandler export [OPTIONS]
+
+OPTIONS:
+    -f, --FileName                         The TOML file name to read. Required
+    -t, --FormatType                       The format to export to. Values: JSON, INI. Required
+    -@, --ignore-default-arguments-file    Control whether to read the Default arguments file (if present)
+    -$, --ignore-local-arguments-file      Control whether to read the Local arguments file (if present)
+    -h, -?, --help                         Prints help information
+
+OPTIONS FILES:
+    Defaults can be set in TomlFileHandler.export.options, read from the application folder,
+    then your home folder, then the current folder. Later values override earlier ones,
+    and the command line overrides all. Use @filename to read arguments from a file (@@ for a literal @).
+```

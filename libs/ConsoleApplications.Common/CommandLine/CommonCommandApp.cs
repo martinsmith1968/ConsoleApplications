@@ -8,13 +8,23 @@ namespace ConsoleApplications.Common.CommandLine;
 
 public class CommonCommandApp
 {
+    /// <summary>
+    /// The width to wrap output at when it is redirected (e.g. to a file or pipe), when the real console
+    /// width isn't known - Spectre would otherwise wrap everything at 80 characters.
+    /// </summary>
+    public const int RedirectedOutputWidth = 200;
+
     public static void Configure(IConfigurator config)
     {
+        if (Console.IsOutputRedirected && AnsiConsole.Profile.Width < RedirectedOutputWidth)
+            AnsiConsole.Profile.Width = RedirectedOutputWidth;
+
         var assemblyInfo = AssemblyDetails.ForEntryPoint();
 
         //config.Settings.HelpProviderStyles = null;
 
         config.SetApplicationName(assemblyInfo.Name);
+        config.SetApplicationVersion(assemblyInfo.SimplifiedVersion);
         config.PropagateExceptions();
         config.ValidateExamples();
         config.UseStrictParsing();

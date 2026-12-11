@@ -33,12 +33,37 @@ public class CommonHelpProvider : HelpProvider
     {
         var assemblyInfo = AssemblyDetails.ForEntryPoint();
 
-        return
-        [
+        var header = new List<IRenderable>
+        {
             new Markup($"[Yellow]{assemblyInfo.Name}[/] v[dodgerblue1]{assemblyInfo.SimplifiedVersion}[/] - {assemblyInfo.Description}"), Text.NewLine,
-            new Markup($"[grey]Copyright © {ReplaceDynamicTextValues(assemblyInfo.Copyright)}[/]"), Text.NewLine,
-            Text.NewLine
-        ];
+        };
+
+        var copyright = FormatCopyright(assemblyInfo.Copyright);
+        if (copyright is not null)
+        {
+            header.Add(new Markup($"[grey]{copyright.EscapeMarkup()}[/]"));
+            header.Add(Text.NewLine);
+        }
+
+        header.Add(Text.NewLine);
+
+        return header;
+    }
+
+    /// <summary>
+    /// The copyright text, or null if there isn't any. The text normally already starts with "Copyright ©"
+    /// (as the project's Copyright property does), so only add that prefix if it doesn't.
+    /// </summary>
+    private static string? FormatCopyright(string? copyright)
+    {
+        var text = ReplaceDynamicTextValues(copyright)?.Trim();
+
+        if (string.IsNullOrEmpty(text))
+            return null;
+
+        return text.StartsWith("Copyright", StringComparison.OrdinalIgnoreCase) || text.StartsWith('©')
+            ? text
+            : $"Copyright © {text}";
     }
 
     /// <summary>
@@ -188,7 +213,7 @@ public class CommonHelpProvider : HelpProvider
                           || o.LongNames.Any(v => v.Equals("version", StringComparison.OrdinalIgnoreCase))) ?? false;
 
             if (!hasVersionOption && model.ApplicationVersion is not null)
-                builtInRows.Add(new OptionRow(["v"], ["version"], null, false, false, "Prints version information", null));
+                builtInRows.Add(new OptionRow([CommonCommandSettings.VersionShortName, "v"], ["version"], null, false, false, "Prints version information", null));
         }
 
         return [.. userRows, .. commonRows, .. builtInRows];
