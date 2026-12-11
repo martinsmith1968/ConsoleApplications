@@ -106,6 +106,8 @@ public sealed class ArgumentsFileExpander
                 return commandLine;
         }
 
+        commandLine = ApplyFlagSuffixes(commandLine, schema);
+
         var ignoreDefault = commandLine.Any(t => IgnoreDefaultNames.Contains(t, StringComparer.Ordinal));
         var ignoreLocal = commandLine.Any(t => IgnoreLocalNames.Contains(t, StringComparer.Ordinal));
 
@@ -122,7 +124,7 @@ public sealed class ArgumentsFileExpander
             {
                 if (entry.IsOption)
                 {
-                    fileOptions.AddRange(entry.Tokens);
+                    fileOptions.AddRange(ApplyFlagSuffixes(entry.Tokens, schema));
                     continue;
                 }
 
@@ -204,6 +206,27 @@ public sealed class ArgumentsFileExpander
         }
 
         return count;
+    }
+
+    /// <summary>
+    /// Flags can be switched on or off with a <c>+</c> / <c>-</c> suffix (e.g. <c>-u-</c> or <c>--show-header-</c>),
+    /// which is translated to an explicit value (<c>-u=false</c>), as Spectre has no such syntax itself. This lets
+    /// a command line switch off a flag that an arguments file (or its default) switched on.
+    /// </summary>
+    private static string[] ApplyFlagSuffixes(IEnumerable<string> tokens, CommandArgumentSchema schema)
+    {
+        return tokens.Select(token =>
+        {
+            if (token.Length < 3 || token[0] != '-' || token[^1] is not ('+' or '-') || token.IndexOfAny(['=', ':']) >= 0)
+                return token;
+
+            var name = token.TrimStart('-');
+            name = name[..^1];
+
+            return schema.FlagOptions.Contains(name)
+                ? $"{token[..^1]}={(token[^1] == '+' ? "true" : "false")}"
+                : token;
+        }).ToArray();
     }
 
     /// <summary>Spectre can't define <c>-@</c> / <c>-$</c> itself, so they are mapped to the long option names (as is <c>-!</c>, for <c>--version</c>).</summary>

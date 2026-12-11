@@ -40,7 +40,9 @@ public sealed class CommandArgumentSchema
                     continue;
 
                 var type = Nullable.GetUnderlyingType(property.PropertyType) ?? property.PropertyType;
-                if (type == typeof(bool) || typeof(IFlagValue).IsAssignableFrom(type))
+                // A bool option declared with a value name (e.g. "--x <VALUE>") takes a value, so isn't a flag
+                var isFlag = (type == typeof(bool) && attribute.ValueName is null) || typeof(IFlagValue).IsAssignableFrom(type);
+                if (isFlag)
                 {
                     flags.AddRange(attribute.ShortNames);
                     flags.AddRange(attribute.LongNames);

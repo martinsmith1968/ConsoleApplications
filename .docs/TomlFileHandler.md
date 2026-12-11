@@ -53,16 +53,16 @@ USAGE:
     TomlFileHandler get [OPTIONS]
 
 OPTIONS:
-                                           DEFAULT
-    -f, --FileName                                    The TOML file name to read. Required
-    -s, --SectionName                                 The TOML section to access
-    -n, --KeyName                                     The TOML Key name to access. Required
-    -i, --ValueIndex                                  The TOML Key value index to access (For Array values)
-    -t, --type                             String     The specific Data Type to expect (Default: String). Values: String, Int, Long, Bool, Float, DateTime, DateTimeOffset
-    --fmt, --Format                                   How to format the value before output
-    -@, --ignore-default-arguments-file               Control whether to read the Default arguments file (if present)
-    -$, --ignore-local-arguments-file                 Control whether to read the Local arguments file (if present)
-    -h, -?, --help                                    Prints help information
+                                               DEFAULT
+    -f, --FileName                                        The TOML file name to read. Required
+    -s, --SectionName                                     The TOML section to access
+    -n, --KeyName                                         The TOML Key name to access. Required
+    -i, --ValueIndex                                      The TOML Key value index to access (For Array values)
+    -t, --type                                 String     The specific Data Type to expect (Default: String). Values: String, Int, Long, Bool, Float, DateTime, DateTimeOffset
+    --fmt, --Format                                       How to format the value before output
+    -@, --ignore-default-arguments-file +/-               Control whether to read the Default arguments file (if present)
+    -$, --ignore-local-arguments-file +/-                 Control whether to read the Local arguments file (if present)
+    -h, -?, --help                                        Prints help information
 
 OPTIONS FILES:
     Defaults can be set in TomlFileHandler.get.options, read from the application folder,
@@ -86,14 +86,14 @@ USAGE:
     TomlFileHandler set [OPTIONS]
 
 OPTIONS:
-    -f, --FileName                         The TOML file name to read. Required
-    -s, --SectionName                      The TOML section to access
-    -n, --KeyName                          The TOML Key name to access. Required
-    -i, --ValueIndex                       The TOML Key value index to access (For Array values)
-    -v, --Value                            The value to set. Required
-    -@, --ignore-default-arguments-file    Control whether to read the Default arguments file (if present)
-    -$, --ignore-local-arguments-file      Control whether to read the Local arguments file (if present)
-    -h, -?, --help                         Prints help information
+    -f, --FileName                             The TOML file name to read. Required
+    -s, --SectionName                          The TOML section to access
+    -n, --KeyName                              The TOML Key name to access. Required
+    -i, --ValueIndex                           The TOML Key value index to access (For Array values)
+    -v, --Value                                The value to set. Required
+    -@, --ignore-default-arguments-file +/-    Control whether to read the Default arguments file (if present)
+    -$, --ignore-local-arguments-file +/-      Control whether to read the Local arguments file (if present)
+    -h, -?, --help                             Prints help information
 
 OPTIONS FILES:
     Defaults can be set in TomlFileHandler.set.options, read from the application folder,
@@ -117,11 +117,11 @@ USAGE:
     TomlFileHandler delete [OPTIONS]
 
 OPTIONS:
-    -f, --FileName                         The TOML file name to read. Required
-    -s, --SectionName                      The TOML section to access
-    -@, --ignore-default-arguments-file    Control whether to read the Default arguments file (if present)
-    -$, --ignore-local-arguments-file      Control whether to read the Local arguments file (if present)
-    -h, -?, --help                         Prints help information
+    -f, --FileName                             The TOML file name to read. Required
+    -s, --SectionName                          The TOML section to access
+    -@, --ignore-default-arguments-file +/-    Control whether to read the Default arguments file (if present)
+    -$, --ignore-local-arguments-file +/-      Control whether to read the Local arguments file (if present)
+    -h, -?, --help                             Prints help information
 
 OPTIONS FILES:
     Defaults can be set in TomlFileHandler.delete.options, read from the application folder,
@@ -145,11 +145,11 @@ USAGE:
     TomlFileHandler export [OPTIONS]
 
 OPTIONS:
-    -f, --FileName                         The TOML file name to read. Required
-    -t, --FormatType                       The format to export to. Values: JSON, INI. Required
-    -@, --ignore-default-arguments-file    Control whether to read the Default arguments file (if present)
-    -$, --ignore-local-arguments-file      Control whether to read the Local arguments file (if present)
-    -h, -?, --help                         Prints help information
+    -f, --FileName                             The TOML file name to read. Required
+    -t, --FormatType                           The format to export to. Values: JSON, INI. Required
+    -@, --ignore-default-arguments-file +/-    Control whether to read the Default arguments file (if present)
+    -$, --ignore-local-arguments-file +/-      Control whether to read the Local arguments file (if present)
+    -h, -?, --help                             Prints help information
 
 OPTIONS FILES:
     Defaults can be set in TomlFileHandler.export.options, read from the application folder,

@@ -58,15 +58,15 @@ USAGE:
     Calendar month [OPTIONS]
 
 OPTIONS:
-    -y, --year                             The Year to generate a Month calendar for
-    -m, --month                            The Month to generate a Month calendar for
-    --hide-header                          Hide the header showing the Year and Month details
-    -n, --no-highlight-today               Don't show a highlight for today (if in the shown calendar)
-    -e, --events-table                     Show a table of events
-    --ef, --events-file                    A CSV file of events to show (Date,Description,Category - Category is a Spectre.Console style, e.g. "yellow bold")
-    -@, --ignore-default-arguments-file    Control whether to read the Default arguments file (if present)
-    -$, --ignore-local-arguments-file      Control whether to read the Local arguments file (if present)
-    -h, -?, --help                         Prints help information
+    -y, --year                                 The Year to generate a Month calendar for
+    -m, --month                                The Month to generate a Month calendar for
+    --hide-header +/-                          Hide the header showing the Year and Month details
+    -n, --no-highlight-today +/-               Don't show a highlight for today (if in the shown calendar)
+    -e, --events-table +/-                     Show a table of events
+    --ef, --events-file                        A CSV file of events to show (Date,Description,Category - Category is a Spectre.Console style, e.g. "yellow bold")
+    -@, --ignore-default-arguments-file +/-    Control whether to read the Default arguments file (if present)
+    -$, --ignore-local-arguments-file +/-      Control whether to read the Local arguments file (if present)
+    -h, -?, --help                             Prints help information
 
 OPTIONS FILES:
     Defaults can be set in Calendar.month.options, read from the application folder,
@@ -91,16 +91,16 @@ USAGE:
     Calendar year [OPTIONS]
 
 OPTIONS:
-                                           DEFAULT
-    -y, --year                                        The Year to generate a Year calendar for
-    -w, --width                            3          The maximum number of months to place side by side per row (fewer are shown if the terminal is too narrow)
-    -f, --first-month                      1          The first month to show
-    -t, --total-months                     12         The total number of months to show
-    -n, --no-highlight-today                          Don't show a highlight for today (if in the shown calendars)
-    --ef, --events-file                               A CSV file of events to show (Date,Description,Category - Category is a Spectre.Console style, e.g. "yellow bold")
-    -@, --ignore-default-arguments-file               Control whether to read the Default arguments file (if present)
-    -$, --ignore-local-arguments-file                 Control whether to read the Local arguments file (if present)
-    -h, -?, --help                                    Prints help information
+                                               DEFAULT
+    -y, --year                                            The Year to generate a Year calendar for
+    -w, --width                                3          The maximum number of months to place side by side per row (fewer are shown if the terminal is too narrow)
+    -f, --first-month                          1          The first month to show
+    -t, --total-months                         12         The total number of months to show
+    -n, --no-highlight-today +/-                          Don't show a highlight for today (if in the shown calendars)
+    --ef, --events-file                                   A CSV file of events to show (Date,Description,Category - Category is a Spectre.Console style, e.g. "yellow bold")
+    -@, --ignore-default-arguments-file +/-               Control whether to read the Default arguments file (if present)
+    -$, --ignore-local-arguments-file +/-                 Control whether to read the Local arguments file (if present)
+    -h, -?, --help                                        Prints help information
 
 OPTIONS FILES:
     Defaults can be set in Calendar.year.options, read from the application folder,

@@ -33,15 +33,15 @@ ARGUMENTS:
     [name]    The Special Folder to show
 
 OPTIONS:
-                             DEFAULT
-    -c, --CollapseNames                  Collapse the Folder Names (Do not align)
-    --HideEmptyLocation                  Hide the Item with an empty folder location
-    -s, --SortBy             Id          Sort the results. Values: Id, Name, Location
-    -w, --Writer             Standard    The output writer to use. Values: Standard, Grid, Table
-    -l, --ShowLineNumbers                Show line numbers in the output ?
-    -i, --ShowFolderId                   Show the internal Special Folder Id in the output ?
-    -h, -?, --help                       Prints help information
-    -!, -v, --version                    Prints version information
+                                 DEFAULT
+    -c, --CollapseNames +/-                  Collapse the Folder Names (Do not align)
+    --HideEmptyLocation +/-                  Hide the Item with an empty folder location
+    -s, --SortBy                 Id          Sort the results. Values: Id, Name, Location
+    -w, --Writer                 Standard    The output writer to use. Values: Standard, Grid, Table
+    -l, --ShowLineNumbers +/-                Show line numbers in the output ?
+    -i, --ShowFolderId +/-                   Show the internal Special Folder Id in the output ?
+    -h, -?, --help                           Prints help information
+    -!, -v, --version                        Prints version information
 
 OPTIONS FILES:
     Defaults can be set in SpecialFolders.options, read from the application folder,

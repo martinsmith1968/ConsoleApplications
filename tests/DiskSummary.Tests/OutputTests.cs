@@ -9,6 +9,20 @@ public sealed class OutputTests : BaseOutputTest, IDisposable
     public void Dispose() => _root.Delete(true);
 
     [Theory]
+    [InlineData("--totals-row")]
+    [InlineData("--totals-row-")]
+    [InlineData("--totals-row+")]
+    [InlineData("--totals-row=false")]
+    public async Task Totals_row_can_be_switched_on_or_off(string option)
+    {
+        File.WriteAllBytes(Path.Combine(_root.CreateSubdirectory("alpha").FullName, "a.bin"), new byte[2048]);
+
+        var result = await Program.Main(["space", _root.FullName, option]);
+
+        result.ShouldBe(0, ErrorText.ToString());
+    }
+
+    [Theory]
     [InlineData("Table")]
     [InlineData("Breakdown")]
     [InlineData("Barchart")]

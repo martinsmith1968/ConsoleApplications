@@ -9,7 +9,7 @@
   - Shared setup lives in `ConsoleApplications.Common` (`CommonCommandApp`, `CommonCommandSettings`, `CommonHelpProvider`)
   - Ookii.CommandLine is now only referenced by its spike
   - Remaining gaps against the original requirements are tracked under Fixes below
-    (negatable booleans, repeated array options in arguments files)
+    (repeated array options in arguments files)
 
 #### Evaluation (historical)
 
@@ -37,8 +37,9 @@ System.CommandLine.
   - Nested `@file` includes (a line starting with `@` inside any arguments file) are an error; use `@@` for a literal `@`
   - Known limits: repeated array options append rather than override; `-@`/`-$` are translated by the expander because Spectre only allows letter short names
 - [x] `-!` for version output (common to every app using `CommonCommandApp.Configure`; mapped to `--version` by `ArgumentsFileExpander`)
-- [ ] Remaining gaps against original parser requirements
-  - Negatable booleans (e.g. `-u-`)
+- [x] Negatable booleans: a `+` / `-` suffix switches a flag on / off (`-u-`, `--show-header+`), on the command line or in an arguments file
+  - Translated to an explicit value (`-u=false`) by `ArgumentsFileExpander`, so a command line can switch off a flag an arguments file switched on
+  - Help shows `+/-` after every flag
 
 ### Help text and docs
 

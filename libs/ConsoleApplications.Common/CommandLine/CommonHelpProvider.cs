@@ -163,6 +163,7 @@ public class CommonHelpProvider : HelpProvider
         IReadOnlyList<string> ShortNames,
         IReadOnlyList<string> LongNames,
         string? ValueName,
+        bool IsFlag,
         bool ValueIsOptional,
         bool IsRequired,
         string? Description,
@@ -193,7 +194,7 @@ public class CommonHelpProvider : HelpProvider
 
                 var shortNames = option.ShortNames.Concat(GetExtraShortNames(option)).ToList();
 
-                var row = new OptionRow(shortNames, option.LongNames, option.ValueName, option.ValueIsOptional, option.IsRequired, AppendEnumValues(option.Description, GetParameterType(option)), defaultValue);
+                var row = new OptionRow(shortNames, option.LongNames, option.ValueName, option.IsFlag, option.ValueIsOptional, option.IsRequired, AppendEnumValues(option.Description, GetParameterType(option)), defaultValue);
 
                 var isCommon = option.LongNames.Any(n => commonOptionNames.Contains(n, StringComparer.Ordinal));
 
@@ -203,7 +204,7 @@ public class CommonHelpProvider : HelpProvider
 
         var builtInRows = new List<OptionRow>
         {
-            new(["h", "?"], ["help"], null, false, false, "Prints help information", null),
+            new(["h", "?"], ["help"], null, false, false, false, "Prints help information", null),
         };
 
         if (command?.Parent is null && (command is null || !command.IsBranch) && (command is null || command.IsDefaultCommand))
@@ -213,7 +214,7 @@ public class CommonHelpProvider : HelpProvider
                           || o.LongNames.Any(v => v.Equals("version", StringComparison.OrdinalIgnoreCase))) ?? false;
 
             if (!hasVersionOption && model.ApplicationVersion is not null)
-                builtInRows.Add(new OptionRow([CommonCommandSettings.VersionShortName, "v"], ["version"], null, false, false, "Prints version information", null));
+                builtInRows.Add(new OptionRow([CommonCommandSettings.VersionShortName, "v"], ["version"], null, false, false, false, "Prints version information", null));
         }
 
         return [.. userRows, .. commonRows, .. builtInRows];
@@ -262,6 +263,10 @@ public class CommonHelpProvider : HelpProvider
     private string BuildOptionNamesMarkup(OptionRow row)
     {
         var names = string.Join(", ", row.ShortNames.Select(s => $"-{s}").Concat(row.LongNames.Select(l => $"--{l}")));
+
+        // A flag can be switched on or off with a + or - suffix (see ArgumentsFileExpander)
+        if (row.IsFlag)
+            return $"{names} +/-";
 
         if (row.ValueName is null)
             return names;

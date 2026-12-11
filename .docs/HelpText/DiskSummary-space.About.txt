@@ -11,14 +11,14 @@ ARGUMENTS:
     <folder>    The base folder to scan
 
 OPTIONS:
-                                           DEFAULT
-    -s, --Style                            Table      The output style. Values: Table, Breakdown, Barchart
-    -o, --OrderBy                          Name       The property to order the results by. Values: Name, TotalSize
-    -d, --OrderByDescending                           Order the results descending
-    --totals-row <SHOW>                    True       Show a totals row (true/false)
-    -@, --ignore-default-arguments-file               Control whether to read the Default arguments file (if present)
-    -$, --ignore-local-arguments-file                 Control whether to read the Local arguments file (if present)
-    -h, -?, --help                                    Prints help information
+                                               DEFAULT
+    -s, --Style                                Table      The output style. Values: Table, Breakdown, Barchart
+    -o, --OrderBy                              Name       The property to order the results by. Values: Name, TotalSize
+    -d, --OrderByDescending +/-                           Order the results descending
+    --totals-row +/-                           True       Show a totals row
+    -@, --ignore-default-arguments-file +/-               Control whether to read the Default arguments file (if present)
+    -$, --ignore-local-arguments-file +/-                 Control whether to read the Local arguments file (if present)
+    -h, -?, --help                                        Prints help information
 
 OPTIONS FILES:
     Defaults can be set in DiskSummary.space.options, read from the application folder,

@@ -7,11 +7,11 @@ USAGE:
     TomlFileHandler export [OPTIONS]
 
 OPTIONS:
-    -f, --FileName                         The TOML file name to read. Required
-    -t, --FormatType                       The format to export to. Values: JSON, INI. Required
-    -@, --ignore-default-arguments-file    Control whether to read the Default arguments file (if present)
-    -$, --ignore-local-arguments-file      Control whether to read the Local arguments file (if present)
-    -h, -?, --help                         Prints help information
+    -f, --FileName                             The TOML file name to read. Required
+    -t, --FormatType                           The format to export to. Values: JSON, INI. Required
+    -@, --ignore-default-arguments-file +/-    Control whether to read the Default arguments file (if present)
+    -$, --ignore-local-arguments-file +/-      Control whether to read the Local arguments file (if present)
+    -h, -?, --help                             Prints help information
 
 OPTIONS FILES:
     Defaults can be set in TomlFileHandler.export.options, read from the application folder,

@@ -95,6 +95,63 @@ public sealed class ArgumentsFileExpanderTests : IDisposable
             .ShouldBe(["--version"]);
     }
 
+    [Theory]
+    [InlineData("-u-", "-u=false")]
+    [InlineData("-u+", "-u=true")]
+    public void FlagSuffix_IsTranslatedToAnExplicitValue(string token, string expected)
+    {
+        CreateExpander().Expand([token], SingleCommand).ShouldBe([expected]);
+    }
+
+    [Theory]
+    [InlineData("--show-header-", "--show-header=false")]
+    [InlineData("--show-header+", "--show-header=true")]
+    public void LongFlagSuffix_IsTranslatedToAnExplicitValue(string token, string expected)
+    {
+        CreateExpander().Expand([token], [new CommandArgumentSchema(null, ["show-header"])]).ShouldBe([expected]);
+    }
+
+    [Fact]
+    public void Suffix_OnAnOptionThatIsNotAFlag_IsLeftAlone()
+    {
+        CreateExpander().Expand(["-a-", "--other+"], SingleCommand).ShouldBe(["-a-", "--other+"]);
+    }
+
+    [Fact]
+    public void Suffix_OnlyAppliesToTheFlagsOfTheCommandBeingRun()
+    {
+        CreateExpander().Expand(["year", "-u-"], MultiCommand).ShouldBe(["year", "-u-"]);
+        CreateExpander().Expand(["month", "-u-"], MultiCommand).ShouldBe(["month", "-u=false"]);
+    }
+
+    [Fact]
+    public void CommandLineFlagSuffix_OverridesAnArgumentsFile()
+    {
+        WriteFile(_exeDir, "App.options", "-u");
+
+        CreateExpander().Expand(["-u-"], SingleCommand)
+            .ShouldBe(["-u", "-u=false"]);
+    }
+
+    [Fact]
+    public void FlagSuffix_InAnArgumentsFile_IsTranslated()
+    {
+        WriteFile(_exeDir, "App.options", "-u-");
+
+        CreateExpander().Expand([], SingleCommand)
+            .ShouldBe(["-u=false"]);
+    }
+
+    [Fact]
+    public void FlagSuffix_DoesNotConsumeTheFollowingValue_WhenCountingPositionals()
+    {
+        WriteFile(_exeDir, "App.options", "file-one", "file-two");
+
+        // "-u-" is a flag, so "cmd-line-one" is a positional and overrides the first one from the file
+        CreateExpander().Expand(["-u-", "cmd-line-one"], SingleCommand)
+            .ShouldBe(["-u=false", "cmd-line-one", "file-two"]);
+    }
+
     [Fact]
     public void SameFolderForExeAndCurrent_LoadsFileOnce()
     {

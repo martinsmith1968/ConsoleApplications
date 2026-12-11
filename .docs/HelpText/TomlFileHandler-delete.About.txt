@@ -7,11 +7,11 @@ USAGE:
     TomlFileHandler delete [OPTIONS]
 
 OPTIONS:
-    -f, --FileName                         The TOML file name to read. Required
-    -s, --SectionName                      The TOML section to access
-    -@, --ignore-default-arguments-file    Control whether to read the Default arguments file (if present)
-    -$, --ignore-local-arguments-file      Control whether to read the Local arguments file (if present)
-    -h, -?, --help                         Prints help information
+    -f, --FileName                             The TOML file name to read. Required
+    -s, --SectionName                          The TOML section to access
+    -@, --ignore-default-arguments-file +/-    Control whether to read the Default arguments file (if present)
+    -$, --ignore-local-arguments-file +/-      Control whether to read the Local arguments file (if present)
+    -h, -?, --help                             Prints help information
 
 OPTIONS FILES:
     Defaults can be set in TomlFileHandler.delete.options, read from the application folder,

@@ -37,8 +37,8 @@ public sealed class SpaceCommand : Command<SpaceCommand.Settings>, ICustomComman
         [DefaultValue(false)]
         public bool OrderByDescending { get; set; }
 
-        [Description("Show a totals row (true/false)")]
-        [CommandOption("--totals-row <SHOW>", isRequired: false)]
+        [Description("Show a totals row")]
+        [CommandOption("--totals-row", isRequired: false)]
         [DefaultValue(true)]
         public bool TotalsRow { get; set; } = true;
 
