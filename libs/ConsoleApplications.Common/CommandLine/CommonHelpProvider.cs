@@ -168,7 +168,7 @@ public class CommonHelpProvider : HelpProvider
 
                 var shortNames = option.ShortNames.Concat(GetExtraShortNames(option)).ToList();
 
-                var row = new OptionRow(shortNames, option.LongNames, option.ValueName, option.ValueIsOptional, option.IsRequired, option.Description, defaultValue);
+                var row = new OptionRow(shortNames, option.LongNames, option.ValueName, option.ValueIsOptional, option.IsRequired, AppendEnumValues(option.Description, GetParameterType(option)), defaultValue);
 
                 var isCommon = option.LongNames.Any(n => commonOptionNames.Contains(n, StringComparer.Ordinal));
 
@@ -192,6 +192,36 @@ public class CommonHelpProvider : HelpProvider
         }
 
         return [.. userRows, .. commonRows, .. builtInRows];
+    }
+
+    /// <summary>
+    /// Spectre's public <see cref="ICommandOption"/> doesn't expose the option's type, but the concrete
+    /// implementation has a <c>ParameterType</c> property; fall back to the default value's type.
+    /// </summary>
+    private static Type? GetParameterType(ICommandOption option)
+        => option.GetType().GetProperty("ParameterType")?.GetValue(option) as Type
+           ?? option.DefaultValue?.Value?.GetType();
+
+    /// <summary>Appends the available values to the description of an option whose type is an enum.</summary>
+    private static string? AppendEnumValues(string? description, Type? parameterType)
+    {
+        var type = parameterType is null ? null : Nullable.GetUnderlyingType(parameterType) ?? parameterType;
+        if (type is not { IsEnum: true })
+            return description;
+
+        // "Unknown" is a sentinel (value 0), not something to pass on the command line
+        var names = Enum.GetNames(type)
+            .Where(n => n != "Unknown")
+            .ToList();
+
+        if (names.Count == 0)
+            return description;
+
+        var values = $"Values: {string.Join(", ", names)}";
+
+        return string.IsNullOrWhiteSpace(description)
+            ? values
+            : $"{description.TrimEnd('.')}. {values}";
     }
 
     /// <summary>The <c>-@</c> / <c>-$</c> aliases are handled by <see cref="ArgumentsFileExpander"/>, not Spectre, so are added here for display.</summary>

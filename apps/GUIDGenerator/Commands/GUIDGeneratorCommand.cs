@@ -33,35 +33,35 @@ public sealed class GUIDGeneratorCommand : Command<GUIDGeneratorCommand.Settings
         [CommandOption("-t|--Text")]
         public string[] Text { get; set; } = [];
 
-        [Description("TODO")]
+        [Description("The GUID generation mode")]
         [CommandOption("-m|--Mode")]
         [DefaultValue(GUIDGenerationModeType.Standard)]
         public GUIDGenerationModeType Mode { get; set; }
 
-        [Description("TODO")]
+        [Description("Convert the case of the generated GUID text")]
         [CommandOption("-a|--CaseConversionType")]
         [DefaultValue(GUIDCaseConversionType.None)]
         public GUIDCaseConversionType CaseConversionType { get; set; }
 
-        [Description("TODO")]
+        [Description("A GUID format specifier: N (digits only), D (hyphens), B (braces), P (parentheses) or X (hex values). Defaults to D")]
         [CommandOption("-f|--fmt|--Format")]
         public string? Format { get; set; }
 
-        [Description("TODO")]
+        [Description("The text to show for each GUID. Use {GUID} for the GUID and {INDEX} for the item number. {GUID} is added at the end if omitted")]
         [CommandOption("-d|--display|--DisplayText")]
         [DefaultValue(FORMAT_PLACEHOLDER_GUID)]
         public string? DisplayText { get; set; } = FORMAT_PLACEHOLDER_GUID;
 
-        [Description("TODO")]
+        [Description("The delimiter written between each item. Defaults to a new line")]
         [CommandOption("-e|--Delimiter")]
         public string Delimiter { get; set; } = Environment.NewLine;
 
-        [Description("TODO")]
+        [Description("Show a header above the output (not yet implemented)")]
         [CommandOption("--ShowHeader")]
         [DefaultValue(true)]
         public bool ShowHeader { get; set; }
 
-        [Description("TODO")]
+        [Description("Copy the output to the clipboard (not yet implemented)")]
         [CommandOption("-b|--copy|--CopyToClipboard")]
         [DefaultValue(false)]
         public bool CopyToClipboard { get; set; }
