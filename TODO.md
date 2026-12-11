@@ -64,7 +64,6 @@ System.CommandLine.
 
 - [ ] Snapshooter snapshot of the help output (`-?`) for each app, so changes to the shared help provider show up everywhere
   - No test project yet: BackgroundTimer, Calendar, FigLetText, IniFileHandler, PauseN, SpecialFolders, VarList
-- Decided against an `ExpectedOutput` / `.example` file generator (as the C++ repo has) - Snapshooter snapshots cover it
 
 ### CI
 
