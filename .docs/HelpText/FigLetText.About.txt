@@ -1,4 +1,4 @@
-FigLetText v0.1 - Render text as large FIGlet-style ASCII art in the console
+FigLetText v4.0.0.0-dev - Render text as large FIGlet-style ASCII art in the console
 Copyright © 2004-2026 Martin Smith
 
 DESCRIPTION:

@@ -1,4 +1,4 @@
-TomlFileHandler v0.1 -
+TomlFileHandler v4.0.0.0-dev -
 
 DESCRIPTION:
 Delete a Section or Value from a TOML file

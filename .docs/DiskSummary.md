@@ -11,7 +11,7 @@ Summarises the disk space occupied by the top level folders under a base folder,
 > DiskSummary -!
 
 ```text
-0.1
+4.0.0.0-dev
 ```
 
 ## Usage
@@ -21,7 +21,7 @@ Summarises the disk space occupied by the top level folders under a base folder,
 > DiskSummary -?
 
 ```text
-DiskSummary v0.1 - Summarises the disk space occupied by the top level folders under a base folder
+DiskSummary v4.0.0.0-dev - Summarises the disk space occupied by the top level folders under a base folder
 Copyright © 2004-2026 Martin Smith
 
 USAGE:
@@ -45,7 +45,7 @@ EXAMPLES:
 > DiskSummary space -?
 
 ```text
-DiskSummary v0.1 - Summarises the disk space occupied by the top level folders under a base folder
+DiskSummary v4.0.0.0-dev - Summarises the disk space occupied by the top level folders under a base folder
 Copyright © 2004-2026 Martin Smith
 
 DESCRIPTION:

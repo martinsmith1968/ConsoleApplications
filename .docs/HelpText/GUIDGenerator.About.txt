@@ -1,4 +1,4 @@
-GUIDGenerator v0.1 -
+GUIDGenerator v4.0.0.0-dev -
 
 DESCRIPTION:
 Generates one or more GUID values

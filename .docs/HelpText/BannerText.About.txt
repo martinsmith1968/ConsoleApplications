@@ -1,4 +1,4 @@
-BannerText v0.1 - Print text banners in the console
+BannerText v4.0.0.0-dev - Print text banners in the console
 Copyright © 2004-2026 Martin Smith
 
 DESCRIPTION:

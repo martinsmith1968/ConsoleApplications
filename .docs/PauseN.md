@@ -11,7 +11,7 @@ A simple app to pause batch execution with a timeout.
 > PauseN -!
 
 ```text
-0.1
+4.0.0.0-dev
 ```
 
 ## Usage
@@ -21,7 +21,7 @@ A simple app to pause batch execution with a timeout.
 > PauseN -?
 
 ```text
-PauseN v0.1 - A simple app to pause batch execution with a timeout
+PauseN v4.0.0.0-dev - A simple app to pause batch execution with a timeout
 Copyright © 2004-2026 Martin Smith
 
 USAGE:

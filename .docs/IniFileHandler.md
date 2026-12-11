@@ -11,7 +11,7 @@ Reads or writes a key's value in a section of an INI file.
 > IniFileHandler -!
 
 ```text
-0.1
+4.0.0.0-dev
 ```
 
 ## Usage
@@ -21,7 +21,7 @@ Reads or writes a key's value in a section of an INI file.
 > IniFileHandler -?
 
 ```text
-IniFileHandler v0.1 -
+IniFileHandler v4.0.0.0-dev -
 
 DESCRIPTION:
 Reads or writes a key's value in a section of an INI file

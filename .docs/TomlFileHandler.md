@@ -11,7 +11,7 @@ Reads or writes a key's value in a TOML file.
 > TomlFileHandler -!
 
 ```text
-0.1
+4.0.0.0-dev
 ```
 
 ## Usage
@@ -21,7 +21,7 @@ Reads or writes a key's value in a TOML file.
 > TomlFileHandler -?
 
 ```text
-TomlFileHandler v0.1 -
+TomlFileHandler v4.0.0.0-dev -
 
 USAGE:
     TomlFileHandler [OPTIONS] <COMMAND>
@@ -44,7 +44,7 @@ OPTIONS:
 > TomlFileHandler get -?
 
 ```text
-TomlFileHandler v0.1 -
+TomlFileHandler v4.0.0.0-dev -
 
 DESCRIPTION:
 Get a value from a TOML file
@@ -77,7 +77,7 @@ OPTIONS FILES:
 > TomlFileHandler set -?
 
 ```text
-TomlFileHandler v0.1 -
+TomlFileHandler v4.0.0.0-dev -
 
 DESCRIPTION:
 Set a value in a TOML file
@@ -108,7 +108,7 @@ OPTIONS FILES:
 > TomlFileHandler delete -?
 
 ```text
-TomlFileHandler v0.1 -
+TomlFileHandler v4.0.0.0-dev -
 
 DESCRIPTION:
 Delete a Section or Value from a TOML file
@@ -136,7 +136,7 @@ OPTIONS FILES:
 > TomlFileHandler export -?
 
 ```text
-TomlFileHandler v0.1 -
+TomlFileHandler v4.0.0.0-dev -
 
 DESCRIPTION:
 Export a TOML file in a different format

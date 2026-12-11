@@ -1,4 +1,4 @@
-DiskSummary v0.1 - Summarises the disk space occupied by the top level folders under a base folder
+DiskSummary v4.0.0.0-dev - Summarises the disk space occupied by the top level folders under a base folder
 Copyright © 2004-2026 Martin Smith
 
 USAGE:

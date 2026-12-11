@@ -11,7 +11,7 @@ Renders text as large FIGlet-style ASCII art in the console, using built-in or e
 > FigLetText -!
 
 ```text
-0.1
+4.0.0.0-dev
 ```
 
 ## Usage
@@ -21,7 +21,7 @@ Renders text as large FIGlet-style ASCII art in the console, using built-in or e
 > FigLetText -?
 
 ```text
-FigLetText v0.1 - Render text as large FIGlet-style ASCII art in the console
+FigLetText v4.0.0.0-dev - Render text as large FIGlet-style ASCII art in the console
 Copyright © 2004-2026 Martin Smith
 
 DESCRIPTION:

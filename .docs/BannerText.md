@@ -11,7 +11,7 @@ Prints text banners in the console, with alignment and header/footer options.
 > BannerText -!
 
 ```text
-0.1
+4.0.0.0-dev
 ```
 
 ## Usage
@@ -21,7 +21,7 @@ Prints text banners in the console, with alignment and header/footer options.
 > BannerText -?
 
 ```text
-BannerText v0.1 - Print text banners in the console
+BannerText v4.0.0.0-dev - Print text banners in the console
 Copyright © 2004-2026 Martin Smith
 
 DESCRIPTION:

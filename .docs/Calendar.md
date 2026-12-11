@@ -11,7 +11,7 @@ Renders a month or year calendar to the console, with an events table.
 > Calendar -!
 
 ```text
-0.1
+4.0.0.0-dev
 ```
 
 ## Usage
@@ -21,7 +21,7 @@ Renders a month or year calendar to the console, with an events table.
 > Calendar -?
 
 ```text
-Calendar v0.1 - A simple app to draw a calendar in the console
+Calendar v4.0.0.0-dev - A simple app to draw a calendar in the console
 Copyright © 2004-2026 Martin Smith
 
 USAGE:
@@ -48,7 +48,7 @@ EXAMPLES:
 > Calendar month -?
 
 ```text
-Calendar v0.1 - A simple app to draw a calendar in the console
+Calendar v4.0.0.0-dev - A simple app to draw a calendar in the console
 Copyright © 2004-2026 Martin Smith
 
 DESCRIPTION:
@@ -81,7 +81,7 @@ OPTIONS FILES:
 > Calendar year -?
 
 ```text
-Calendar v0.1 - A simple app to draw a calendar in the console
+Calendar v4.0.0.0-dev - A simple app to draw a calendar in the console
 Copyright © 2004-2026 Martin Smith
 
 DESCRIPTION:

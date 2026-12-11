@@ -1,4 +1,4 @@
-VarList v0.1 -
+VarList v4.0.0.0-dev -
 
 USAGE:
     VarList [OPTIONS]

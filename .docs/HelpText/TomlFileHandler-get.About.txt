@@ -1,4 +1,4 @@
-TomlFileHandler v0.1 -
+TomlFileHandler v4.0.0.0-dev -
 
 DESCRIPTION:
 Get a value from a TOML file

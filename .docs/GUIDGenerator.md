@@ -11,7 +11,7 @@ Generates one or more GUID values.
 > GUIDGenerator -!
 
 ```text
-0.1
+4.0.0.0-dev
 ```
 
 ## Usage
@@ -21,7 +21,7 @@ Generates one or more GUID values.
 > GUIDGenerator -?
 
 ```text
-GUIDGenerator v0.1 -
+GUIDGenerator v4.0.0.0-dev -
 
 DESCRIPTION:
 Generates one or more GUID values

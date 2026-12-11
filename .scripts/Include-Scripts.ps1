@@ -52,9 +52,8 @@ function Build-App {
         [string]$output_path
     )
 
-    # AssemblyVersion is a wildcard (0.1.0.*) so changes on every build, and it appears in the help
-    # header - pin it, so the generated docs are stable from one run to the next
-    & dotnet build $project.FullName -c Release -o $output_path -p:AssemblyVersion=0.1.0.0 --nologo -v quiet | Out-Host
+    # The version comes from Directory.Build.props, so is the same on every run (and the docs are stable)
+    & dotnet build $project.FullName -c Release -o $output_path --nologo -v quiet | Out-Host
     if ( $LASTEXITCODE -ne 0 ) {
         return $null
     }

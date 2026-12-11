@@ -1,4 +1,4 @@
-Calendar v0.1 - A simple app to draw a calendar in the console
+Calendar v4.0.0.0-dev - A simple app to draw a calendar in the console
 Copyright © 2004-2026 Martin Smith
 
 DESCRIPTION:

@@ -11,7 +11,7 @@ Shows a custom Toast popup on the desktop, stacked across instances, with dynami
 > Toaster -!
 
 ```text
-0.1
+4.0.0.0-dev
 ```
 
 ## Usage
@@ -21,7 +21,7 @@ Shows a custom Toast popup on the desktop, stacked across instances, with dynami
 > Toaster -?
 
 ```text
-Toaster v0.1 - Show a custom Toast popup on the desktop
+Toaster v4.0.0.0-dev - Show a custom Toast popup on the desktop
 Copyright © 2004-2026 Martin Smith
 
 DESCRIPTION:

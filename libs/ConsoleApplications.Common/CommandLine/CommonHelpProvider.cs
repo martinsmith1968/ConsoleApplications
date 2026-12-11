@@ -35,7 +35,7 @@ public class CommonHelpProvider : HelpProvider
 
         var header = new List<IRenderable>
         {
-            new Markup($"[Yellow]{assemblyInfo.Name}[/] v[dodgerblue1]{assemblyInfo.SimplifiedVersion}[/] - {assemblyInfo.Description}"), Text.NewLine,
+            new Markup($"[Yellow]{assemblyInfo.Name}[/] v[dodgerblue1]{CommonCommandApp.GetApplicationVersion().EscapeMarkup()}[/] - {assemblyInfo.Description}"), Text.NewLine,
         };
 
         var copyright = FormatCopyright(assemblyInfo.Copyright);

@@ -24,7 +24,7 @@ public class CommonCommandApp
         //config.Settings.HelpProviderStyles = null;
 
         config.SetApplicationName(assemblyInfo.Name);
-        config.SetApplicationVersion(assemblyInfo.SimplifiedVersion);
+        config.SetApplicationVersion(GetApplicationVersion());
         config.PropagateExceptions();
         config.ValidateExamples();
         config.UseStrictParsing();
@@ -64,6 +64,23 @@ public class CommonCommandApp
         where TCommand : class, ICommand
     {
         return CreateExpander().Expand(args, [CommandArgumentSchema.ForCommandType(null, typeof(TCommand))]);
+    }
+
+    /// <summary>
+    /// The version to show - the full <c>Version</c> the app was built with (e.g. "4.0.0.0-dev"), without any
+    /// "+commit" build metadata suffix.
+    /// </summary>
+    public static string GetApplicationVersion()
+    {
+        var assembly = Assembly.GetEntryAssembly();
+
+        var version = assembly?.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
+                      ?? assembly?.GetName().Version?.ToString()
+                      ?? string.Empty;
+
+        var metadataIndex = version.IndexOf('+');
+
+        return metadataIndex >= 0 ? version[..metadataIndex] : version;
     }
 
     public static string GetApplicationName()
