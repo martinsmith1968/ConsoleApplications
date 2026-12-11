@@ -19,6 +19,13 @@ Useful Console Applications in .NET
 - TomlFileHandler (Reads or writes a key's value in a TOML file)
 - VarList (Lists environment variables, with search/sort, output as a table or grid)
 
+## Versioning
+
+Every app has the same version. The major and minor numbers are set in one place - `VersionMajor` and
+`VersionMinor` in [Directory.Build.props](Directory.Build.props) - which is also where the CI build
+([ci-build.yml](.github/workflows/ci-build.yml)) reads them from. Local builds are `<major>.<minor>.0.0-dev`;
+CI builds are `<major>.<minor>.<yyddd>.<run><attempt>` with a `-ci`, `-alpha` or `-beta` suffix where appropriate.
+
 ## Documentation
 
 Help text for each app is in [.docs](.docs). It is generated from the apps' own `-?` / `-!` output by

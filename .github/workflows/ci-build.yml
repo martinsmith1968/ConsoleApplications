@@ -5,8 +5,8 @@ run-name: CIBuild_${{ github.event_name }}_${{ github.ref_name }}_${{ github.run
 
 env:
   PRIMARY_BRANCH_NAME: main
-  PRODUCT_MAJOR_VERSION: 4
-  PRODUCT_MINOR_VERSION: 0
+  # NOTE: PRODUCT_MAJOR_VERSION / PRODUCT_MINOR_VERSION are read from Directory.Build.props (VersionMajor / VersionMinor)
+  # in the setup job - that file is the single source of truth for the product version
   PROJECT_NAME: ConsoleApplications
   BUILD_CONFIG: Release
   BUILD_PLATFORM: x64
@@ -38,6 +38,23 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+
+    - name: Read Product Version from Directory.Build.props
+      run: |
+        major=$(sed -n 's:.*<VersionMajor>\([0-9][0-9]*\)</VersionMajor>.*:\1:p' Directory.Build.props | tr -d '\r')
+        minor=$(sed -n 's:.*<VersionMinor>\([0-9][0-9]*\)</VersionMinor>.*:\1:p' Directory.Build.props | tr -d '\r')
+
+        if [ -z "${major}" ] || [ -z "${minor}" ]
+        then
+          echo "::error file=Directory.Build.props::Could not read VersionMajor / VersionMinor"
+          exit 1
+        fi
+
+        echo "PRODUCT_MAJOR_VERSION=${major}" >> $GITHUB_ENV
+        echo "PRODUCT_MINOR_VERSION=${minor}" >> $GITHUB_ENV
+
     - name: Get Current Build Date
       run: |
         echo "build_date=$(date +'%y%j')" >> $GITHUB_ENV

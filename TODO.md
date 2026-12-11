@@ -59,7 +59,8 @@ System.CommandLine.
 
 - [x] Common version for all projects in `Directory.Build.props` (`4.0.0.0-dev`); CI overrides it with `-p:Version=...`
   - Help header and `-!` show the full version (e.g. `4.0.0.0-dev`)
-- [ ] Keep the major/minor in `Directory.Build.props` in step with `PRODUCT_MAJOR_VERSION` / `PRODUCT_MINOR_VERSION` in `ci-build.yml` (or have CI read it from there)
+- [x] `Directory.Build.props` (`VersionMajor` / `VersionMinor`) is the single source of truth for the major/minor; `ci-build.yml` reads them from it in its setup job
+- [ ] Confirm the first CI run passes (the setup job now checks out and reads `Directory.Build.props`)
 
 ### Tests
 
@@ -68,7 +69,7 @@ System.CommandLine.
 
 ### CI
 
-- [ ] `ci-build.yml` still has the "Copied from WinFormsApplications - needs adjusting" note - review it
+- [X] `ci-build.yml` still has the "Copied from WinFormsApplications - needs adjusting" note - review it
 - [ ] CI publishes every project under `apps\`, including the BackgroundTimer stub
 
 ### BackgroundTimer
