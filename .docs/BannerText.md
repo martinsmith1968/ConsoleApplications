@@ -48,7 +48,7 @@ OPTIONS:
     --minl, --MinTotalLength        0          The minimum total line length
     --maxl, --MaxTotalLength        0          The maximum total line length
     -h, -?, --help                             Prints help information
-    -!, -v, --version                          Prints version information
+    -!, --version                              Prints version information
 
 EXAMPLES:
     BannerText "Hello World"

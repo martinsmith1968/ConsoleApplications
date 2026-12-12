@@ -96,6 +96,19 @@ public sealed class ArgumentsFileExpanderTests : IDisposable
     }
 
     [Theory]
+    [InlineData("-!")]
+    [InlineData("--version")]
+    public void Version_AnywhereOnTheCommandLine_ReplacesTheWholeCommandLine(string versionOption)
+    {
+        // Spectre only honours --version as the first argument, so anything else on the command line is dropped
+        WriteFile(_exeDir, "App.options", "-a exe");
+
+        CreateExpander().Expand(["text", "-a", "1", versionOption], SingleCommand).ShouldBe(["--version"]);
+        CreateExpander().Expand(["month", "-u", versionOption, "-y", "2000"], MultiCommand).ShouldBe(["--version"]);
+        CreateExpander().Expand([versionOption, "text"], SingleCommand).ShouldBe(["--version"]);
+    }
+
+    [Theory]
     [InlineData("-u-", "-u=false")]
     [InlineData("-u+", "-u=true")]
     public void FlagSuffix_IsTranslatedToAnExplicitValue(string token, string expected)

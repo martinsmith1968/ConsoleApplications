@@ -41,7 +41,7 @@ OPTIONS:
     --ShowHeader +/-                     True        Show a header above the output (not yet implemented)
     -b, --copy, --CopyToClipboard +/-                Copy the output to the clipboard (not yet implemented)
     -h, -?, --help                                   Prints help information
-    -!, -v, --version                                Prints version information
+    -!, --version                                    Prints version information
 
 OPTIONS FILES:
     Defaults can be set in GUIDGenerator.options, read from the application folder,

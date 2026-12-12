@@ -57,7 +57,7 @@ OPTIONS:
     --tifst, --TitleFontStyle       Default        Font style for the Title: Default (this element's own default), Regular, Bold, Italic or BoldItalic. Values: Default, Regular, Bold, Italic,
                                                    BoldItalic
     -h, -?, --help                                 Prints help information
-    -!, -v, --version                              Prints version information
+    -!, --version                                  Prints version information
 
 EXAMPLES:
     Toaster "Hello World"

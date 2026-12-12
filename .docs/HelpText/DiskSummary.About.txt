@@ -8,8 +8,8 @@ COMMANDS:
     space <folder>    Show the disk space occupied by each top level folder under a base folder
 
 OPTIONS:
-    -h, -?, --help       Prints help information
-    -!, -v, --version    Prints version information
+    -h, -?, --help    Prints help information
+    -!, --version     Prints version information
 
 EXAMPLES:
     DiskSummary space C:\Dev -o TotalSize -d

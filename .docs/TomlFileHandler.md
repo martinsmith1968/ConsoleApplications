@@ -33,8 +33,8 @@ COMMANDS:
     export    Export a TOML file in a different format
 
 OPTIONS:
-    -h, -?, --help       Prints help information
-    -!, -v, --version    Prints version information
+    -h, -?, --help    Prints help information
+    -!, --version     Prints version information
 ```
 
 ### get

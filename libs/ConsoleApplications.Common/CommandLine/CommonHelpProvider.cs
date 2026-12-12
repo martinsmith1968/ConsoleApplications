@@ -214,7 +214,7 @@ public class CommonHelpProvider : HelpProvider
                           || o.LongNames.Any(v => v.Equals("version", StringComparison.OrdinalIgnoreCase))) ?? false;
 
             if (!hasVersionOption && model.ApplicationVersion is not null)
-                builtInRows.Add(new OptionRow([CommonCommandSettings.VersionShortName, "v"], ["version"], null, false, false, false, "Prints version information", null));
+                builtInRows.Add(new OptionRow([CommonCommandSettings.VersionShortName], ["version"], null, false, false, false, "Prints version information", null));
         }
 
         return [.. userRows, .. commonRows, .. builtInRows];

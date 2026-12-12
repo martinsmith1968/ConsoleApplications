@@ -82,7 +82,12 @@ public sealed class ArgumentsFileExpander
     {
         args = args.Select(TranslateShortIgnoreOption).ToArray();
 
-        if (commands.Count == 0 || args.Any(a => HelpAndVersionNames.Contains(a, StringComparer.Ordinal)))
+        // Spectre only recognises --version when it is the first argument (unlike --help, which works anywhere), so
+        // if version is asked for anywhere on the command line, ask for nothing else - the other arguments are moot
+        if (args.Contains("--version", StringComparer.Ordinal))
+            return ["--version"];
+
+        if (commands.Count == 0|| args.Any(a => HelpAndVersionNames.Contains(a, StringComparer.Ordinal)))
             return args;
 
         var commandLine = ExpandIncludes(args);

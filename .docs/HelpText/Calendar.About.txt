@@ -9,8 +9,8 @@ COMMANDS:
     year     Show a grid of calendars covering a range of months in a year
 
 OPTIONS:
-    -h, -?, --help       Prints help information
-    -!, -v, --version    Prints version information
+    -h, -?, --help    Prints help information
+    -!, --version     Prints version information
 
 EXAMPLES:
     Calendar month -m 7

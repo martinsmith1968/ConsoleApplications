@@ -37,7 +37,7 @@ OPTIONS:
     -@, --ignore-default-arguments-file +/-                                                                            Control whether to read the Default arguments file (if present)
     -$, --ignore-local-arguments-file +/-                                                                              Control whether to read the Local arguments file (if present)
     -h, -?, --help                                                                                                     Prints help information
-    -!, -v, --version                                                                                                  Prints version information
+    -!, --version                                                                                                      Prints version information
 
 EXAMPLES:
     PauseN

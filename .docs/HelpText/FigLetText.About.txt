@@ -16,7 +16,7 @@ OPTIONS:
     --ff, --FontFile                Path to an external FIGlet (.flf) font file to use. Mutually exclusive with FontName
     --ta, --Alignment    Left       The alignment of the rendered text within the console. Values: Left, Right, Centre
     -h, -?, --help                  Prints help information
-    -!, -v, --version               Prints version information
+    -!, --version                   Prints version information
 
 EXAMPLES:
     FigLetText "Hello World"

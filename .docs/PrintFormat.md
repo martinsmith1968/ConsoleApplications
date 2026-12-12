@@ -34,8 +34,8 @@ ARGUMENTS:
     <arguments>    The format arguments
 
 OPTIONS:
-    -h, -?, --help       Prints help information
-    -!, -v, --version    Prints version information
+    -h, -?, --help    Prints help information
+    -!, --version     Prints version information
 
 OPTIONS FILES:
     Defaults can be set in PrintFormat.options, read from the application folder,
