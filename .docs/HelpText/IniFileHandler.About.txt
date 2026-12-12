@@ -1,22 +1,24 @@
-IniFileHandler v4.0.0.0-dev -
-
-DESCRIPTION:
-Reads or writes a key's value in a section of an INI file
+IniFileHandler v4.0.0.0-dev - Reads or writes a key's value in a section of an INI file
+Copyright © 2004-2026 Martin Smith
 
 USAGE:
-    IniFileHandler <command> [OPTIONS]
+    IniFileHandler [OPTIONS] <COMMAND>
 
-ARGUMENTS:
-    <command>    The Command to execute
+COMMANDS:
+    read      Read a key's value from a section of an INI file
+    write     Write a key's value to a section of an INI file (adding the key or section if needed)
+    delete    Delete a key from a section of an INI file
+    remove    Remove a whole section, and all its keys, from an INI file
+    export    Export the whole contents of an INI file to another format (Section, Key, Value)
 
 OPTIONS:
-    -f, --FileName       The file name to access
-    -s, --SectionName    The Section name to access
-    -k, --KeyName        The Key name to access
-    -v, --Value          The Value to get / set
-    -h, -?, --help       Prints help information
+    -h, -?, --help    Prints help information
+    -!, --version     Prints version information
 
-OPTIONS FILES:
-    Defaults can be set in IniFileHandler.options, read from the application folder,
-    then your home folder, then the current folder. Later values override earlier ones,
-    and the command line overrides all. Use @filename to read arguments from a file (@@ for a literal @).
+EXAMPLES:
+    IniFileHandler read -f settings.ini -s Database -k Server
+    IniFileHandler write -f settings.ini -s Database -k Server -v localhost
+    IniFileHandler delete -f settings.ini -s Database -k Server
+    IniFileHandler remove -f settings.ini -s Database
+    IniFileHandler export -f settings.ini
+    IniFileHandler export -f settings.ini -t Csv -o settings.csv

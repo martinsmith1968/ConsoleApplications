@@ -37,6 +37,8 @@ System.CommandLine.
   - Nested `@file` includes (a line starting with `@` inside any arguments file) are an error; use `@@` for a literal `@`
   - Known limits: repeated array options append rather than override; `-@`/`-$` are translated by the expander because Spectre only allows letter short names
 - [x] `-!` for version output (common to every app using `CommonCommandApp.Configure`; mapped to `--version` by `ArgumentsFileExpander`)
+  - Works anywhere on the command line: Spectre only honours `--version` as the first argument, so if it's asked for anywhere the rest of the command line is dropped
+  - Covered end to end by `VersionOptionTests` (runs real command lines through Spectre), not just the argument translation
 - [x] Negatable booleans: a `+` / `-` suffix switches a flag on / off (`-u-`, `--show-header+`), on the command line or in an arguments file
   - Translated to an explicit value (`-u=false`) by `ArgumentsFileExpander`, so a command line can switch off a flag an arguments file switched on
   - Help shows `+/-` after every flag
@@ -48,8 +50,8 @@ System.CommandLine.
 - [x] Help wraps at `CommonCommandApp.RedirectedOutputWidth` (200) when output is redirected, not 80
 - [x] `.scripts\PopulateHelpText` builds each app, captures `-!` / `-?` / `<command> -?` and binds them into `.docs\<App>.md`
 - [ ] Positional enum arguments don't list their values in help
-  - IniFileHandler `<command>` (Read, Write) - easy win
   - SpecialFolders `[name]` has ~50 values, so needs a different approach (e.g. a hint to list them)
+  - (IniFileHandler's was the other one - now split into `read` / `write` commands, so no longer applies)
 - [ ] Alternate spellings accepted by enum converters (e.g. `Center` for `Centre`) aren't shown in the `Values:` list
 - [ ] Invalid enum values give "Failed to convert 'x' to ..." - Spectre drops the converter's own valid-values message, so show the valid values
 - [ ] `.docs\<App>.md` files only have a one line overview - add examples and option notes
@@ -65,12 +67,24 @@ System.CommandLine.
 ### Tests
 
 - [ ] Snapshooter snapshot of the help output (`-?`) for each app, so changes to the shared help provider show up everywhere
-  - No test project yet: BackgroundTimer, Calendar, FigLetText, IniFileHandler, PauseN, SpecialFolders, VarList
+  - No test project yet: BackgroundTimer, Calendar, FigLetText, PauseN, SpecialFolders, VarList
+  - The help header contains the version (`4.0.0.0-dev` locally, something else in CI), so a snapshot has to normalise it
 
 ### CI
 
 - [X] `ci-build.yml` still has the "Copied from WinFormsApplications - needs adjusting" note - review it
 - [ ] CI publishes every project under `apps\`, including the BackgroundTimer stub
+
+### IniFileHandler
+
+- [x] Split the single `<command>` positional (Read / Write) into `read` and `write` commands, in line with TomlFileHandler; added `IniFileHandler.Tests`
+- [x] `write` now actually saves the file (it used to change the data in memory and never write it back)
+- [x] `write` holds an exclusive lock across its read-modify-write (waits up to 5 seconds), so concurrent writes don't lose each other's changes; preserves encoding, line endings, comments and `key=value` style
+- [x] Friendly errors for a missing file / key / section, instead of a stack trace or silent empty output (`read` of a missing key now exits 1)
+- [x] `delete` (a key), `remove` (a whole section) and `export` (CSV: Section, Key, Value, to the console or `-o` a file) commands
+- [ ] `write` can't create a new file (it must already exist)
+- [ ] `export` formats other than CSV (e.g. JSON)
+- [ ] `delete` / `remove` fail if the key / section is missing - maybe an option to ignore that, so they can be repeated safely in scripts
 
 ### BackgroundTimer
 
@@ -106,5 +120,5 @@ System.CommandLine.
 ### Enhancements
 
 - [ ] Add legacy apps
-  - [ ] TaskbarAlert
+  - [X] TaskbarAlert - Superceded by Toaster
   - [ ] PEInfo

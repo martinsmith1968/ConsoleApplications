@@ -10,6 +10,11 @@
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <Platforms>x64</Platforms>
     <ApplicationIcon>assets\ini-file.ico</ApplicationIcon>
+    <Title>Read or write values in an INI file</Title>
+    <Copyright>Copyright © 2004-{Now:yyyy} Martin Smith</Copyright>
+    <Authors>MartinSmith1968</Authors>
+    <Company>Martin Smith</Company>
+    <Description>Reads or writes a key's value in a section of an INI file</Description>
   </PropertyGroup>
 
   <ItemGroup>
@@ -21,6 +26,10 @@
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.15" />
     <PackageReference Include="Spectre.Console" Version="0.57.2" />
     <PackageReference Include="Spectre.Console.Cli" Version="0.57.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="IniFileHandler.Tests" />
   </ItemGroup>
 
   <ItemGroup>

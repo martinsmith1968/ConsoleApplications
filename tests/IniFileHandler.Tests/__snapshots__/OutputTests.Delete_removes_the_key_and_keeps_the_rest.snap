@@ -1,0 +1,5 @@
+﻿; sample
+top=global value
+
+[Database]
+Port=1433

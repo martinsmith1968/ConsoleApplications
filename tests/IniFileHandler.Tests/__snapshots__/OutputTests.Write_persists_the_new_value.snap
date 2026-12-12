@@ -1,0 +1,6 @@
+﻿; sample
+top=global value
+
+[Database]
+Server=newhost
+Port=1433
