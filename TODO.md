@@ -66,12 +66,12 @@ System.CommandLine.
 
 ### Tests
 
-- [x] Snapshot (Snapshooter) tests for every app except BackgroundTimer: help (`-?`) and version (`-!`), and help for each command of the multi-command apps - so a change to the shared help provider shows up in every app
-  - `BaseOutputTest` captures `Console` and Spectre's `AnsiConsole` as plain text (200 wide), describes the app under test rather than the test project, and normalises the version and year (`{VERSION}`, `{YEAR}`)
-  - New test projects: Calendar, FigLetText, PauseN, SpecialFolders, VarList (plus snapshot tests added to GUIDGenerator, Toaster and TomlFileHandler)
-  - Output snapshots as well as help: BannerText, PrintFormat, DiskSummary (every style, over a tree with fixed sizes and dates), IniFileHandler, Calendar, FigLetText, GUIDGenerator (from text, so deterministic), TomlFileHandler (`get` / `set`) and PauseN (validation only)
+- [x] Every app has a test project with snapshot (Snapshooter) tests - help (`-?`) and version (`-!`) for each, and help for each command of the multi-command apps - so a change to the shared help provider shows up in every app
+  - `BaseOutputTest` captures `Console` and Spectre's `AnsiConsole` as plain text (200 wide), describes the app under test rather than the test project, and normalises the version, the year and the user profile folder (`{VERSION}`, `{YEAR}`, `{USERPROFILE}`)
+  - New test projects: BackgroundTimer, Calendar, FigLetText, PauseN, SpecialFolders, VarList (plus snapshot tests added to GUIDGenerator, Toaster and TomlFileHandler)
+  - Output snapshots as well as help: BannerText, PrintFormat, DiskSummary (every style, over a tree with fixed sizes and dates), IniFileHandler, Calendar, FigLetText, GUIDGenerator (from text, so deterministic), TomlFileHandler (`get` / `set`), SpecialFolders (`UserProfile` only, as the other locations vary by machine), PauseN (validation only) and BackgroundTimer (its greeting)
   - To change a snapshot: delete its `.snap` file, run the tests, and review the diff
-- [ ] Output snapshots for SpecialFolders and VarList (the output is specific to the machine - the lookups would need abstracting so they can be faked), Toaster (shows a window) and PauseN (waits for a key press)
+- [ ] More output snapshots: VarList (it lists every environment variable, which varies by machine - needs `--search` implementing first), SpecialFolders (the other locations - the lookups would need abstracting so they can be faked), Toaster (shows a window) and PauseN (waits for a key press)
 - [ ] Keep every test class that derives from `BaseOutputTest` in one class per test project (via `partial`) - console output is global, so xunit running separate classes in parallel would mix them up
 
 ### CI
@@ -95,9 +95,14 @@ System.CommandLine.
 - [ ] `--search` and `--format` are accepted but ignored: it always writes a table and a grid of every variable
 - [ ] The options have no descriptions, and the settings don't derive from `CommonCommandSettings` (so no `-@` / `-$` options)
 
+### SpecialFolders
+
+- [x] `-w Grid` crashed ("The number of row columns are greater than the number of grid columns") unless both `-l` and `-i` were given - the header row always had four cells
+- [ ] An unknown folder name gives "Failed to convert 'x' to Nullable`1. Valid values are '', 'Desktop', ..." - tidy the message (the leading `''` and the duplicate `MyDocuments` are noise)
+
 ### BackgroundTimer
 
-- [ ] Only a stub (prints "Hello, World!"): implement or remove
+- [ ] Only a stub (prints "Hello, World!"): implement or remove (`BackgroundTimer.Tests` snapshots the greeting, to be replaced as it is built)
 - [ ] Doesn't use `CommonCommandApp.Configure`, so has no `-?` / `-!` and no `.docs` entry
 
 ### GUIDGenerator

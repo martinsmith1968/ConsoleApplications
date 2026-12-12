@@ -20,4 +20,8 @@
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.15" />
   </ItemGroup>
   
+  <ItemGroup>
+    <InternalsVisibleTo Include="BackgroundTimer.Tests" />
+  </ItemGroup>
+
 </Project>

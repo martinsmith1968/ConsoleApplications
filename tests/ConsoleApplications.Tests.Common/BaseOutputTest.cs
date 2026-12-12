@@ -50,8 +50,9 @@ public abstract class BaseOutputTest
     }
 
     /// <summary>
-    /// The captured output, with the things that change from build to build or year to year (the version, and the
-    /// year in the copyright line) replaced by placeholders, so help text can be snapshotted.
+    /// The captured output, with the things that change from build to build, year to year or machine to machine (the
+    /// version, the year in the copyright line, and the user's profile folder) replaced by placeholders, so help text
+    /// and the like can be snapshotted.
     /// </summary>
     protected string NormalisedOutput => Normalise(OutputText.ToString());
 
@@ -62,6 +63,13 @@ public abstract class BaseOutputTest
         if (version.Length > 0)
             text = text.Replace(version, "{VERSION}");
 
-        return text.Replace($"-{DateTime.Now.Year}", "-{YEAR}");
+        text = text.Replace($"-{DateTime.Now.Year}", "-{YEAR}");
+
+        // The user's profile folder is different on every machine
+        var userProfile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        if (userProfile.Length > 0)
+            text = text.Replace(userProfile, "{USERPROFILE}", StringComparison.OrdinalIgnoreCase);
+
+        return text;
     }
 }
