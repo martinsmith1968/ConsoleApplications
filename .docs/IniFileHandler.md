@@ -42,7 +42,9 @@ Notes
 - The file's encoding, line endings and `key=value` / `key = value` style are preserved, as are comments
 - `export` lists the global keys first (with an empty Section), then each section's keys, in file order. A section with
   no keys has no rows. Fields are quoted where they contain a comma, quote or line break, as per RFC 4180. CSV is the
-  only format supported so far. It won't replace an existing output file unless `--overwrite` is given
+  only format supported so far. A value that starts with `=`, `+`, `-`, `@`, a tab or a carriage return is written with a `'` in front of it
+  (and quoted), so a spreadsheet shows it as text instead of running it as a formula. It won't replace an existing output file unless
+  `--overwrite` is given
 
 ## Version
 

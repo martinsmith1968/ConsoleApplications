@@ -120,8 +120,9 @@ System.CommandLine.
 - [ ] Signature details (`-t Signature`): the embedded Authenticode signature, and whether the file is signed by catalog (PeNet only sees embedded signatures, so `notepad.exe` looks unsigned)
 - [ ] More .NET detail for managed assemblies (`-t DotNet`): target framework, referenced assemblies, strong name - via `System.Reflection.Metadata`
 - [x] More than one file, and wildcards (`*` and `?` in the file name): each is handled in turn and shown under its name - a heading for `Display`, a `File` column for `Csv`; a file that isn't a PE file is reported on stderr and skipped (exit code 1)
-- [x] `-o|--OutputType Display|Csv` - CSV has a block (its own header) for each table, rows starting with the table name (and the file name, if more than one); the CSV writer is now shared (`ConsoleApplications.Common.Services.Csv`, also used by IniFileHandler's export)
+- [x] `-o|--OutputType Display|Csv` - CSV has a block (its own header) for each table, rows starting with the table name (and the file name, if more than one); the CSV writer is now shared (`ConsoleApplications.Common.Services.Csv`, a thin wrapper over CsvHelper, also used by IniFileHandler's export)
 - [ ] Other output types (JSON)
+- [x] CSV is guarded against spreadsheet formula injection: a value starting `=`, `+`, `-`, `@`, a tab or a CR is written as text, with a `'` in front (`CsvInjection.Escape`, in the shared `Csv` writer - so IniFileHandler's export too). Note this includes a negative number like `-1`, which becomes `'-1`
 - [ ] Wildcards that search sub folders (e.g. `**`), and wildcards in the folder part
 - [ ] DiskSummary could use the same `OutputType` (it has `Style`: Table / Breakdown / Barchart)
 - [ ] `-t Sections` as a type of its own (it is part of `Basic` now)

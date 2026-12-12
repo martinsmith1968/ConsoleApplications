@@ -37,6 +37,14 @@ public sealed class CsvExporterTests
     }
 
     [Fact]
+    public void ToCsv_writes_a_value_that_looks_like_a_formula_as_text()
+    {
+        var csv = CsvExporter.ToCsv([new IniEntry("s", "k", "=HYPERLINK(\"http://example.com\",\"click\")")], "\n");
+
+        csv.ShouldBe("Section,Key,Value\ns,k,\"'=HYPERLINK(\"\"http://example.com\"\",\"\"click\"\")\"\n");
+    }
+
+    [Fact]
     public void ToCsv_uses_the_platform_line_ending_by_default()
     {
         CsvExporter.ToCsv([new IniEntry("s", "k", "v")]).ShouldBe($"Section,Key,Value{Environment.NewLine}s,k,v{Environment.NewLine}");

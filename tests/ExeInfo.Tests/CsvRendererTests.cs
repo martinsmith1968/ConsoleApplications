@@ -74,6 +74,15 @@ public sealed class CsvRendererTests
     }
 
     [Fact]
+    public void A_value_from_the_file_that_looks_like_a_formula_is_written_as_text()
+    {
+        // e.g. a version string, an export name or a resource name - all of which come from the file, and so from anywhere
+        var csv = CsvRenderer.ToCsv([new FileReport("=evil.dll", [Imports(("=cmd|' /C calc'!A0", "+SUM(1,2)"))])], includeFile: true, "\n");
+
+        csv.ShouldBe("File,Table,DLL,Function\n\"'=evil.dll\",Imports,\"'=cmd|' /C calc'!A0\",\"'+SUM(1,2)\"\n");
+    }
+
+    [Fact]
     public void Nothing_to_write_is_empty()
     {
         CsvRenderer.ToCsv([], includeFile: true).ShouldBeEmpty();

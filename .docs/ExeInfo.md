@@ -66,6 +66,9 @@ CSV
 - Every row starts with the name of its table (`Basic`, `Sections`, `Imports`, `Exports`, `Hashes`, `Version information`
   or `Resources`) so that it can be told apart from the others - and, when the file is included, the file name comes before that
 - Fields are quoted where they contain a comma, a quote or a line break, as per RFC 4180
+- A value that starts with `=`, `+`, `-`, `@`, a tab or a carriage return is written with a `'` in front of it (and quoted), so a
+  spreadsheet shows it as text instead of running it as a formula - the values come from the files, which could contain anything.
+  The `'` is also put before a plain negative number such as `-1`
 - Errors are written to the error stream, so they never get mixed into the CSV
 
 Notes
