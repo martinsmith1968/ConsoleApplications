@@ -225,10 +225,16 @@ public class CommonHelpProvider : HelpProvider
         => option.GetType().GetProperty("ParameterType")?.GetValue(option) as Type
            ?? option.DefaultValue?.Value?.GetType();
 
-    /// <summary>Appends the available values to the description of an option whose type is an enum.</summary>
+    /// <summary>
+    /// Appends the available values to the description of an option whose type is an enum (or an array of them, for an
+    /// option that can be given more than once).
+    /// </summary>
     private static string? AppendEnumValues(string? description, Type? parameterType)
     {
         var type = parameterType is null ? null : Nullable.GetUnderlyingType(parameterType) ?? parameterType;
+        if (type is { IsArray: true })
+            type = type.GetElementType();
+
         if (type is not { IsEnum: true })
             return description;
 

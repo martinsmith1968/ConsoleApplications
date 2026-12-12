@@ -110,6 +110,22 @@ System.CommandLine.
 - [ ] `--ShowHeader` is accepted but does nothing (marked "not yet implemented" in the help)
 - [ ] `--CopyToClipboard` is accepted but nothing is copied (the text is built, then discarded)
 
+### ExeInfo
+
+- [x] `ExeInfo <file> [-t Basic|Imports|Exports|Hashes|Resources]...` - tables of the Portable Executable details of an .exe or .dll; `-t` can be given more than once (shown in the order given), and Basic is the default
+  - `Basic` uses `PEReader` / `FileVersionInfo`; the rest use PeNet (with `System.Security.Cryptography.Pkcs` pinned to a newer version, as PeNet's has known vulnerabilities)
+  - Tests read `Fixtures\sample.dll`, a small PE file built by `Fixtures\make_sample_pe.py` (so the contents, and the snapshots, are the same on every machine) - 82 tests
+- [x] `DisplayError` now escapes its message - one containing `[` (e.g. a list of valid values) crashed the app with an unhandled markup exception
+- [x] Help lists the valid values of an option that can be given more than once (an enum array), not just a single enum
+- [ ] Signature details (`-t Signature`): the embedded Authenticode signature, and whether the file is signed by catalog (PeNet only sees embedded signatures, so `notepad.exe` looks unsigned)
+- [ ] More .NET detail for managed assemblies (`-t DotNet`): target framework, referenced assemblies, strong name - via `System.Reflection.Metadata`
+- [x] More than one file, and wildcards (`*` and `?` in the file name): each is handled in turn and shown under its name - a heading for `Display`, a `File` column for `Csv`; a file that isn't a PE file is reported on stderr and skipped (exit code 1)
+- [x] `-o|--OutputType Display|Csv` - CSV has a block (its own header) for each table, rows starting with the table name (and the file name, if more than one); the CSV writer is now shared (`ConsoleApplications.Common.Services.Csv`, also used by IniFileHandler's export)
+- [ ] Other output types (JSON)
+- [ ] Wildcards that search sub folders (e.g. `**`), and wildcards in the folder part
+- [ ] DiskSummary could use the same `OutputType` (it has `Style`: Table / Breakdown / Barchart)
+- [ ] `-t Sections` as a type of its own (it is part of `Basic` now)
+
 ### DiskSummary
 
 - [x] `space` command: Table (top 3 largest highlighted red), Breakdown and Barchart styles; order by Name / TotalSize, descending, optional totals row
@@ -136,4 +152,4 @@ System.CommandLine.
 
 - [ ] Add legacy apps
   - [X] TaskbarAlert - Superceded by Toaster
-  - [ ] PEInfo
+  - [x] PEInfo - now ExeInfo (see below)

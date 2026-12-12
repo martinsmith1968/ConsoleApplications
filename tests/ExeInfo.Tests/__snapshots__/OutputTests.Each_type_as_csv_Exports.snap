@@ -1,0 +1,4 @@
+﻿Table,Ordinal,Name,Address,Forwarded to
+Exports,1,Alpha,0x00001000,
+Exports,2,Beta,0x00001002,
+Exports,3,Gamma,0x00002108,NTDLL.RtlGetVersion

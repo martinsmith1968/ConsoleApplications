@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <PublishSingleFile>true</PublishSingleFile>
+    <SelfContained>true</SelfContained>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <Platforms>x64</Platforms>
+    <Title>Show details of a Windows executable or DLL</Title>
+    <Copyright>Copyright © 2004-{Now:yyyy} Martin Smith</Copyright>
+    <Authors>MartinSmith1968</Authors>
+    <Company>Martin Smith</Company>
+    <Description>Shows the Portable Executable details of a Windows .exe or .dll - headers, imports, exports, hashes and resources</Description>
+    <Deterministic>false</Deterministic>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="PeNet" Version="6.1.2" />
+    <!-- PeNet depends on an older version of this, which has known vulnerabilities (NU1902 / NU1903) - this newer one wins -->
+    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.16" />
+    <PackageReference Include="Spectre.Console" Version="0.57.2" />
+    <PackageReference Include="Spectre.Console.Cli" Version="0.57.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\libs\ConsoleApplications.Common\ConsoleApplications.Common.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="ExeInfo.Tests" />
+  </ItemGroup>
+
+</Project>

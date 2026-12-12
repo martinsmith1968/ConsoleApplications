@@ -1,0 +1,23 @@
+﻿                     Version information                      
+┌─────────────────────────┬──────────────────────────────────┐
+│ Property                │ Value                            │
+├─────────────────────────┼──────────────────────────────────┤
+│ File version (fixed)    │ 1.2.3.4                          │
+│ Product version (fixed) │ 1.2.3.4                          │
+│ CompanyName             │ Example Co                       │
+│ FileDescription         │ Sample DLL for the ExeInfo tests │
+│ FileVersion             │ 1.2.3.4                          │
+│ InternalName            │ sample                           │
+│ LegalCopyright          │ Copyright (c) Example Co         │
+│ OriginalFilename        │ sample.dll                       │
+│ ProductName             │ ExeInfo test fixtures            │
+│ ProductVersion          │ 1.2.3.4                          │
+└─────────────────────────┴──────────────────────────────────┘
+
+                    Resources                    
+┌──────────┬──────┬──────────┬──────┬───────────┐
+│ Type     │ Name │ Language │ Size │ Code page │
+├──────────┼──────┼──────────┼──────┼───────────┤
+│ Version  │ 1    │ 0x0409   │  760 │      1252 │
+│ Manifest │ 1    │ 0x0409   │  227 │      1252 │
+└──────────┴──────┴──────────┴──────┴───────────┘

@@ -123,7 +123,8 @@ public class CommonCommandApp
 
     public static void DisplayError(string text)
     {
-        AnsiConsole.MarkupLine($"[red]ERROR[/]: [yellow]{text}[/]");
+        // The text is a message, not markup - it may well contain "[" (e.g. a list of valid values)
+        AnsiConsole.MarkupLine($"[red]ERROR[/]: [yellow]{text.EscapeMarkup()}[/]");
     }
 
     public static void DisplayError(Exception ex, ExceptionFormats formats = ExceptionFormats.ShortenEverything)

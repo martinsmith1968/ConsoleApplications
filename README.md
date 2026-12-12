@@ -8,6 +8,7 @@ Useful Console Applications in .NET
 - BannerText (Prints text banners, with alignment and header/rule options)
 - Calendar (Renders a month or year calendar to the console, with an events table)
 - DiskSummary (Summarises disk space used by the top level folders under a base folder, as a table, breakdown chart or bar chart)
+- ExeInfo (Shows the details of Windows .exe or .dll files, with wildcards - headers, imports, exports, hashes and resources - as tables or CSV)
 - FigLetText (Renders text as large FIGlet-style ASCII art, using built-in or external fonts)
 - GUIDGenerator (Generates one or more GUID values)
 - IniFileHandler (Reads or writes a key's value in an INI file)
