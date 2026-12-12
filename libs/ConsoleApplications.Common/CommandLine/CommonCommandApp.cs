@@ -1,5 +1,4 @@
 using System.Reflection;
-using DNX.Extensions.Assemblies;
 using DNX.Extensions.Strings;
 using Spectre.Console;
 using Spectre.Console.Cli;
@@ -19,11 +18,14 @@ public class CommonCommandApp
         if (Console.IsOutputRedirected && AnsiConsole.Profile.Width < RedirectedOutputWidth)
             AnsiConsole.Profile.Width = RedirectedOutputWidth;
 
-        var assemblyInfo = AssemblyDetails.ForEntryPoint();
-
         //config.Settings.HelpProviderStyles = null;
 
-        config.SetApplicationName(assemblyInfo.Name);
+        // Spectre's command app holds on to the first console it sees, so hand it the current one explicitly (the same
+        // console it would use anyway, but this follows a changed AnsiConsole.Console - as tests do) - unless the
+        // caller has already chosen one
+        config.Settings.Console ??= AnsiConsole.Console;
+
+        config.SetApplicationName(GetDisplayName());
         config.SetApplicationVersion(GetApplicationVersion());
         config.PropagateExceptions();
         config.ValidateExamples();
@@ -72,7 +74,7 @@ public class CommonCommandApp
     /// </summary>
     public static string GetApplicationVersion()
     {
-        var assembly = Assembly.GetEntryAssembly();
+        var assembly = GetDescribedAssembly();
 
         var version = assembly?.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
                       ?? assembly?.GetName().Version?.ToString()
@@ -83,6 +85,33 @@ public class CommonCommandApp
         return metadataIndex >= 0 ? version[..metadataIndex] : version;
     }
 
+    /// <summary>
+    /// The assembly the help and version output describe (its name, description, copyright and version).
+    /// This is the entry assembly, unless set otherwise - which tests do, as their entry assembly is the test project.
+    /// </summary>
+    public static Assembly? DescribedAssembly { get; set; }
+
+    private static Assembly? GetDescribedAssembly() => DescribedAssembly ?? Assembly.GetEntryAssembly();
+
+    /// <summary>The name of the app, as shown in help and usage text.</summary>
+    public static string GetDisplayName()
+    {
+        return GetDescribedAssembly()?.GetName().Name ?? GetApplicationName();
+    }
+
+    /// <summary>The description of the app (from the project's <c>Description</c>), if it has one.</summary>
+    public static string? GetApplicationDescription()
+    {
+        return GetDescribedAssembly()?.GetCustomAttribute<AssemblyDescriptionAttribute>()?.Description;
+    }
+
+    /// <summary>The copyright text of the app (from the project's <c>Copyright</c>), if it has any.</summary>
+    public static string? GetApplicationCopyright()
+    {
+        return GetDescribedAssembly()?.GetCustomAttribute<AssemblyCopyrightAttribute>()?.Copyright;
+    }
+
+    /// <summary>The name used to find the app's <c>.options</c> files - always that of the entry assembly / process.</summary>
     public static string GetApplicationName()
     {
         return Assembly.GetEntryAssembly()?.GetName().Name

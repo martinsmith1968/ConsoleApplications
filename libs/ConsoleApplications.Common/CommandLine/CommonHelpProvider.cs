@@ -1,6 +1,5 @@
 using System.Reflection;
 using ConsoleApplications.Common.Interfaces;
-using DNX.Extensions.Assemblies;
 using Spectre.Console;
 using Spectre.Console.Cli;
 using Spectre.Console.Cli.Help;
@@ -31,14 +30,12 @@ public class CommonHelpProvider : HelpProvider
     /// </remarks>
     public override IEnumerable<IRenderable> GetHeader(ICommandModel model, ICommandInfo? command)
     {
-        var assemblyInfo = AssemblyDetails.ForEntryPoint();
-
         var header = new List<IRenderable>
         {
-            new Markup($"[Yellow]{assemblyInfo.Name}[/] v[dodgerblue1]{CommonCommandApp.GetApplicationVersion().EscapeMarkup()}[/] - {assemblyInfo.Description}"), Text.NewLine,
+            new Markup($"[Yellow]{CommonCommandApp.GetDisplayName()}[/] v[dodgerblue1]{CommonCommandApp.GetApplicationVersion().EscapeMarkup()}[/] - {CommonCommandApp.GetApplicationDescription()}"), Text.NewLine,
         };
 
-        var copyright = FormatCopyright(assemblyInfo.Copyright);
+        var copyright = FormatCopyright(CommonCommandApp.GetApplicationCopyright());
         if (copyright is not null)
         {
             header.Add(new Markup($"[grey]{copyright.EscapeMarkup()}[/]"));
@@ -348,7 +345,7 @@ public class CommonHelpProvider : HelpProvider
         if (target is not null && !target.IsBranch)
         {
             var headerStyle = _helpProviderStyles?.Options?.Header ?? Style.Plain;
-            var fileName = ArgumentsFileExpander.GetFileName(CommonCommandApp.GetApplicationName(), target.IsDefaultCommand ? null : target.Name);
+            var fileName = ArgumentsFileExpander.GetFileName(CommonCommandApp.GetDisplayName(), target.IsDefaultCommand ? null : target.Name);
 
             result.Add(Text.NewLine);
             result.Add(new Markup("OPTIONS FILES:", headerStyle));

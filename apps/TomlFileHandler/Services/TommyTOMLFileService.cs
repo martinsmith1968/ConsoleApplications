@@ -27,11 +27,18 @@ public class TommyTOMLFileService
         writer.Flush();
     }
 
-    public static TomlNode GetTomlNode(TomlTable table, string sectionName, string keyName, int? valueIndex = null)
+    /// <summary>The node for a key, or null if the key (or its section) doesn't exist.</summary>
+    public static TomlNode? GetTomlNode(TomlTable table, string sectionName, string keyName, int? valueIndex = null)
     {
-        var node = !string.IsNullOrWhiteSpace(sectionName)
-            ? table[sectionName][keyName]
-            : table[keyName];
+        TomlNode section = !string.IsNullOrWhiteSpace(sectionName)
+            ? table[sectionName]
+            : table;
+
+        // Tommy returns a placeholder node for a key (or section) that isn't there, rather than null
+        if (!section.HasKey(keyName))
+            return null;
+
+        var node = section[keyName];
 
         if (valueIndex.HasValue)
         {
