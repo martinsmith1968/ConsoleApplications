@@ -30,4 +30,8 @@
     <ProjectReference Include="..\..\libs\ConsoleApplications.Common\ConsoleApplications.Common.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="FigLetText.Tests" />
+  </ItemGroup>
+
 </Project>

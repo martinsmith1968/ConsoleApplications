@@ -1,0 +1,7 @@
+﻿title = "Example"
+
+[database]
+server = "localhost"
+port = 8080
+enabled = true
+ratio = 1.5

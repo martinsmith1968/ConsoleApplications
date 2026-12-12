@@ -2,8 +2,12 @@ using ConsoleApplications.Tests.Common;
 
 namespace DiskSummary.Tests;
 
-public sealed class OutputTests : BaseOutputTest, IDisposable
+public sealed partial class OutputTests : BaseOutputTest, IDisposable
 {
+    public OutputTests() : base(typeof(Program))
+    {
+    }
+
     private readonly DirectoryInfo _root = Directory.CreateTempSubdirectory("DiskSummaryOutputTests");
 
     public void Dispose() => _root.Delete(true);

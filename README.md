@@ -31,6 +31,12 @@ CI builds are `<major>.<minor>.<yyddd>.<run><attempt>` with a `-ci`, `-alpha` or
 Help text for each app is in [.docs](.docs). It is generated from the apps' own `-?` / `-!` output by
 `.scripts\PopulateHelpText.cmd` (builds every app, then rewrites the help blocks in the `.docs` files).
 
+## Tests
+
+Each app has a test project in [tests](tests). Most use [Snapshooter](https://github.com/SwissLife-OSS/snapshooter)
+snapshots of the app's output (including its help and version text) in the project's `__snapshots__` folder. To change
+a snapshot, delete its `.snap` file, run the tests, and review the difference.
+
 ## See Also
 
 - [To Do](TODO.md)

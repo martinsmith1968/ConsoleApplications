@@ -1,0 +1,22 @@
+﻿TomlFileHandler v{VERSION} - 
+
+DESCRIPTION:
+Set a value in a TOML file
+
+USAGE:
+    TomlFileHandler set [OPTIONS]
+
+OPTIONS:
+    -f, --FileName                             The TOML file name to read. Required
+    -s, --SectionName                          The TOML section to access
+    -n, --KeyName                              The TOML Key name to access. Required
+    -i, --ValueIndex                           The TOML Key value index to access (For Array values)
+    -v, --Value                                The value to set. Required
+    -@, --ignore-default-arguments-file +/-    Control whether to read the Default arguments file (if present)
+    -$, --ignore-local-arguments-file +/-      Control whether to read the Local arguments file (if present)
+    -h, -?, --help                             Prints help information
+
+OPTIONS FILES:
+    Defaults can be set in TomlFileHandler.set.options, read from the application folder,
+    then your home folder, then the current folder. Later values override earlier ones,
+    and the command line overrides all. Use @filename to read arguments from a file (@@ for a literal @).

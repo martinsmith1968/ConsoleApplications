@@ -1,0 +1,24 @@
+﻿Calendar v{VERSION} - A simple app to draw a calendar in the console
+Copyright © 2004-{YEAR} Martin Smith
+
+DESCRIPTION:
+Show a calendar for a single month
+
+USAGE:
+    Calendar month [OPTIONS]
+
+OPTIONS:
+    -y, --year                                 The Year to generate a Month calendar for
+    -m, --month                                The Month to generate a Month calendar for
+    --hide-header +/-                          Hide the header showing the Year and Month details
+    -n, --no-highlight-today +/-               Don't show a highlight for today (if in the shown calendar)
+    -e, --events-table +/-                     Show a table of events
+    --ef, --events-file                        A CSV file of events to show (Date,Description,Category - Category is a Spectre.Console style, e.g. "yellow bold")
+    -@, --ignore-default-arguments-file +/-    Control whether to read the Default arguments file (if present)
+    -$, --ignore-local-arguments-file +/-      Control whether to read the Local arguments file (if present)
+    -h, -?, --help                             Prints help information
+
+OPTIONS FILES:
+    Defaults can be set in Calendar.month.options, read from the application folder,
+    then your home folder, then the current folder. Later values override earlier ones,
+    and the command line overrides all. Use @filename to read arguments from a file (@@ for a literal @).

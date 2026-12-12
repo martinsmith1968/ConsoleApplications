@@ -1,0 +1,24 @@
+﻿IniFileHandler v{VERSION} - Reads or writes a key's value in a section of an INI file
+Copyright © 2004-{YEAR} Martin Smith
+
+USAGE:
+    IniFileHandler [OPTIONS] <COMMAND>
+
+COMMANDS:
+    read      Read a key's value from a section of an INI file                                     
+    write     Write a key's value to a section of an INI file (adding the key or section if needed)
+    delete    Delete a key from a section of an INI file                                           
+    remove    Remove a whole section, and all its keys, from an INI file                           
+    export    Export the whole contents of an INI file to another format (Section, Key, Value)     
+
+OPTIONS:
+    -h, -?, --help    Prints help information
+    -!, --version     Prints version information
+
+EXAMPLES:
+    IniFileHandler read -f settings.ini -s Database -k Server
+    IniFileHandler write -f settings.ini -s Database -k Server -v localhost
+    IniFileHandler delete -f settings.ini -s Database -k Server
+    IniFileHandler remove -f settings.ini -s Database
+    IniFileHandler export -f settings.ini
+    IniFileHandler export -f settings.ini -t Csv -o settings.csv

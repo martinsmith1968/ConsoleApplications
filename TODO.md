@@ -66,9 +66,13 @@ System.CommandLine.
 
 ### Tests
 
-- [ ] Snapshooter snapshot of the help output (`-?`) for each app, so changes to the shared help provider show up everywhere
-  - No test project yet: BackgroundTimer, Calendar, FigLetText, PauseN, SpecialFolders, VarList
-  - The help header contains the version (`4.0.0.0-dev` locally, something else in CI), so a snapshot has to normalise it
+- [x] Snapshot (Snapshooter) tests for every app except BackgroundTimer: help (`-?`) and version (`-!`), and help for each command of the multi-command apps - so a change to the shared help provider shows up in every app
+  - `BaseOutputTest` captures `Console` and Spectre's `AnsiConsole` as plain text (200 wide), describes the app under test rather than the test project, and normalises the version and year (`{VERSION}`, `{YEAR}`)
+  - New test projects: Calendar, FigLetText, PauseN, SpecialFolders, VarList (plus snapshot tests added to GUIDGenerator, Toaster and TomlFileHandler)
+  - Output snapshots as well as help: BannerText, PrintFormat, DiskSummary (every style, over a tree with fixed sizes and dates), IniFileHandler, Calendar, FigLetText, GUIDGenerator (from text, so deterministic), TomlFileHandler (`get` / `set`) and PauseN (validation only)
+  - To change a snapshot: delete its `.snap` file, run the tests, and review the diff
+- [ ] Output snapshots for SpecialFolders and VarList (the output is specific to the machine - the lookups would need abstracting so they can be faked), Toaster (shows a window) and PauseN (waits for a key press)
+- [ ] Keep every test class that derives from `BaseOutputTest` in one class per test project (via `partial`) - console output is global, so xunit running separate classes in parallel would mix them up
 
 ### CI
 
@@ -85,6 +89,11 @@ System.CommandLine.
 - [ ] `write` can't create a new file (it must already exist)
 - [ ] `export` formats other than CSV (e.g. JSON)
 - [ ] `delete` / `remove` fail if the key / section is missing - maybe an option to ignore that, so they can be repeated safely in scripts
+
+### VarList
+
+- [ ] `--search` and `--format` are accepted but ignored: it always writes a table and a grid of every variable
+- [ ] The options have no descriptions, and the settings don't derive from `CommonCommandSettings` (so no `-@` / `-$` options)
 
 ### BackgroundTimer
 
@@ -105,7 +114,8 @@ System.CommandLine.
 ### TomlFileHandler
 
 - [ ] Implement `delete` and `export` (currently `NotImplementedException` stubs)
-- [ ] Add tests for the Spectre command layer (existing 85 tests cover the services only)
+- [x] Tests for the Spectre command layer: help for every command, and `get` / `set` output (`delete` / `export` can't be tested until they're implemented)
+- [x] `get` of a missing key (or section) printed `Tommy.TomlLazy` and exited 0 - now reports "Key not found" and exits 1
 - [ ] Tidy `ValueIndex` validation beyond rejecting negatives
 - [x] `CommonHelpProvider` header printed "Copyright © Copyright © ..." (fixed)
 

@@ -3,14 +3,14 @@ using Snapshooter.Xunit3;
 
 namespace IniFileHandler.Tests;
 
-public sealed class OutputTests : BaseOutputTest, IDisposable
+public sealed partial class OutputTests : BaseOutputTest, IDisposable
 {
     private const string SampleIni = "; sample\r\ntop=global value\r\n\r\n[Database]\r\nServer=localhost\r\nPort=1433\r\n";
 
     private readonly DirectoryInfo _root = Directory.CreateTempSubdirectory("IniFileHandlerOutputTests");
     private readonly string _iniFile;
 
-    public OutputTests()
+    public OutputTests() : base(typeof(Program))
     {
         _iniFile = Path.Combine(_root.FullName, "settings.ini");
         File.WriteAllText(_iniFile, SampleIni);

@@ -7,7 +7,7 @@ namespace VarList;
 
 internal class Program
 {
-    private static async Task<int> Main(string[] args)
+    public static async Task<int> Main(string[] args)
     {
         try
         {

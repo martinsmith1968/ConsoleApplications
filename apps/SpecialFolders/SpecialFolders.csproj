@@ -27,4 +27,8 @@
     <ProjectReference Include="..\..\libs\ConsoleApplications.Common\ConsoleApplications.Common.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="SpecialFolders.Tests" />
+  </ItemGroup>
+
 </Project>
