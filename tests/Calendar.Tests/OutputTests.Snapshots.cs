@@ -16,6 +16,16 @@ public partial class OutputTests
         Snapshot.Match(NormalisedOutput);
     }
 
+    /// <summary>The "mon" alias runs the month command, so it has to produce exactly what "month" does.</summary>
+    [Fact]
+    public async Task Month_calendar_via_the_command_alias()
+    {
+        var result = await Program.Main(["mon", "-y", "2024", "-m", "2"]);
+
+        result.ShouldBe(0, OutputText.ToString());
+        Snapshot.Match(NormalisedOutput, "OutputTests.Month_calendar");
+    }
+
     [Fact]
     public async Task Month_calendar_without_the_header()
     {

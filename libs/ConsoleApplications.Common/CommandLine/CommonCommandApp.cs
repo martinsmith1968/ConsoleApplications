@@ -34,16 +34,16 @@ public class CommonCommandApp
         config.SetHelpProvider(new CommonHelpProvider(config.Settings));
     }
 
-    private static readonly List<(string Name, Type CommandType)> RegisteredCommands = [];
+    private static readonly List<(string Name, Type CommandType, string[] Aliases)> RegisteredCommands = [];
 
     /// <summary>
-    /// Records a named command so <see cref="ExpandArguments(string[])"/> knows about it.
-    /// Called by <c>AddCustomCommandWithExtensions</c>.
+    /// Records a named command, and any aliases it can also be invoked by, so
+    /// <see cref="ExpandArguments(string[])"/> knows about it. Called by <c>AddCustomCommandWithExtensions</c>.
     /// </summary>
-    public static void RegisterCommand(string name, Type commandType)
+    public static void RegisterCommand(string name, Type commandType, string[]? aliases = null)
     {
         RegisteredCommands.RemoveAll(c => c.Name == name);
-        RegisteredCommands.Add((name, commandType));
+        RegisteredCommands.Add((name, commandType, aliases ?? []));
     }
 
     /// <summary>
@@ -53,7 +53,7 @@ public class CommonCommandApp
     public static string[] ExpandArguments(string[] args)
     {
         var schemas = RegisteredCommands
-            .Select(c => CommandArgumentSchema.ForCommandType(c.Name, c.CommandType))
+            .Select(c => CommandArgumentSchema.ForCommandType(c.Name, c.CommandType, c.Aliases))
             .ToList();
 
         return CreateExpander().Expand(args, schemas);

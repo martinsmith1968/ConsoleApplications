@@ -14,6 +14,8 @@ public sealed class YearCalendarCommand : Command<YearCalendarCommand.Settings>,
 {
     public static string GetCommandName() => "year";
 
+    public static string[] GetAliases() => [ "yr" ];
+
     public sealed class Settings : CommonCommandSettings
     {
         [Description("The Year to generate a Year calendar for")]

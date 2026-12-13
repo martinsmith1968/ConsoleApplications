@@ -5,11 +5,11 @@ USAGE:
     IniFileHandler [OPTIONS] <COMMAND>
 
 COMMANDS:
-    read      Read a key's value from a section of an INI file                                     
+    read      Read a key's value from a section of an INI file
     write     Write a key's value to a section of an INI file (adding the key or section if needed)
-    delete    Delete a key from a section of an INI file                                           
-    remove    Remove a whole section, and all its keys, from an INI file                           
-    export    Export the whole contents of an INI file to another format (Section, Key, Value)     
+    delete    Delete a key from a section of an INI file
+    remove    Remove a whole section, and all its keys, from an INI file
+    export    Export the whole contents of an INI file to another format (Section, Key, Value)
 
 OPTIONS:
     -h, -?, --help    Prints help information

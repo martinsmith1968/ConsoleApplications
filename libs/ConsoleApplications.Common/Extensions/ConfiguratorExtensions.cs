@@ -13,9 +13,16 @@ public static class ConfiguratorExtensions
         var name = T.GetCommandName()
             .CoalesceNullOrEmptyWith(typeof(T).Name);
 
-        CommonCommandApp.RegisterCommand(name, typeof(T));
+        var aliases = T.GetAliases();
+
+        CommonCommandApp.RegisterCommand(name, typeof(T), aliases);
 
         var commandConfigurator = configurator.AddCommand<T>(name);
+
+        foreach (var alias in aliases)
+        {
+            commandConfigurator.WithAlias(alias);
+        }
 
         var examples = T.GetExamples();
         foreach (var example in examples)

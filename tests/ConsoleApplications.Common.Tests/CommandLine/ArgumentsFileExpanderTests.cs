@@ -13,6 +13,7 @@ public sealed class ArgumentsFileExpanderTests : IDisposable
     private static readonly CommandArgumentSchema Single = new(null, ["u"]);
     private static readonly CommandArgumentSchema[] SingleCommand = [Single];
     private static readonly CommandArgumentSchema[] MultiCommand = [new("month", ["u"]), new("year")];
+    private static readonly CommandArgumentSchema[] AliasedCommand = [new("month", ["u"], ["mon", "m"]), new("year")];
 
     public ArgumentsFileExpanderTests()
     {
@@ -31,6 +32,33 @@ public sealed class ArgumentsFileExpanderTests : IDisposable
 
     private static void WriteFile(string directory, string name, params string[] lines)
         => File.WriteAllLines(Path.Combine(directory, name), lines);
+
+    [Theory]
+    [InlineData("month")]
+    [InlineData("mon")]
+    [InlineData("m")]
+    public void CommandAlias_LoadsTheOptionsFileOfTheCommandItNames(string name)
+    {
+        WriteFile(_exeDir, "App.month.options", "-a exe");
+
+        CreateExpander().Expand([name], AliasedCommand)
+            .ShouldBe([name, "-a", "exe"]);
+    }
+
+    [Fact]
+    public void CommandAlias_UsesTheFlagsOfTheCommandItNames()
+    {
+        CreateExpander().Expand(["mon", "-u-"], AliasedCommand)
+            .ShouldBe(["mon", "-u=false"]);
+    }
+
+    [Fact]
+    public void UnknownCommandName_IsNotTreatedAsAnAlias()
+    {
+        WriteFile(_exeDir, "App.month.options", "-a exe");
+
+        CreateExpander().Expand(["mnth"], AliasedCommand).ShouldBe(["mnth"]);
+    }
 
     [Fact]
     public void NoFiles_ReturnsArgumentsUnchanged()

@@ -4,10 +4,10 @@ USAGE:
     TomlFileHandler [OPTIONS] <COMMAND>
 
 COMMANDS:
-    get       Get a value from a TOML file              
-    set       Set a value in a TOML file                
+    get       Get a value from a TOML file
+    set       Set a value in a TOML file
     delete    Delete a Section or Value from a TOML file
-    export    Export a TOML file in a different format  
+    export    Export a TOML file in a different format
 
 OPTIONS:
     -h, -?, --help    Prints help information

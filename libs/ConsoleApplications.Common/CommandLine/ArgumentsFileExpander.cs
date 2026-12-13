@@ -105,7 +105,7 @@ public sealed class ArgumentsFileExpander
             commandIndex = Array.FindIndex(commandLine, t => !IsOption(t));
             schema = commandIndex < 0
                 ? null
-                : commands.FirstOrDefault(c => string.Equals(c.Name, commandLine[commandIndex], StringComparison.Ordinal));
+                : commands.FirstOrDefault(c => c.Matches(commandLine[commandIndex]));
 
             if (schema is null)
                 return commandLine;

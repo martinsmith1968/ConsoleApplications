@@ -91,6 +91,71 @@ public class CommonHelpProvider : HelpProvider
     }
 
     /// <summary>
+    /// Gets the commands section of the help information.
+    /// </summary>
+    /// <param name="model">The command model to write help for.</param>
+    /// <param name="command">The command for which to write help information (optional).</param>
+    /// <returns>
+    /// An enumerable collection of <see cref="T:Spectre.Console.Rendering.IRenderable" /> objects.
+    /// </returns>
+    /// <remarks>
+    /// Cloned from Spectre.Console's own <see cref="HelpProvider"/>, because its version only ever shows a
+    /// command's <see cref="ICommandInfo.Name"/> - any aliases (e.g. "mon" for "month") are silently dropped
+    /// from the rendered help, even though they still work as real arguments, leaving them undiscoverable.
+    /// This override lists every name a command answers to, as <see cref="GetOptions"/> does for options.
+    /// </remarks>
+    public override IEnumerable<IRenderable> GetCommands(ICommandModel model, ICommandInfo? command)
+    {
+        var container = command ?? (ICommandContainer)model;
+
+        // A default command's own help still lists the app's other commands, not its (nonexistent) children
+        if (command?.IsDefaultCommand == true)
+            container = model;
+
+        var commands = container.Commands.Where(c => !c.IsHidden).ToList();
+        if (commands.Count == 0)
+            return [];
+
+        var childStyle = _helpProviderStyles?.Commands?.ChildCommand ?? Style.Plain;
+        var argumentStyle = _helpProviderStyles?.Commands?.RequiredArgument ?? Style.Plain;
+
+        var grid = new Grid();
+        grid.AddColumn(new GridColumn { Padding = new Padding(4, 4), NoWrap = true });
+        grid.AddColumn(new GridColumn { Padding = new Padding(0, 0) });
+
+        foreach (var child in commands)
+        {
+            var names = string.Join(", ", new[] { child.Name }.Concat(GetAliases(child)));
+
+            var arguments = child.Parameters.OfType<ICommandArgument>()
+                .Where(a => a.IsRequired)
+                .OrderBy(a => a.Position)
+                // Value is the bare name ("folder"); the angle brackets denoting a required argument are ours to add
+                .Select(a => $" [{argumentStyle.ToMarkup()}]{$"<{a.Value}>".EscapeMarkup()}[/]");
+
+            grid.AddRow(
+                new Markup($"[{childStyle.ToMarkup()}]{names.EscapeMarkup()}[/]{string.Concat(arguments)}"),
+                new Markup(NormalizeDescription(child.Description)));
+        }
+
+        return
+        [
+            Text.NewLine,
+            new Markup("COMMANDS:", _helpProviderStyles?.Commands?.Header ?? Style.Plain),
+            Text.NewLine,
+            new TrimTrailingWhitespaceRenderable(grid),
+        ];
+    }
+
+    /// <summary>
+    /// The aliases of a command, from <see cref="ICustomCommand.GetAliases"/>. Read through the command's type
+    /// rather than Spectre's metadata, as <see cref="ICommandInfo"/> doesn't expose the aliases it was configured
+    /// with - see <see cref="GetFooter"/> for why the type is reached by reflection.
+    /// </summary>
+    private static string[] GetAliases(ICommandInfo command)
+        => InvokeCustomCommandMember<string[]>(command, nameof(ICustomCommand.GetAliases)) ?? [];
+
+    /// <summary>
     /// Gets the options section of the help information.
     /// </summary>
     /// <param name="model">The command model to write help for.</param>
@@ -370,23 +435,33 @@ public class CommonHelpProvider : HelpProvider
     }
 
     private static string[] GetNotes(ICommandInfo? command)
+        => InvokeCustomCommandMember<string[]>(command, nameof(ICustomCommand.GetNotes)) ?? [];
+
+    /// <summary>
+    /// Invokes a static <see cref="ICustomCommand"/> member on the type behind a Spectre command, or returns
+    /// <c>null</c> if the command isn't an <see cref="ICustomCommand"/> (or anything at all goes wrong - help
+    /// text is never worth failing a run over).
+    /// </summary>
+    private static T? InvokeCustomCommandMember<T>(ICommandInfo? command, string name)
+        where T : class
     {
         try
         {
-            var commandType = command?.GetType()
-                .GetProperty("CommandType", BindingFlags.Public | BindingFlags.Instance)?
-                .GetValue(command) as Type;
+            if (command?.GetType()
+                    .GetProperty("CommandType", BindingFlags.Public | BindingFlags.Instance)?
+                    .GetValue(command) is not Type commandType
+                || !typeof(ICustomCommand).IsAssignableFrom(commandType))
+            {
+                return null;
+            }
 
-            if (commandType is null || !typeof(ICustomCommand).IsAssignableFrom(commandType))
-                return [];
+            var member = commandType.GetMethod(name, BindingFlags.Public | BindingFlags.Static);
 
-            var getNotes = commandType.GetMethod(nameof(ICustomCommand.GetNotes), BindingFlags.Public | BindingFlags.Static);
-
-            return getNotes?.Invoke(null, null) as string[] ?? [];
+            return member?.Invoke(null, null) as T;
         }
         catch
         {
-            return [];
+            return null;
         }
     }
 
