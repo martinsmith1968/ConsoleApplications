@@ -112,9 +112,16 @@ System.CommandLine.
 
 ### GUIDGenerator
 
+- [ ] `-m Sequential` returns the same GUID every time, so the mode does nothing: `SequentialGUIDGenerator.Generate()` increments a local copy of `_previous`'s bytes and returns a new `Guid` from it, but never assigns back to `_previous`
+  - `-m Sequential -c 5` prints one value five times
+  - `Generated_guids_are_valid_and_unique` would have caught this as a `[Theory]` over every `-m` mode - it only runs the default (Standard) today, which is why none of these three went noticed
+- [ ] `-m EntityFramework` builds on `new Guid()`, which is `Guid.Empty` rather than a new GUID, so 10 of the 16 bytes are always zero and only the ticks vary (`00000000-0000-0000-0699-08df594a37f4`)
+  - The algorithm it cites overwrites the last 6 bytes of a *random* GUID, so this is presumably meant to be `Guid.NewGuid()`
+  - `-m NHibernate` does the same job correctly, and is worth comparing against
 - [ ] `--ShowHeader` is accepted but does nothing (marked "not yet implemented" in the help)
 - [ ] `--CopyToClipboard` is accepted but nothing is copied (the text is built, then discarded)
   - Sizing that discarded buffer calls `iterator.Count()` on a lazy `Select` over the generator, so every GUID is generated once for the count and again for the output - the ones printed aren't the first ones generated
+  - So `generator.Reset()` before the loop has no effect on what's printed, which matters once `Sequential` actually advances
 
 ### ExeInfo
 
