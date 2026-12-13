@@ -42,6 +42,9 @@ System.CommandLine.
 - [x] Negatable booleans: a `+` / `-` suffix switches a flag on / off (`-u-`, `--show-header+`), on the command line or in an arguments file
   - Translated to an explicit value (`-u=false`) by `ArgumentsFileExpander`, so a command line can switch off a flag an arguments file switched on
   - Help shows `+/-` after every flag
+- [x] Command aliases: a command can declare alternative names (`ICustomCommand.GetAliases`) - Calendar's `month` / `year` also answer to `mon` / `yr`
+  - An alias works anywhere the command name does, including finding the command's `.options` file - which stays named after the real name, whichever alias was typed (`CommandArgumentSchema.Matches`)
+  - Help lists every name a command answers to (`month, mon`); Spectre's `ICommandInfo` doesn't expose the aliases a command was configured with, so `CommonHelpProvider.GetCommands` reads them back off the command type
 
 ### Help text and docs
 
@@ -49,8 +52,10 @@ System.CommandLine.
 - [x] Help header no longer prints "Copyright © Copyright ©" (and omits the line if an app has no copyright text)
 - [x] Help wraps at `CommonCommandApp.RedirectedOutputWidth` (200) when output is redirected, not 80
 - [x] `.scripts\PopulateHelpText` builds each app, captures `-!` / `-?` / `<command> -?` and binds them into `.docs\<App>.md`
-- [ ] Positional enum arguments don't list their values in help
-  - SpecialFolders `[name]` has ~50 values, so needs a different approach (e.g. a hint to list them)
+- [x] Positional enum arguments list their valid values in help, as enum options already did (`CommonHelpProvider.GetArguments`)
+  - Inline (`Values: ...`) while the list is under 120 characters, so a short enum reads exactly as an option's does
+  - Longer lists go to a `VALUES:` section of their own: SpecialFolders `[name]` is 47 values and 657 characters, which inline would wrap to ten lines and bury the argument's own description
+  - The threshold is on the length of the list, not on the kind of parameter, so an enum option that big would move there too (none is today - the longest shown inline is 70 characters)
   - (IniFileHandler's was the other one - now split into `read` / `write` commands, so no longer applies)
 - [ ] Alternate spellings accepted by enum converters (e.g. `Center` for `Centre`) aren't shown in the `Values:` list
 - [ ] Invalid enum values give "Failed to convert 'x' to ..." - Spectre drops the converter's own valid-values message, so show the valid values
@@ -109,6 +114,7 @@ System.CommandLine.
 
 - [ ] `--ShowHeader` is accepted but does nothing (marked "not yet implemented" in the help)
 - [ ] `--CopyToClipboard` is accepted but nothing is copied (the text is built, then discarded)
+  - Sizing that discarded buffer calls `iterator.Count()` on a lazy `Select` over the generator, so every GUID is generated once for the count and again for the output - the ones printed aren't the first ones generated
 
 ### ExeInfo
 
