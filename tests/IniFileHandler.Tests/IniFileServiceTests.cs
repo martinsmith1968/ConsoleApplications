@@ -155,7 +155,7 @@ public sealed class IniFileServiceTests : IDisposable
     }
 
     [Fact]
-    public void UpdateFile_waits_for_a_lock_to_be_released()
+    public async Task UpdateFile_waits_for_a_lock_to_be_released()
     {
         var path = WriteFile("[db]\r\nhost=old\r\n");
 
@@ -164,10 +164,11 @@ public sealed class IniFileServiceTests : IDisposable
         {
             Thread.Sleep(200);
             locked.Dispose();
-        });
+        }, TestContext.Current.CancellationToken);
 
+        // Blocks until the task above releases the lock - the thing being tested
         IniFileService.UpdateFile(path, d => IniFileService.SetValue(d, "db", "host", "new"), TimeSpan.FromSeconds(5));
-        release.Wait();
+        await release;
 
         Read(path, "db", "host").ShouldBe("new");
     }

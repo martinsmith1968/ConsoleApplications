@@ -40,7 +40,8 @@ public sealed class GetCommand : Command<GetCommand.Settings>, ICustomCommand
         if (node == null)
             throw new ReturnCodeException(1, $"Key: {s.KeyName} not found");
 
-        object value = s.DataType switch
+        // Only the string case is nullable - a node that exists can still format itself as null
+        object? value = s.DataType switch
         {
             TOMLDataType.Int => TommyTOMLFileService.GetTomlValueAsInt(table, s.SectionName, s.KeyName, s.ValueIndex),
             TOMLDataType.Long => TommyTOMLFileService.GetTomlValueAsLong(table, s.SectionName, s.KeyName, s.ValueIndex),
@@ -52,7 +53,7 @@ public sealed class GetCommand : Command<GetCommand.Settings>, ICustomCommand
         };
 
         var result = string.IsNullOrWhiteSpace(s.Format)
-            ? value.ToString()
+            ? value?.ToString()
             : string.Format("{0:" + s.Format + "}", value);
 
         return result ?? string.Empty;

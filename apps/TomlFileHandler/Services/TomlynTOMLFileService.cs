@@ -5,7 +5,7 @@ namespace TomlFileHandler.Services;
 
 public class TomlynTOMLFileService
 {
-    public static TomlTable ReadFile(string fileName)
+    public static TomlTable? ReadFile(string fileName)
     {
         var text = File.ReadAllText(fileName);
 
@@ -138,7 +138,7 @@ public class TomlynTOMLFileService
 
         if (!TryGet(container, keyName, out var existing) || existing is not TomlArray array)
         {
-            array = new TomlArray();
+            array = [];
             container[keyName] = array;
         }
 
@@ -152,7 +152,7 @@ public class TomlynTOMLFileService
     {
         if (!TryGet(table, sectionName, out var existing) || existing is not TomlTable section)
         {
-            section = new TomlTable();
+            section = [];
             table[sectionName] = section;
         }
 

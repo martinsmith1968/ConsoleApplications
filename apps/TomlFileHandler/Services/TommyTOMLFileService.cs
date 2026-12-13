@@ -30,7 +30,7 @@ public class TommyTOMLFileService
     /// <summary>The node for a key, or null if the key (or its section) doesn't exist.</summary>
     public static TomlNode? GetTomlNode(TomlTable table, string sectionName, string keyName, int? valueIndex = null)
     {
-        TomlNode section = !string.IsNullOrWhiteSpace(sectionName)
+        var section = !string.IsNullOrWhiteSpace(sectionName)
             ? table[sectionName]
             : table;
 
@@ -57,7 +57,7 @@ public class TommyTOMLFileService
         return node;
     }
 
-    public static string GetTomlValue(TomlTable table, string sectionName, string keyName, int? valueIndex = null)
+    public static string? GetTomlValue(TomlTable table, string sectionName, string keyName, int? valueIndex = null)
     {
         return GetTomlNode(table, sectionName, keyName, valueIndex)
             ?.ToString();
