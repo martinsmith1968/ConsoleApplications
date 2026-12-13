@@ -20,6 +20,12 @@ OPTIONS:
     -h, -?, --help                           Prints help information
     -!, --version                            Prints version information
 
+VALUES:
+    [name]    Desktop, Programs, MyDocuments, Personal, Favorites, Startup, Recent, SendTo, StartMenu, MyMusic, MyVideos, DesktopDirectory, MyComputer, NetworkShortcuts, Fonts, Templates,
+              CommonStartMenu, CommonPrograms, CommonStartup, CommonDesktopDirectory, ApplicationData, PrinterShortcuts, LocalApplicationData, InternetCache, Cookies, History, CommonApplicationData,
+              Windows, System, ProgramFiles, MyPictures, UserProfile, SystemX86, ProgramFilesX86, CommonProgramFiles, CommonProgramFilesX86, CommonTemplates, CommonDocuments, CommonAdminTools,
+              AdminTools, CommonMusic, CommonPictures, CommonVideos, Resources, LocalizedResources, CommonOemLinks, CDBurning
+
 OPTIONS FILES:
     Defaults can be set in SpecialFolders.options, read from the application folder,
     then your home folder, then the current folder. Later values override earlier ones,

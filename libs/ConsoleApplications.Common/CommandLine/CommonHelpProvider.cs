@@ -84,10 +84,64 @@ public class CommonHelpProvider : HelpProvider
         result.AddRange(GetCommands(model, command));
         result.AddRange(GetArguments(model, command));
         result.AddRange(GetOptions(model, command));
+        result.AddRange(GetValues(model, command));
         result.AddRange(GetExamples(model, command));
         result.AddRange(GetFooter(model, command));
 
         return result;
+    }
+
+    /// <summary>
+    /// The values of any parameter with too many of them to list inline (see
+    /// <see cref="MaxInlineValuesLength"/>), in a section of its own so the parameter's description stays readable.
+    /// </summary>
+    /// <param name="model">The command model to write help for.</param>
+    /// <param name="command">The command for which to write help information (optional).</param>
+    /// <returns>
+    /// An enumerable collection of <see cref="T:Spectre.Console.Rendering.IRenderable" /> objects.
+    /// </returns>
+    public virtual IEnumerable<IRenderable> GetValues(ICommandModel model, ICommandInfo? command)
+    {
+        var parameters = new List<(string Name, string[] Values)>();
+
+        foreach (var argument in GetArgumentParameters(command))
+        {
+            parameters.Add((FormatArgumentName(argument), GetEnumValues(GetParameterType(argument))));
+        }
+
+        foreach (var option in command?.Parameters.OfType<ICommandOption>().Where(o => !o.IsHidden) ?? [])
+        {
+            var name = option.LongNames.Select(l => $"--{l}")
+                .Concat(option.ShortNames.Select(s => $"-{s}"))
+                .FirstOrDefault();
+
+            if (name is not null)
+                parameters.Add((name, GetEnumValues(GetParameterType(option))));
+        }
+
+        // Only the parameters whose values aren't already shown inline against their description
+        var rows = parameters.Where(p => p.Values.Length > 0 && !ShowValuesInline(p.Values)).ToList();
+        if (rows.Count == 0)
+            return [];
+
+        var grid = new Grid();
+        grid.AddColumn(new GridColumn { Padding = new Padding(4, 4), NoWrap = true });
+        grid.AddColumn(new GridColumn { Padding = new Padding(0, 0) });
+
+        foreach (var row in rows)
+        {
+            grid.AddRow(
+                new Markup(row.Name.EscapeMarkup()),
+                new Markup(FormatValues(row.Values).EscapeMarkup()));
+        }
+
+        return
+        [
+            Text.NewLine,
+            new Markup("VALUES:", _helpProviderStyles?.Options?.Header ?? Style.Plain),
+            Text.NewLine,
+            new TrimTrailingWhitespaceRenderable(grid),
+        ];
     }
 
     /// <summary>
@@ -127,11 +181,9 @@ public class CommonHelpProvider : HelpProvider
         {
             var names = string.Join(", ", new[] { child.Name }.Concat(GetAliases(child)));
 
-            var arguments = child.Parameters.OfType<ICommandArgument>()
+            var arguments = GetArgumentParameters(child)
                 .Where(a => a.IsRequired)
-                .OrderBy(a => a.Position)
-                // Value is the bare name ("folder"); the angle brackets denoting a required argument are ours to add
-                .Select(a => $" [{argumentStyle.ToMarkup()}]{$"<{a.Value}>".EscapeMarkup()}[/]");
+                .Select(a => $" [{argumentStyle.ToMarkup()}]{FormatArgumentName(a).EscapeMarkup()}[/]");
 
             grid.AddRow(
                 new Markup($"[{childStyle.ToMarkup()}]{names.EscapeMarkup()}[/]{string.Concat(arguments)}"),
@@ -154,6 +206,62 @@ public class CommonHelpProvider : HelpProvider
     /// </summary>
     private static string[] GetAliases(ICommandInfo command)
         => InvokeCustomCommandMember<string[]>(command, nameof(ICustomCommand.GetAliases)) ?? [];
+
+    /// <summary>
+    /// Gets the arguments section of the help information.
+    /// </summary>
+    /// <param name="model">The command model to write help for.</param>
+    /// <param name="command">The command for which to write help information (optional).</param>
+    /// <returns>
+    /// An enumerable collection of <see cref="T:Spectre.Console.Rendering.IRenderable" /> objects.
+    /// </returns>
+    /// <remarks>
+    /// Cloned from Spectre.Console's own <see cref="HelpProvider"/>, which shows nothing but an argument's name
+    /// and description - so an argument of an enum type gave no hint of what it accepts, even though
+    /// <see cref="GetOptions"/> has always listed the values of an enum option.
+    /// </remarks>
+    public override IEnumerable<IRenderable> GetArguments(ICommandModel model, ICommandInfo? command)
+    {
+        var arguments = GetArgumentParameters(command);
+        if (arguments.Length == 0)
+            return [];
+
+        var requiredStyle = _helpProviderStyles?.Arguments?.RequiredArgument ?? Style.Plain;
+        var optionalStyle = _helpProviderStyles?.Arguments?.OptionalArgument ?? Style.Plain;
+
+        var grid = new Grid();
+        grid.AddColumn(new GridColumn { Padding = new Padding(4, 4), NoWrap = true });
+        grid.AddColumn(new GridColumn { Padding = new Padding(0, 0) });
+
+        foreach (var argument in arguments)
+        {
+            var style = argument.IsRequired ? requiredStyle : optionalStyle;
+
+            grid.AddRow(
+                new Markup($"[{style.ToMarkup()}]{FormatArgumentName(argument).EscapeMarkup()}[/]"),
+                new Markup(NormalizeDescription(AppendEnumValues(argument.Description, GetParameterType(argument)))));
+        }
+
+        return
+        [
+            Text.NewLine,
+            new Markup("ARGUMENTS:", _helpProviderStyles?.Arguments?.Header ?? Style.Plain),
+            Text.NewLine,
+            new TrimTrailingWhitespaceRenderable(grid),
+        ];
+    }
+
+    /// <summary>The positional arguments of a command, in the order they are given on the command line.</summary>
+    private static ICommandArgument[] GetArgumentParameters(ICommandInfo? command)
+    {
+        return command is null
+            ? []
+            : [.. command.Parameters.OfType<ICommandArgument>().Where(a => !a.IsHidden).OrderBy(a => a.Position)];
+    }
+
+    /// <summary>An argument as it is written on the command line - <c>&lt;required&gt;</c> or <c>[optional]</c>.</summary>
+    private static string FormatArgumentName(ICommandArgument argument)
+        => argument.IsRequired ? $"<{argument.Value}>" : $"[{argument.Value}]";
 
     /// <summary>
     /// Gets the options section of the help information.
@@ -283,35 +391,55 @@ public class CommonHelpProvider : HelpProvider
     }
 
     /// <summary>
-    /// Spectre's public <see cref="ICommandOption"/> doesn't expose the option's type, but the concrete
+    /// Spectre's public <see cref="ICommandParameter"/> doesn't expose the parameter's type, but the concrete
     /// implementation has a <c>ParameterType</c> property; fall back to the default value's type.
     /// </summary>
-    private static Type? GetParameterType(ICommandOption option)
-        => option.GetType().GetProperty("ParameterType")?.GetValue(option) as Type
-           ?? option.DefaultValue?.Value?.GetType();
+    private static Type? GetParameterType(ICommandParameter parameter)
+        => parameter.GetType().GetProperty("ParameterType")?.GetValue(parameter) as Type
+           ?? parameter.DefaultValue?.Value?.GetType();
 
     /// <summary>
-    /// Appends the available values to the description of an option whose type is an enum (or an array of them, for an
-    /// option that can be given more than once).
+    /// The values a parameter accepts, if its type is an enum (or an array of them, for a parameter that can be
+    /// given more than once) - otherwise empty.
     /// </summary>
-    private static string? AppendEnumValues(string? description, Type? parameterType)
+    private static string[] GetEnumValues(Type? parameterType)
     {
         var type = parameterType is null ? null : Nullable.GetUnderlyingType(parameterType) ?? parameterType;
         if (type is { IsArray: true })
             type = type.GetElementType();
 
         if (type is not { IsEnum: true })
-            return description;
+            return [];
 
         // "Unknown" is a sentinel (value 0), not something to pass on the command line
-        var names = Enum.GetNames(type)
-            .Where(n => n != "Unknown")
-            .ToList();
+        return [.. Enum.GetNames(type).Where(n => n != "Unknown")];
+    }
 
-        if (names.Count == 0)
+    /// <summary>
+    /// A value list longer than this is shown in the VALUES section instead of inline, where it would bury the
+    /// parameter's own description (<see cref="Environment.SpecialFolder"/>, say, runs to 47 values and 657
+    /// characters). Sized to leave the lists already shown inline - the longest is 70 characters - where they are.
+    /// </summary>
+    private const int MaxInlineValuesLength = 120;
+
+    private static string FormatValues(IEnumerable<string> values) => string.Join(", ", values);
+
+    /// <summary>Whether a parameter's values are short enough to read inline, appended to its description.</summary>
+    private static bool ShowValuesInline(string[] values)
+        => values.Length > 0 && FormatValues(values).Length <= MaxInlineValuesLength;
+
+    /// <summary>
+    /// Appends the available values to the description of a parameter whose type is an enum - unless there are
+    /// too many to read inline, in which case <see cref="GetValues"/> lists them in a section of their own.
+    /// </summary>
+    private static string? AppendEnumValues(string? description, Type? parameterType)
+    {
+        var names = GetEnumValues(parameterType);
+
+        if (!ShowValuesInline(names))
             return description;
 
-        var values = $"Values: {string.Join(", ", names)}";
+        var values = $"Values: {FormatValues(names)}";
 
         return string.IsNullOrWhiteSpace(description)
             ? values

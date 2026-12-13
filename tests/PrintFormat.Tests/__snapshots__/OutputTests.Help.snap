@@ -8,7 +8,7 @@ USAGE:
 
 ARGUMENTS:
     <format>       The Format string to use
-    <arguments>    The format arguments    
+    <arguments>    The format arguments
 
 OPTIONS:
     -h, -?, --help    Prints help information
