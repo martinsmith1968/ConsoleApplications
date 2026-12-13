@@ -1,0 +1,22 @@
+A single command app
+
+Usage: Ookii.CommandLine.Spike.SingleCommand [--Name] <String>... [--BirthDate <DateTime>] [--Help] [--SwitchOff] [--SwitchOn] [--Version]
+
+        --Name <String>
+            A required positional argument.
+
+    -d, --BirthDate <DateTime>
+            An argument that can only be supplied by name.
+
+    -?, --Help [<Boolean>] (-h)
+            Displays this help message.
+
+    -f, --SwitchOff [<Boolean>]
+            A switch argument, which doesn't require a value. Default value: True.
+
+    -o, --SwitchOn [<Boolean>]
+            A switch argument, which doesn't require a value. Default value: False.
+
+        --Version [<Boolean>]
+            Displays version information.
+
