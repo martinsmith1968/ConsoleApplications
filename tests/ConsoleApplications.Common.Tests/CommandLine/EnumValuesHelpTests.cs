@@ -64,8 +64,7 @@ public sealed class EnumValuesHelpTests
         var app = new CommandApp<TCommand>();
         app.Configure(config =>
         {
-            config.ConfigureConsole(console);
-            CommonCommandApp.Configure(config);
+            CommonCommandApp.Configure(config, console);
         });
 
         await app.RunAsync(["--help"]);
@@ -73,7 +72,50 @@ public sealed class EnumValuesHelpTests
         return writer.ToString();
     }
 
+    private static async Task<string> HelpWithStaleAnsiConsole()
+    {
+        var ansiWriter = new StringWriter();
+        var ansiConsole = AnsiConsole.Create(new AnsiConsoleSettings
+        {
+            Ansi = AnsiSupport.Yes,
+            ColorSystem = ColorSystemSupport.Standard,
+            Interactive = InteractionSupport.No,
+            Out = new AnsiConsoleOutput(ansiWriter),
+        });
+
+        var writer = new StringWriter();
+        var plainConsole = AnsiConsole.Create(new AnsiConsoleSettings
+        {
+            Ansi = AnsiSupport.No,
+            ColorSystem = ColorSystemSupport.NoColors,
+            Interactive = InteractionSupport.No,
+            Out = new AnsiConsoleOutput(writer),
+        });
+        plainConsole.Profile.Width = CommonCommandApp.RedirectedOutputWidth;
+
+        var app = new CommandApp();
+        app.Configure(config =>
+        {
+            config.AddCommand<ShortEnumCommand>("sample");
+            config.ConfigureConsole(ansiConsole);
+            CommonCommandApp.Configure(config, plainConsole);
+        });
+
+        await app.RunAsync(["sample", "--help"]);
+
+        return writer.ToString();
+    }
+
     /// <summary>The section only appears when something needs it.</summary>
+    [Fact]
+    public async Task Explicit_console_replaces_a_stale_ansi_console()
+    {
+        var help = await HelpWithStaleAnsiConsole();
+
+        help.ShouldContain("Usage:");
+        help.ShouldNotContain("\u001b[");
+    }
+
     [Fact]
     public async Task A_short_enum_argument_lists_its_values_inline()
     {

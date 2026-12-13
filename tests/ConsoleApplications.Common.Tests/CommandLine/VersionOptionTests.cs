@@ -45,8 +45,7 @@ public sealed class VersionOptionTests
             app.Configure(config =>
             {
                 config.AddCommand<SampleCommand>("sample");
-                config.ConfigureConsole(console);
-                CommonCommandApp.Configure(config);
+                CommonCommandApp.Configure(config, console);
             });
             CommonCommandApp.RegisterCommand("sample", typeof(SampleCommand));
             expanded = CommonCommandApp.ExpandArguments(args);
@@ -56,8 +55,7 @@ public sealed class VersionOptionTests
             app = new CommandApp<SampleCommand>();
             app.Configure(config =>
             {
-                config.ConfigureConsole(console);
-                CommonCommandApp.Configure(config);
+                CommonCommandApp.Configure(config, console);
             });
             expanded = CommonCommandApp.ExpandArguments<SampleCommand>(args);
         }

@@ -13,17 +13,15 @@ public class CommonCommandApp
     /// </summary>
     public const int RedirectedOutputWidth = 200;
 
-    public static void Configure(IConfigurator config)
+    public static void Configure(IConfigurator config, IAnsiConsole? console = null)
     {
         if (Console.IsOutputRedirected && AnsiConsole.Profile.Width < RedirectedOutputWidth)
             AnsiConsole.Profile.Width = RedirectedOutputWidth;
 
         //config.Settings.HelpProviderStyles = null;
 
-        // Spectre's command app holds on to the first console it sees, so hand it the current one explicitly (the same
-        // console it would use anyway, but this follows a changed AnsiConsole.Console - as tests do) - unless the
-        // caller has already chosen one
-        config.Settings.Console ??= AnsiConsole.Console;
+        // Spectre can retain a previously initialized console, so explicitly use the active console unless one was supplied.
+        config.Settings.Console = console ?? AnsiConsole.Console;
 
         config.SetApplicationName(GetDisplayName());
         config.SetApplicationVersion(GetApplicationVersion());
