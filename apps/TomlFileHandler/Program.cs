@@ -27,12 +27,12 @@ internal class Program
         }
         catch (ReturnCodeException e)
         {
-            CommonCommandApp.DisplayError(e.Message);
+            CommonCommandApp.DisplayError(CommonCommandApp.GetErrorMessage(e));
             return e.ReturnCode;
         }
         catch (Exception e)
         {
-            CommonCommandApp.DisplayError(e.Message);
+            CommonCommandApp.DisplayError(CommonCommandApp.GetErrorMessage(e));
             return 1;
         }
     }

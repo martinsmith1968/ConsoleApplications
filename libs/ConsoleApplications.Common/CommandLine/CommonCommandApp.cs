@@ -119,6 +119,27 @@ public class CommonCommandApp
 
     private static ArgumentsFileExpander CreateExpander() => new(GetApplicationName());
 
+    /// <summary>
+    /// The message to show for an exception. Spectre wraps a failed type conversion as "Failed to convert 'x' to Y." and
+    /// drops the converter's own explanation (such as the valid values), so that is added back from the inner exception.
+    /// </summary>
+    public static string GetErrorMessage(Exception ex)
+    {
+        var message = ex.Message;
+
+        // Spectre's own enum conversion already lists the valid values; its inner message only repeats them badly
+        if (message.Contains("Valid values are", StringComparison.OrdinalIgnoreCase))
+            return message;
+
+        for (var inner = ex.InnerException; inner is not null; inner = inner.InnerException)
+        {
+            if (!string.IsNullOrWhiteSpace(inner.Message) && !message.Contains(inner.Message))
+                message = $"{message.TrimEnd()} {inner.Message}";
+        }
+
+        return message;
+    }
+
     public static void DisplayError(string text)
     {
         // The text is a message, not markup - it may well contain "[" (e.g. a list of valid values)

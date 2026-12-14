@@ -57,8 +57,8 @@ System.CommandLine.
   - Longer lists go to a `VALUES:` section of their own: SpecialFolders `[name]` is 47 values and 657 characters, which inline would wrap to ten lines and bury the argument's own description
   - The threshold is on the length of the list, not on the kind of parameter, so an enum option that big would move there too (none is today - the longest shown inline is 70 characters)
   - (IniFileHandler's was the other one - now split into `read` / `write` commands, so no longer applies)
-- [ ] Alternate spellings accepted by enum converters (e.g. `Center` for `Centre`) aren't shown in the `Values:` list
-- [ ] Invalid enum values give "Failed to convert 'x' to ..." - Spectre drops the converter's own valid-values message, so show the valid values
+- [x] Alternate spellings (e.g. `Center` for `Centre`) are shown in the `Values:` list: `[AlternateSpelling("Center")]` on the enum member, read by the shared `AlternateSpellingEnumConverter<T>` (Toaster and FigLetText) and `CommonHelpProvider`
+- [x] Invalid enum values show the valid values: `CommonCommandApp.GetErrorMessage` adds back the converter's message Spectre drops
 - [ ] `.docs\<App>.md` files only have a one line overview - add examples and option notes
 - [ ] `CommonHelpProvider.GetParameterType` reads Spectre's internal option type by reflection - revisit on Spectre upgrades
 
@@ -67,7 +67,7 @@ System.CommandLine.
 - [x] Common version for all projects in `Directory.Build.props` (`4.0.0.0-dev`); CI overrides it with `-p:Version=...`
   - Help header and `-!` show the full version (e.g. `4.0.0.0-dev`)
 - [x] `Directory.Build.props` (`VersionMajor` / `VersionMinor`) is the single source of truth for the major/minor; `ci-build.yml` reads them from it in its setup job
-- [ ] Confirm the first CI run passes (the setup job now checks out and reads `Directory.Build.props`)
+- [x] Confirm the first CI run passes (the setup job now checks out and reads `Directory.Build.props`)
 
 ### Tests
 
@@ -116,10 +116,10 @@ System.CommandLine.
 
 ### GUIDGenerator
 
-- [ ] `-m Sequential` returns the same GUID every time, so the mode does nothing: `SequentialGUIDGenerator.Generate()` increments a local copy of `_previous`'s bytes and returns a new `Guid` from it, but never assigns back to `_previous`
+- [x] `-m Sequential` returns the same GUID every time, so the mode does nothing: `SequentialGUIDGenerator.Generate()` increments a local copy of `_previous`'s bytes and returns a new `Guid` from it, but never assigns back to `_previous`
   - `-m Sequential -c 5` prints one value five times
-  - `Generated_guids_are_valid_and_unique` would have caught this as a `[Theory]` over every `-m` mode - it only runs the default (Standard) today, which is why none of these three went noticed
-- [ ] `-m EntityFramework` builds on `new Guid()`, which is `Guid.Empty` rather than a new GUID, so 10 of the 16 bytes are always zero and only the ticks vary (`00000000-0000-0000-0699-08df594a37f4`)
+  - `Generated_guids_are_valid_and_unique` is now a `[Theory]` over every `-m` mode
+- [x] `-m EntityFramework` builds on `new Guid()`, which is `Guid.Empty` rather than a new GUID, so 10 of the 16 bytes are always zero and only the ticks vary (`00000000-0000-0000-0699-08df594a37f4`)
   - The algorithm it cites overwrites the last 6 bytes of a *random* GUID, so this is presumably meant to be `Guid.NewGuid()`
   - `-m NHibernate` does the same job correctly, and is worth comparing against
 - [ ] `--ShowHeader` is accepted but does nothing (marked "not yet implemented" in the help)

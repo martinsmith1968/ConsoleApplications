@@ -22,7 +22,7 @@ internal class Program
         }
         catch (Exception e)
         {
-            CommonCommandApp.DisplayError(e.Message);
+            CommonCommandApp.DisplayError(CommonCommandApp.GetErrorMessage(e));
             return 1;
         }
     }

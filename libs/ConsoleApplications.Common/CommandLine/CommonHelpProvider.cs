@@ -1,4 +1,5 @@
 using System.Reflection;
+using ConsoleApplications.Common.Attributes;
 using ConsoleApplications.Common.Interfaces;
 using Spectre.Console;
 using Spectre.Console.Cli;
@@ -412,7 +413,19 @@ public class CommonHelpProvider : HelpProvider
             return [];
 
         // "Unknown" is a sentinel (value 0), not something to pass on the command line
-        return [.. Enum.GetNames(type).Where(n => n != "Unknown")];
+        return [.. Enum.GetNames(type).Where(n => n != "Unknown").Select(n => WithAlternateSpellings(type, n))];
+    }
+
+    /// <summary>The member's name, followed by any <see cref="AlternateSpellingAttribute"/> it is also accepted as: <c>Centre (or Center)</c>.</summary>
+    private static string WithAlternateSpellings(Type enumType, string name)
+    {
+        var alternates = enumType.GetField(name)?
+            .GetCustomAttributes(typeof(AlternateSpellingAttribute), false)
+            .Cast<AlternateSpellingAttribute>()
+            .Select(a => a.Spelling)
+            .ToArray() ?? [];
+
+        return alternates.Length == 0 ? name : $"{name} (or {string.Join(", ", alternates)})";
     }
 
     /// <summary>

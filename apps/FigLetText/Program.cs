@@ -23,7 +23,7 @@ internal class Program
         }
         catch (CommandRuntimeException ex)
         {
-            AnsiConsole.MarkupLine($"[red]ERROR:[/] {ex.Message}");
+            CommonCommandApp.DisplayError(CommonCommandApp.GetErrorMessage(ex));
             return 1;
         }
         catch (Exception ex)

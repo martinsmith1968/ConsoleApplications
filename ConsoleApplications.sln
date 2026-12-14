@@ -101,6 +101,13 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DiskSummary", "apps\DiskSum
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DotMake.CommandLine.Spike.SingleCommand", "spikes\DotMake.CommandLine.Spike.SingleCommand\DotMake.CommandLine.Spike.SingleCommand.csproj", "{19DE4E88-C954-4684-8681-79484C14423B}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = ".scripts", ".scripts", "{CD86705E-5E06-4F80-9E51-D422DC8AC308}"
+	ProjectSection(SolutionItems) = preProject
+		.scripts\Include-Scripts.ps1 = .scripts\Include-Scripts.ps1
+		.scripts\PopulateHelpText.cmd = .scripts\PopulateHelpText.cmd
+		.scripts\PopulateHelpText.ps1 = .scripts\PopulateHelpText.ps1
+	EndProjectSection
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
