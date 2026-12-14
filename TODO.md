@@ -107,7 +107,7 @@ System.CommandLine.
 ### SpecialFolders
 
 - [x] `-w Grid` crashed ("The number of row columns are greater than the number of grid columns") unless both `-l` and `-i` were given - the header row always had four cells
-- [ ] An unknown folder name gives "Failed to convert 'x' to Nullable`1. Valid values are '', 'Desktop', ..." - tidy the message (the leading `''` and the duplicate `MyDocuments` are noise)
+- [x] An unknown folder name now gives `'x' is not a valid SpecialFolder. Valid values are: ...` (value order, no `''` or `Nullable`1`): the shared `AlternateSpellingEnumConverter` throws `InvalidArgumentValueException`, which `CommonCommandApp.GetErrorMessage` shows on its own
 
 ### BackgroundTimer
 

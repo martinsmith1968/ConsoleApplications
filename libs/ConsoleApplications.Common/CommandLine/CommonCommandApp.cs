@@ -1,4 +1,5 @@
 using System.Reflection;
+using ConsoleApplications.Common.Converters;
 using DNX.Extensions.Strings;
 using Spectre.Console;
 using Spectre.Console.Cli;
@@ -125,6 +126,13 @@ public class CommonCommandApp
     /// </summary>
     public static string GetErrorMessage(Exception ex)
     {
+        // A value we rejected ourselves explains itself - better than Spectre's "Failed to convert 'x' to Nullable`1."
+        for (var inner = ex.InnerException; inner is not null; inner = inner.InnerException)
+        {
+            if (inner is InvalidArgumentValueException)
+                return inner.Message;
+        }
+
         var message = ex.Message;
 
         // Spectre's own enum conversion already lists the valid values; its inner message only repeats them badly

@@ -63,4 +63,13 @@ public class GetErrorMessageTests
         ConsoleApplications.Common.CommandLine.CommonCommandApp.GetErrorMessage(ex)
             .ShouldBe("Failed to convert 'x' to Y. Valid values are 'a'");
     }
+
+    [Fact]
+    public void A_rejected_value_is_shown_without_Spectres_generic_wrapper()
+    {
+        var ex = new InvalidOperationException("Failed to convert 'x' to Nullable`1.", new InvalidArgumentValueException("'x' is not a valid Y. Valid values are: a, b"));
+
+        ConsoleApplications.Common.CommandLine.CommonCommandApp.GetErrorMessage(ex)
+            .ShouldBe("'x' is not a valid Y. Valid values are: a, b");
+    }
 }

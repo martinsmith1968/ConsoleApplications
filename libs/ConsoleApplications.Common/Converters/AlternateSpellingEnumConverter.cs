@@ -40,8 +40,8 @@ public sealed class AlternateSpellingEnumConverter<TEnum> : TypeConverter
         if (Map.TryGetValue(text.Trim(), out var result))
             return result;
 
-        var valid = typeof(TEnum).GetFields().Where(f => f.IsLiteral && f.Name != "Unknown").Select(f => f.Name);
+        var valid = Enum.GetNames<TEnum>().Where(n => n != "Unknown"); // in value order, as the help lists them
 
-        throw new ArgumentException($"'{text}' is not a valid {typeof(TEnum).Name}. Valid values are: {string.Join(", ", valid)}");
+        throw new InvalidArgumentValueException($"'{text}' is not a valid {typeof(TEnum).Name}. Valid values are: {string.Join(", ", valid)}");
     }
 }

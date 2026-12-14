@@ -87,7 +87,10 @@ public partial class OutputTests
         var result = await Program.Main(["NoSuchFolder"]);
 
         result.ShouldBe(1);
-        OutputText.ToString().ShouldContain("NoSuchFolder");
+        var text = OutputText.ToString();
+        text.ShouldContain("'NoSuchFolder' is not a valid SpecialFolder. Valid values are: Desktop,");
+        text.ShouldNotContain("Nullable");
+        text.ShouldNotContain("''");
     }
 
     [Fact]

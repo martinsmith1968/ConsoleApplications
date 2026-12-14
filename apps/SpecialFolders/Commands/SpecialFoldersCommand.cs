@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using ConsoleApplications.Common.Converters;
 using SpecialFolders.Configuration.Types;
 using SpecialFolders.Writers;
 using Spectre.Console.Cli;
@@ -12,6 +13,7 @@ public sealed class SpecialFoldersCommand : Command<SpecialFoldersCommand.Settin
     {
         [Description("The Special Folder to show")]
         [CommandArgument(0, "[name]")]
+        [TypeConverter(typeof(AlternateSpellingEnumConverter<Environment.SpecialFolder>))]
         public Environment.SpecialFolder? Name { get; set; }
 
         [Description("Collapse the Folder Names (Do not align)")]
