@@ -34,14 +34,7 @@ public abstract class BaseOutputTest
         Console.SetOut(OutputWriter);
         Console.SetError(ErrorWriter);
 
-        var console = AnsiConsole.Create(new AnsiConsoleSettings
-        {
-            Ansi = AnsiSupport.No,
-            ColorSystem = ColorSystemSupport.NoColors,
-            Interactive = InteractionSupport.No,
-            Out = new AnsiConsoleOutput(OutputWriter),
-        });
-        console.Profile.Width = CommonCommandApp.RedirectedOutputWidth;
+        var console = TestConsole.CreatePlain(OutputWriter);
 
         AnsiConsole.Console = console;
 

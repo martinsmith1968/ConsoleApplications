@@ -76,6 +76,10 @@ System.CommandLine.
   - New test projects: BackgroundTimer, Calendar, FigLetText, PauseN, SpecialFolders, VarList (plus snapshot tests added to GUIDGenerator, Toaster and TomlFileHandler)
   - Output snapshots as well as help: BannerText, PrintFormat, DiskSummary (every style, over a tree with fixed sizes and dates), IniFileHandler, Calendar, FigLetText, GUIDGenerator (from text, so deterministic), TomlFileHandler (`get` / `set`), SpecialFolders (`UserProfile` only, as the other locations vary by machine), PauseN (validation only) and BackgroundTimer (its greeting)
   - To change a snapshot: delete its `.snap` file, run the tests, and review the diff
+- [x] Snapshot tests are plain text in CI as well as locally
+  - Spectre's profile enrichers spot the build server they're on (GitHub Actions sets `GITHUB_ACTIONS`) and turn ANSI back on over the top of the explicit `Ansi = AnsiSupport.No`, so every help snapshot failed in CI with escape codes in it (`IniFileHandler \u001b[4mremove\u001b[0m`)
+  - The test console is now built by `TestConsole.CreatePlain` (in `ConsoleApplications.Tests.Common`) with `Enrichment = new ProfileEnrichment { UseDefaultEnrichers = false }`, shared by `BaseOutputTest` and the consoles the `ConsoleApplications.Common.Tests` command line tests create
+  - Reproduce a CI run locally with `GITHUB_ACTIONS=true dotnet test ConsoleApplications.sln`
 - [ ] More output snapshots: VarList (it lists every environment variable, which varies by machine - needs `--search` implementing first), SpecialFolders (the other locations - the lookups would need abstracting so they can be faked), Toaster (shows a window) and PauseN (waits for a key press)
 - [ ] Keep every test class that derives from `BaseOutputTest` in one class per test project (via `partial`) - console output is global, so xunit running separate classes in parallel would mix them up
 

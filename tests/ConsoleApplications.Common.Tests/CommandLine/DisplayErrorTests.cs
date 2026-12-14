@@ -1,4 +1,5 @@
 using ConsoleApplications.Common.CommandLine;
+using ConsoleApplications.Tests.Common;
 using Shouldly;
 using Spectre.Console;
 
@@ -18,12 +19,7 @@ public sealed class DisplayErrorTests
 
         try
         {
-            AnsiConsole.Console = AnsiConsole.Create(new AnsiConsoleSettings
-            {
-                Ansi = AnsiSupport.No,
-                ColorSystem = ColorSystemSupport.NoColors,
-                Out = new AnsiConsoleOutput(writer)
-            });
+            AnsiConsole.Console = TestConsole.CreatePlain(writer);
 
             CommonCommandApp.DisplayError(message);
         }

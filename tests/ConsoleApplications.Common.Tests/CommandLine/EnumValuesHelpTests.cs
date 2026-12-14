@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using ConsoleApplications.Common.CommandLine;
+using ConsoleApplications.Tests.Common;
 using Shouldly;
 using Spectre.Console;
 using Spectre.Console.Cli;
@@ -52,14 +53,7 @@ public sealed class EnumValuesHelpTests
         where TCommand : class, ICommand
     {
         var writer = new StringWriter();
-        var console = AnsiConsole.Create(new AnsiConsoleSettings
-        {
-            Ansi = AnsiSupport.No,
-            ColorSystem = ColorSystemSupport.NoColors,
-            Interactive = InteractionSupport.No,
-            Out = new AnsiConsoleOutput(writer),
-        });
-        console.Profile.Width = CommonCommandApp.RedirectedOutputWidth;
+        var console = TestConsole.CreatePlain(writer);
 
         var app = new CommandApp<TCommand>();
         app.Configure(config =>
@@ -84,14 +78,7 @@ public sealed class EnumValuesHelpTests
         });
 
         var writer = new StringWriter();
-        var plainConsole = AnsiConsole.Create(new AnsiConsoleSettings
-        {
-            Ansi = AnsiSupport.No,
-            ColorSystem = ColorSystemSupport.NoColors,
-            Interactive = InteractionSupport.No,
-            Out = new AnsiConsoleOutput(writer),
-        });
-        plainConsole.Profile.Width = CommonCommandApp.RedirectedOutputWidth;
+        var plainConsole = TestConsole.CreatePlain(writer);
 
         var app = new CommandApp();
         app.Configure(config =>

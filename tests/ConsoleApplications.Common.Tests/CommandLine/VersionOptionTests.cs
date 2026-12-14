@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using ConsoleApplications.Common.CommandLine;
+using ConsoleApplications.Tests.Common;
 using Shouldly;
 using Spectre.Console;
 using Spectre.Console.Cli;
@@ -34,7 +35,7 @@ public sealed class VersionOptionTests
     private static async Task<(int ExitCode, string Output)> Run(string[] args, bool multiCommand)
     {
         var writer = new StringWriter();
-        var console = AnsiConsole.Create(new AnsiConsoleSettings { Out = new AnsiConsoleOutput(writer) });
+        var console = TestConsole.CreatePlain(writer);
 
         ICommandApp app;
         string[] expanded;

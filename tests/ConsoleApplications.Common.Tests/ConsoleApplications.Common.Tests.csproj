@@ -26,6 +26,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\libs\ConsoleApplications.Common\ConsoleApplications.Common.csproj" />
+    <ProjectReference Include="..\ConsoleApplications.Tests.Common\ConsoleApplications.Tests.Common.csproj" />
   </ItemGroup>
 
   <ItemGroup>
