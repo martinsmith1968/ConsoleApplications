@@ -14,7 +14,7 @@ OPTIONS:
                          DEFAULT
     --fn, --FontName                Name of a built-in FIGlet font to use. Mutually exclusive with FontFile
     --ff, --FontFile                Path to an external FIGlet (.flf) font file to use. Mutually exclusive with FontName
-    --ta, --Alignment    Left       The alignment of the rendered text within the console. Values: Left, Right, Centre
+    --ta, --Alignment    Left       The alignment of the rendered text within the console. Values: Left, Right, Centre (or Center)
     -h, -?, --help                  Prints help information
     -!, --version                   Prints version information
 

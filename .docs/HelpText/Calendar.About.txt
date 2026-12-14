@@ -5,8 +5,8 @@ USAGE:
     Calendar [OPTIONS] <COMMAND>
 
 COMMANDS:
-    month    Show a calendar for a single month
-    year     Show a grid of calendars covering a range of months in a year
+    month, mon    Show a calendar for a single month
+    year, yr      Show a grid of calendars covering a range of months in a year
 
 OPTIONS:
     -h, -?, --help    Prints help information

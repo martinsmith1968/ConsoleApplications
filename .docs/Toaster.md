@@ -37,8 +37,8 @@ OPTIONS:
                                     DEFAULT
     --ti, --Title                                  Optional Title shown above the message
     -s, --TimeoutSeconds            5              Seconds before the toast disappears. 0 = stay until clicked
-    --ta, --TextAlignment           Left           The alignment of the Text. Values: Left, Right, Centre
-    --tia, --TitleAlignment         Left           The alignment of the Title. Values: Left, Right, Centre
+    --ta, --TextAlignment           Left           The alignment of the Text. Values: Left, Right, Centre (or Center)
+    --tia, --TitleAlignment         Left           The alignment of the Title. Values: Left, Right, Centre (or Center)
     -l, --Location                  BottomRight    Location for where the Toast popup shows. Values: BottomRight, BottomLeft, TopRight, TopLeft, All
     -m, --Monitor                   Primary        Monitor for where the Toast popup shows. Values: Primary, All
     --bg, --BackgroundColour                       Background color for the toast popup

@@ -19,7 +19,6 @@
     Reuse the apps already built into the temp folder by an earlier run
 #>
 param (
-    [string[]]$Apps = @(),
     [switch]$SkipBuild
 )
 
@@ -135,7 +134,8 @@ try {
             if ( $in_commands_section ) {
                 if ( $line.Trim() -eq "" ) { break }
                 # Only lines indented by exactly 4 spaces start a command, deeper lines are wrapped descriptions
-                if ( $line -match '^ {4}(\S+)' ) { $commands += $Matches[1] }
+                # (the first name is the command, any aliases follow it: "month, mon")
+                if ( $line -match '^ {4}([^\s,]+)' ) { $commands += $Matches[1] }
             }
         }
 
