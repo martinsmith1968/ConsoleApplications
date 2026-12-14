@@ -122,10 +122,9 @@ System.CommandLine.
 - [x] `-m EntityFramework` builds on `new Guid()`, which is `Guid.Empty` rather than a new GUID, so 10 of the 16 bytes are always zero and only the ticks vary (`00000000-0000-0000-0699-08df594a37f4`)
   - The algorithm it cites overwrites the last 6 bytes of a *random* GUID, so this is presumably meant to be `Guid.NewGuid()`
   - `-m NHibernate` does the same job correctly, and is worth comparing against
-- [ ] `--ShowHeader` is accepted but does nothing (marked "not yet implemented" in the help)
-- [ ] `--CopyToClipboard` is accepted but nothing is copied (the text is built, then discarded)
-  - Sizing that discarded buffer calls `iterator.Count()` on a lazy `Select` over the generator, so every GUID is generated once for the count and again for the output - the ones printed aren't the first ones generated
-  - So `generator.Reset()` before the loop has no effect on what's printed, which matters once `Sequential` actually advances
+- [x] `--ShowHeader` shows a line above the output (`Generated 3 GUIDs (Sequential)`, or `... from text`); it now defaults to off, as a header in piped output would break scripts that read the GUIDs
+- [x] `--CopyToClipboard` copies the output (without the header) via TextCopy (its `IClipboard`, so tests use a fake)
+- [x] The GUIDs are generated once, up front (the lazy sequence used to be enumerated twice, so the ones printed weren't the first ones generated)
 
 ### ExeInfo
 

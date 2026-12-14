@@ -38,8 +38,8 @@ OPTIONS:
     -f, --fmt, --Format                              A GUID format specifier: N (digits only), D (hyphens), B (braces), P (parentheses) or X (hex values). Defaults to D
     -d, --display, --DisplayText         {GUID}      The text to show for each GUID. Use {GUID} for the GUID and {INDEX} for the item number. {GUID} is added at the end if omitted
     -e, --Delimiter                                  The delimiter written between each item. Defaults to a new line
-    --ShowHeader +/-                     True        Show a header above the output (not yet implemented)
-    -b, --copy, --CopyToClipboard +/-                Copy the output to the clipboard (not yet implemented)
+    --ShowHeader +/-                                 Show a header above the output, saying how many GUIDs were generated and how
+    -b, --copy, --CopyToClipboard +/-                Copy the output to the clipboard as well as showing it
     -h, -?, --help                                   Prints help information
     -!, --version                                    Prints version information
 
