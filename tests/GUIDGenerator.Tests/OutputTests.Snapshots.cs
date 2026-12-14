@@ -59,10 +59,14 @@ public partial class OutputTests
         OutputText.ToString().ShouldBe(first);
     }
 
-    [Fact]
-    public async Task Generated_guids_are_valid_and_unique()
+    [Theory]
+    [InlineData("Standard")]
+    [InlineData("Sequential")]
+    [InlineData("EntityFramework")]
+    [InlineData("NHibernate")]
+    public async Task Generated_guids_are_valid_and_unique(string mode)
     {
-        var result = await Program.Main(["-c", "5"]);
+        var result = await Program.Main(["-m", mode, "-c", "5"]);
 
         result.ShouldBe(0, OutputText.ToString());
         var guids = OutputText.ToString().Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries).Select(Guid.Parse).ToList();
