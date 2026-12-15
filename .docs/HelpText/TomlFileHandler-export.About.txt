@@ -1,4 +1,4 @@
-TomlFileHandler v4.0.0.0-dev - 
+TomlFileHandler v4.0.0.0-dev -
 
 DESCRIPTION:
 Export a TOML file in a different format

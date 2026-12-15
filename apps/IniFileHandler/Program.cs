@@ -19,6 +19,8 @@ internal class Program
                 config.AddCustomCommandWithExtensions<DeleteCommand>();
                 config.AddCustomCommandWithExtensions<RemoveCommand>();
                 config.AddCustomCommandWithExtensions<ExportCommand>();
+                config.AddCustomCommandWithExtensions<ValueExistsCommand>();
+                config.AddCustomCommandWithExtensions<SectionExistsCommand>();
 
                 CommonCommandApp.Configure(config);
             });

@@ -16,6 +16,11 @@ public sealed class RemoveCommand : Command<RemoveCommand.Settings>, ICustomComm
         [Description("The Section name to remove")]
         [CommandOption("-s|--SectionName", isRequired: true)]
         public string SectionName { get; set; } = null!;
+
+        [Description("Don't fail if the section isn't there - so the command can be repeated safely")]
+        [CommandOption("-m|--IgnoreMissing", isRequired: false)]
+        [DefaultValue(false)]
+        public bool IgnoreMissing { get; set; }
     }
 
     public static IList<string[]> GetExamples()
@@ -28,13 +33,17 @@ public sealed class RemoveCommand : Command<RemoveCommand.Settings>, ICustomComm
 
     public override int Execute(CommandContext context, Settings settings, CancellationToken cancellationToken)
     {
-        // Throwing from the update leaves the file untouched, so a missing section doesn't rewrite it
-        IniFileService.UpdateFile(
+        // A missing section leaves the file untouched - it is an error, unless it is being ignored
+        IniFileService.TryUpdateFile(
             settings.FileNameInfo.FullName,
             data =>
             {
-                if (!IniFileService.RemoveSection(data, settings.SectionName))
-                    throw new KeyNotFoundException($"Section not found: {settings.SectionName}");
+                if (IniFileService.RemoveSection(data, settings.SectionName))
+                    return true;
+
+                return settings.IgnoreMissing
+                    ? false
+                    : throw new KeyNotFoundException($"Section not found: {settings.SectionName}");
             });
 
         return 0;

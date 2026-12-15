@@ -2,7 +2,7 @@ IniFileHandler v4.0.0.0-dev - Reads or writes a key's value in a section of an I
 Copyright © 2004-2026 Martin Smith
 
 DESCRIPTION:
-Write a key's value to a section of an INI file (adding the key or section if needed)
+Write a key's value to a section of an INI file (adding the key or section, or the file, if needed)
 
 USAGE:
     IniFileHandler write [OPTIONS]
@@ -12,6 +12,7 @@ OPTIONS:
     -s, --SectionName                          The Section name to access (Default: the global section, i.e. keys before any section)
     -k, --KeyName                              The Key name to access. Required
     -v, --Value                                The Value to write. Required
+    -c, --CreateFile +/-                       Create the file if it doesn't exist (the folder must)
     -@, --ignore-default-arguments-file +/-    Control whether to read the Default arguments file (if present)
     -$, --ignore-local-arguments-file +/-      Control whether to read the Local arguments file (if present)
     -h, -?, --help                             Prints help information

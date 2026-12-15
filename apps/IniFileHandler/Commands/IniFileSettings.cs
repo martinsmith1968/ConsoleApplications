@@ -14,6 +14,9 @@ public class IniFileSettings : CommonCommandSettings
 
     public FileInfo FileNameInfo => new(FileName);
 
+    /// <summary>Whether the file has to exist already - a command that can create it says no.</summary>
+    protected virtual bool FileMustExist => true;
+
     public override ValidationResult Validate()
     {
         FileInfo fileInfo;
@@ -27,7 +30,13 @@ public class IniFileSettings : CommonCommandSettings
         }
 
         if (!fileInfo.Exists)
-            return ValidationResult.Error($"{nameof(FileName)} does not exist: {FileName}");
+        {
+            if (FileMustExist)
+                return ValidationResult.Error($"{nameof(FileName)} does not exist: {FileName}");
+
+            if (fileInfo.Directory is { Exists: false })
+                return ValidationResult.Error($"The folder for {nameof(FileName)} does not exist: {fileInfo.DirectoryName}");
+        }
 
         return base.Validate();
     }

@@ -18,7 +18,7 @@ public static class IniFileService
     /// </summary>
     public static IniData ReadFile(string path, TimeSpan? lockTimeout = null)
     {
-        using var stream = OpenWithRetry(path, FileAccess.Read, FileShare.Read, lockTimeout ?? DefaultLockTimeout);
+        using var stream = OpenWithRetry(path, FileMode.Open, FileAccess.Read, FileShare.Read, lockTimeout ?? DefaultLockTimeout);
 
         var content = ReadContent(stream);
 
@@ -29,19 +29,38 @@ public static class IniFileService
     /// Reads a file, applies <paramref name="update"/> to it and writes it back, holding an exclusive lock on the
     /// file for the whole of that time. This stops two processes updating the file at once from silently losing
     /// each other's changes (the second waits - up to <paramref name="lockTimeout"/> - for the first to finish, then
-    /// reads the file it left behind). If <paramref name="update"/> throws, the file is left untouched.
+    /// reads the file it left behind). If <paramref name="update"/> throws, the file is left untouched (but for a file that
+    /// <paramref name="createIfMissing"/> just created, which is left empty).
     /// The file's encoding (including whether it has a byte order mark) and line endings are preserved.
     /// </summary>
     /// <exception cref="IOException">The file stayed locked by another process for longer than the timeout.</exception>
-    public static void UpdateFile(string path, Action<IniData> update, TimeSpan? lockTimeout = null)
+    public static void UpdateFile(string path, Action<IniData> update, TimeSpan? lockTimeout = null, bool createIfMissing = false)
     {
-        using var stream = OpenWithRetry(path, FileAccess.ReadWrite, FileShare.None, lockTimeout ?? DefaultLockTimeout);
+        TryUpdateFile(
+            path,
+            data =>
+            {
+                update(data);
+                return true;
+            },
+            lockTimeout,
+            createIfMissing);
+    }
+
+    /// <summary>
+    /// As <see cref="UpdateFile"/>, but <paramref name="update"/> says whether it changed anything: if it returns false the
+    /// file is not written at all (so it keeps every byte it had).
+    /// </summary>
+    public static void TryUpdateFile(string path, Func<IniData, bool> update, TimeSpan? lockTimeout = null, bool createIfMissing = false)
+    {
+        using var stream = OpenWithRetry(path, createIfMissing ? FileMode.OpenOrCreate : FileMode.Open, FileAccess.ReadWrite, FileShare.None, lockTimeout ?? DefaultLockTimeout);
 
         var content = ReadContent(stream);
 
         var data = Parse(content.Text, content.NewLine);
 
-        update(data);
+        if (!update(data))
+            return;
 
         var newText = data.ToString();
 
@@ -89,6 +108,12 @@ public static class IniFileService
         var keys = GetKeys(data, sectionName);
 
         return keys is not null && keys.RemoveKey(keyName);
+    }
+
+    /// <summary>Whether the file has a section of that name (the global section, which has no name, is not a section).</summary>
+    public static bool SectionExists(IniData data, string sectionName)
+    {
+        return !string.IsNullOrEmpty(sectionName) && data.Sections.ContainsSection(sectionName);
     }
 
     /// <summary>Removes a whole section, with all its keys. Returns false if there was no such section.</summary>
@@ -183,7 +208,7 @@ public static class IniFileService
         RegexOptions.Multiline | RegexOptions.Compiled);
 
     /// <summary>Opens a file, retrying while it is locked by another process (but not if it is missing, etc.).</summary>
-    private static FileStream OpenWithRetry(string path, FileAccess access, FileShare share, TimeSpan timeout)
+    private static FileStream OpenWithRetry(string path, FileMode mode, FileAccess access, FileShare share, TimeSpan timeout)
     {
         var deadline = DateTime.UtcNow + timeout;
 
@@ -191,7 +216,7 @@ public static class IniFileService
         {
             try
             {
-                return new FileStream(path, FileMode.Open, access, share);
+                return new FileStream(path, mode, access, share);
             }
             catch (IOException ex) when (ex is not FileNotFoundException and not DirectoryNotFoundException and not PathTooLongException)
             {

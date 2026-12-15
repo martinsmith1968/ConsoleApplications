@@ -11,6 +11,7 @@ OPTIONS:
     -f, --FileName                             The INI file name to access. Required
     -s, --SectionName                          The Section name to access (Default: the global section, i.e. keys before any section)
     -k, --KeyName                              The Key name to access. Required
+    -m, --IgnoreMissing +/-                    Don't fail if the key (or its section) isn't there - so the command can be repeated safely
     -@, --ignore-default-arguments-file +/-    Control whether to read the Default arguments file (if present)
     -$, --ignore-local-arguments-file +/-      Control whether to read the Local arguments file (if present)
     -h, -?, --help                             Prints help information

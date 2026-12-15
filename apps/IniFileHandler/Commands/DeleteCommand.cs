@@ -10,7 +10,13 @@ public sealed class DeleteCommand : Command<DeleteCommand.Settings>, ICustomComm
 {
     public static string GetCommandName() => "delete";
 
-    public sealed class Settings : IniKeySettings;
+    public sealed class Settings : IniKeySettings
+    {
+        [Description("Don't fail if the key (or its section) isn't there - so the command can be repeated safely")]
+        [CommandOption("-m|--IgnoreMissing", isRequired: false)]
+        [DefaultValue(false)]
+        public bool IgnoreMissing { get; set; }
+    }
 
     public static IList<string[]> GetExamples()
     {
@@ -22,13 +28,17 @@ public sealed class DeleteCommand : Command<DeleteCommand.Settings>, ICustomComm
 
     public override int Execute(CommandContext context, Settings settings, CancellationToken cancellationToken)
     {
-        // Throwing from the update leaves the file untouched, so a missing key doesn't rewrite it
-        IniFileService.UpdateFile(
+        // A missing key leaves the file untouched - it is an error, unless it is being ignored
+        IniFileService.TryUpdateFile(
             settings.FileNameInfo.FullName,
             data =>
             {
-                if (!IniFileService.RemoveKey(data, settings.SectionName, settings.KeyName))
-                    throw new KeyNotFoundException(IniFileService.KeyNotFoundMessage(settings.SectionName, settings.KeyName));
+                if (IniFileService.RemoveKey(data, settings.SectionName, settings.KeyName))
+                    return true;
+
+                return settings.IgnoreMissing
+                    ? false
+                    : throw new KeyNotFoundException(IniFileService.KeyNotFoundMessage(settings.SectionName, settings.KeyName));
             });
 
         return 0;

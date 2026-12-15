@@ -1,7 +1,7 @@
 TomlFileHandler v4.0.0.0-dev -
 
 DESCRIPTION:
-Set a value in a TOML file
+Set a value in a TOML file (creating the file, if asked to)
 
 USAGE:
     TomlFileHandler set [OPTIONS]
@@ -12,6 +12,7 @@ OPTIONS:
     -n, --KeyName                              The TOML Key name to access. Required
     -i, --ValueIndex                           The TOML Key value index to access (For Array values)
     -v, --Value                                The value to set. Required
+    -c, --CreateFile +/-                       Create the file if it doesn't exist (the folder must)
     -@, --ignore-default-arguments-file +/-    Control whether to read the Default arguments file (if present)
     -$, --ignore-local-arguments-file +/-      Control whether to read the Local arguments file (if present)
     -h, -?, --help                             Prints help information

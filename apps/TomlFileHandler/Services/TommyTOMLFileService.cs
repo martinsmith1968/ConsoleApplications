@@ -27,7 +27,11 @@ public class TommyTOMLFileService
         writer.Flush();
     }
 
-    /// <summary>The node for a key, or null if the key (or its section) doesn't exist.</summary>
+    /// <summary>
+    /// The node for a key (or for an element of its array, if there is a <paramref name="valueIndex"/> - a negative one counts back
+    /// from the end), or null if the key (or its section, or that element) doesn't exist.
+    /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException">There is an index but the key isn't an array.</exception>
     public static TomlNode? GetTomlNode(TomlTable table, string sectionName, string keyName, int? valueIndex = null)
     {
         var section = !string.IsNullOrWhiteSpace(sectionName)
@@ -50,6 +54,9 @@ public class TommyTOMLFileService
             var arrayIndex = valueIndex.Value >= 0
                 ? valueIndex.Value
                 : valueArray.ChildrenCount + valueIndex.Value;
+
+            if (arrayIndex < 0 || arrayIndex >= valueArray.ChildrenCount)
+                return null;
 
             node = valueArray[arrayIndex];
         }
@@ -123,8 +130,29 @@ public class TommyTOMLFileService
         return node!.AsDateTimeOffset.Value;
     }
 
-    public static string KeyNotFoundMessage(string sectionName, string keyName)
-        => string.IsNullOrWhiteSpace(sectionName) ? $"Key: {keyName} not found" : $"Key: {keyName} not found in section {sectionName}";
+    public static string KeyNotFoundMessage(string sectionName, string keyName, int? valueIndex = null)
+    {
+        var key = valueIndex.HasValue ? $"{keyName}[{valueIndex}]" : keyName;
+
+        return string.IsNullOrWhiteSpace(sectionName) ? $"Key: {key} not found" : $"Key: {key} not found in section {sectionName}";
+    }
+
+    /// <summary>Whether the key (or the array element, if there is a <paramref name="valueIndex"/>) exists. A key that isn't an array has no elements.</summary>
+    public static bool ValueExists(TomlTable table, string sectionName, string keyName, int? valueIndex = null)
+    {
+        try
+        {
+            return GetTomlNode(table, sectionName, keyName, valueIndex) is not null;
+        }
+        catch (ArgumentOutOfRangeException)
+        {
+            return false;
+        }
+    }
+
+    /// <summary>Whether there is a section (a table) of that name - a plain value with the name isn't one.</summary>
+    public static bool SectionExists(TomlTable table, string sectionName)
+        => !string.IsNullOrWhiteSpace(sectionName) && table.HasKey(sectionName) && table[sectionName].IsTable;
 
     /// <summary>Deletes a key (from a section, or the top level if there is no section name). False if it (or its section) isn't there.</summary>
     public static bool DeleteKey(TomlTable table, string sectionName, string keyName)

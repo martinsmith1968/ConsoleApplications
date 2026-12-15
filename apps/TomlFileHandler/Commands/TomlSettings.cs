@@ -13,10 +13,19 @@ public class TomlFileSettings : CommonCommandSettings
 
     public FileInfo FileNameInfo => new(FileName);
 
+    /// <summary>Whether the file has to exist already - a command that can create it says no.</summary>
+    protected virtual bool FileMustExist => true;
+
     public override ValidationResult Validate()
     {
-        return !FileNameInfo.Exists
-            ? ValidationResult.Error($"{nameof(FileName)} does not exist")
+        if (FileNameInfo.Exists)
+            return base.Validate();
+
+        if (FileMustExist)
+            return ValidationResult.Error($"{nameof(FileName)} does not exist");
+
+        return FileNameInfo.Directory is { Exists: false }
+            ? ValidationResult.Error($"The folder for {nameof(FileName)} does not exist: {FileNameInfo.DirectoryName}")
             : base.Validate();
     }
 }
@@ -41,4 +50,12 @@ public class TomlValueSettings : TomlSectionSettings
     public int? ValueIndex { get; set; }
 
     public bool HasValueIndex => ValueIndex.HasValue;
+
+    public override ValidationResult Validate()
+    {
+        // (A negative index counts back from the end of the array, which reading allows - see SetCommand)
+        return string.IsNullOrWhiteSpace(KeyName)
+            ? ValidationResult.Error($"{nameof(KeyName)} must be specified")
+            : base.Validate();
+    }
 }

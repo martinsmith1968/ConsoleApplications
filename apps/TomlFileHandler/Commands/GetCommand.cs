@@ -29,7 +29,14 @@ public sealed class GetCommand : Command<GetCommand.Settings>, ICustomCommand
     {
         var table = TommyTOMLFileService.ReadFile(settings.FileNameInfo.FullName);
 
-        Console.Out.WriteLine(ConvertAndFormatNodeValue(table, settings));
+        try
+        {
+            Console.Out.WriteLine(ConvertAndFormatNodeValue(table, settings));
+        }
+        catch (ArgumentOutOfRangeException) when (settings.HasValueIndex)
+        {
+            throw new ReturnCodeException(1, $"Cannot access Index: {settings.ValueIndex} - '{settings.KeyName}' is not an array");
+        }
 
         return 0;
     }
@@ -38,7 +45,7 @@ public sealed class GetCommand : Command<GetCommand.Settings>, ICustomCommand
     {
         var node = TommyTOMLFileService.GetTomlNode(table, s.SectionName, s.KeyName, s.ValueIndex);
         if (node == null)
-            throw new ReturnCodeException(1, $"Key: {s.KeyName} not found");
+            throw new ReturnCodeException(1, TommyTOMLFileService.KeyNotFoundMessage(s.SectionName, s.KeyName, s.ValueIndex));
 
         // Only the string case is nullable - a node that exists can still format itself as null
         object? value = s.DataType switch

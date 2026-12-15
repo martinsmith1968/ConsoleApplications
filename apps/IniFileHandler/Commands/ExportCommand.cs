@@ -9,10 +9,11 @@ namespace IniFileHandler.Commands;
 
 public enum ExportFormatType
 {
-    Csv = 1
+    Csv = 1,
+    Json
 }
 
-[Description("Export the whole contents of an INI file to another format (Section, Key, Value)")]
+[Description("Export the whole contents of an INI file to another format - CSV (Section, Key, Value) or JSON (an object for each section)")]
 public sealed class ExportCommand : Command<ExportCommand.Settings>, ICustomCommand
 {
     public static string GetCommandName() => "export";
@@ -58,6 +59,7 @@ public sealed class ExportCommand : Command<ExportCommand.Settings>, ICustomComm
         {
             { [ GetCommandName(), "-f", "settings.ini" ] },
             { [ GetCommandName(), "-f", "settings.ini", "-t", "Csv", "-o", "settings.csv" ] },
+            { [ GetCommandName(), "-f", "settings.ini", "-t", "Json" ] },
         };
     }
 
@@ -68,6 +70,7 @@ public sealed class ExportCommand : Command<ExportCommand.Settings>, ICustomComm
         var text = settings.FormatType switch
         {
             ExportFormatType.Csv => CsvExporter.ToCsv(IniFileService.GetEntries(data)),
+            ExportFormatType.Json => JsonExporter.ToJson(IniFileService.GetEntries(data)),
             _ => throw new ArgumentException($"Unsupported format: {settings.FormatType}", nameof(settings))
         };
 

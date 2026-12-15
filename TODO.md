@@ -96,9 +96,10 @@ System.CommandLine.
 - [x] `write` holds an exclusive lock across its read-modify-write (waits up to 5 seconds), so concurrent writes don't lose each other's changes; preserves encoding, line endings, comments and `key=value` style
 - [x] Friendly errors for a missing file / key / section, instead of a stack trace or silent empty output (`read` of a missing key now exits 1)
 - [x] `delete` (a key), `remove` (a whole section) and `export` (CSV: Section, Key, Value, to the console or `-o` a file) commands
-- [ ] `write` can't create a new file (it must already exist)
-- [ ] `export` formats other than CSV (e.g. JSON)
-- [ ] `delete` / `remove` fail if the key / section is missing - maybe an option to ignore that, so they can be repeated safely in scripts
+- [x] `write -c|--CreateFile` creates a new file (the folder must exist; no byte order mark)
+- [x] `export -t Json`: an object for each section (the global keys under an empty name) of key / value strings
+- [x] `delete` / `remove` `-m|--IgnoreMissing` doesn't fail if the key / section is missing (the file is left untouched - `TryUpdateFile`), so they can be repeated safely in scripts
+- [x] `ValueExists` / `SectionExists` commands: print nothing, exit 0 if it's there and 1 if not (a missing file is an error rather than a "no"). Command names are case sensitive, like the others
 
 ### VarList
 
@@ -161,7 +162,9 @@ System.CommandLine.
   - `delete` of an array element (`-i`) is not supported
 - [x] Tests for the Spectre command layer: help for every command, and `get` / `set` / `delete` / `export` output
 - [x] `get` of a missing key (or section) printed `Tommy.TomlLazy` and exited 0 - now reports "Key not found" and exits 1
-- [ ] Tidy `ValueIndex` validation beyond rejecting negatives
+- [x] `ValueIndex` tidied: an element that isn't there is "Key: ports[5] not found" (it used to be an exception), an index on a non-array is a plain error, and `get` / `ValueExists` allow a negative index (from the end) while `set` rejects it
+- [x] `delete -m|--IgnoreMissing`, `set -c|--CreateFile` and `ValueExists` / `SectionExists`, to match IniFileHandler (see there)
+- [x] `get` of a missing key now says which section ("Key: nope not found in section database"), as `delete` already did
 - [x] `CommonHelpProvider` header printed "Copyright © Copyright © ..." (fixed)
 
 ### Toaster (see `apps/Toaster/Todo-Toaster.md` for detail)

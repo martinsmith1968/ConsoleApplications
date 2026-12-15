@@ -23,6 +23,47 @@ public sealed class IniFileServiceTests : IDisposable
     }
 
     [Fact]
+    public void SectionExists_is_true_only_for_a_named_section_that_is_there()
+    {
+        var data = IniFileService.ReadFile(WriteFile("top=1\r\n[db]\r\nhost=x\r\n"));
+
+        IniFileService.SectionExists(data, "db").ShouldBeTrue();
+        IniFileService.SectionExists(data, "web").ShouldBeFalse();
+        IniFileService.SectionExists(data, "").ShouldBeFalse();   // the global keys are not a section
+    }
+
+    [Fact]
+    public void TryUpdateFile_does_not_write_if_nothing_was_changed()
+    {
+        var path = WriteFile("; odd   layout\r\n\r\n\r\n[db]\r\nhost=x\r\n");
+        var before = File.ReadAllBytes(path);
+
+        IniFileService.TryUpdateFile(path, _ => false);
+
+        File.ReadAllBytes(path).ShouldBe(before);
+    }
+
+    [Fact]
+    public void UpdateFile_can_create_the_file()
+    {
+        var path = Path.Combine(_root.FullName, "created.ini");
+
+        IniFileService.UpdateFile(path, d => IniFileService.SetValue(d, "db", "host", "x"), createIfMissing: true);
+
+        Read(path, "db", "host").ShouldBe("x");
+        File.ReadAllBytes(path).Take(3).ShouldNotBe(new byte[] { 0xEF, 0xBB, 0xBF });   // no byte order mark
+    }
+
+    [Fact]
+    public void UpdateFile_does_not_create_a_missing_file_unless_asked_to()
+    {
+        var path = Path.Combine(_root.FullName, "missing.ini");
+
+        Should.Throw<FileNotFoundException>(() => IniFileService.UpdateFile(path, _ => { }));
+        File.Exists(path).ShouldBeFalse();
+    }
+
+    [Fact]
     public void TryGetValue_finds_a_key_in_a_section()
     {
         var path = WriteFile("[db]\r\nhost=localhost\r\n");

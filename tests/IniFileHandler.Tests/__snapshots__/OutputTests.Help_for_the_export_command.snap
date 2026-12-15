@@ -2,7 +2,7 @@
 Copyright © 2004-{YEAR} Martin Smith
 
 DESCRIPTION:
-Export the whole contents of an INI file to another format (Section, Key, Value)
+Export the whole contents of an INI file to another format - CSV (Section, Key, Value) or JSON (an object for each section)
 
 USAGE:
     IniFileHandler export [OPTIONS]
@@ -10,7 +10,7 @@ USAGE:
 OPTIONS:
                                                DEFAULT
     -f, --FileName                                        The INI file name to access. Required
-    -t, --FormatType                           Csv        The format to export to. Values: Csv
+    -t, --FormatType                           Csv        The format to export to. Values: Csv, Json
     -o, --OutputFileName                                  The file to write the export to (Default: write it to the console)
     --overwrite +/-                                       Replace the output file if it already exists
     -@, --ignore-default-arguments-file +/-               Control whether to read the Default arguments file (if present)

@@ -20,6 +20,11 @@ public sealed class DeleteCommand : Command<DeleteCommand.Settings>, ICustomComm
 
         public bool HasKeyName => !string.IsNullOrWhiteSpace(KeyName);
 
+        [Description("Don't fail if the key or section isn't there - so the command can be repeated safely")]
+        [CommandOption("-m|--IgnoreMissing", isRequired: false)]
+        [DefaultValue(false)]
+        public bool IgnoreMissing { get; set; }
+
         public override ValidationResult Validate()
         {
             return !HasKeyName && !HasSectionName
@@ -42,14 +47,18 @@ public sealed class DeleteCommand : Command<DeleteCommand.Settings>, ICustomComm
         var table = TommyTOMLFileService.ReadFile(settings.FileNameInfo.FullName);
 
         // The file is only written if something was deleted, so a missing key or section leaves it untouched
-        if (settings.HasKeyName)
+        var deleted = settings.HasKeyName
+            ? TommyTOMLFileService.DeleteKey(table, settings.SectionName, settings.KeyName!)
+            : TommyTOMLFileService.DeleteSection(table, settings.SectionName);
+
+        if (!deleted)
         {
-            if (!TommyTOMLFileService.DeleteKey(table, settings.SectionName, settings.KeyName!))
-                throw new ReturnCodeException(1, TommyTOMLFileService.KeyNotFoundMessage(settings.SectionName, settings.KeyName!));
-        }
-        else if (!TommyTOMLFileService.DeleteSection(table, settings.SectionName))
-        {
-            throw new ReturnCodeException(1, $"Section: {settings.SectionName} not found");
+            if (settings.IgnoreMissing)
+                return 0;
+
+            throw new ReturnCodeException(1, settings.HasKeyName
+                ? TommyTOMLFileService.KeyNotFoundMessage(settings.SectionName, settings.KeyName!)
+                : $"Section: {settings.SectionName} not found");
         }
 
         TommyTOMLFileService.WriteFile(table, settings.FileNameInfo.FullName);

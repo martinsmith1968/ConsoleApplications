@@ -10,6 +10,7 @@ USAGE:
 OPTIONS:
     -f, --FileName                             The INI file name to access. Required
     -s, --SectionName                          The Section name to remove. Required
+    -m, --IgnoreMissing +/-                    Don't fail if the section isn't there - so the command can be repeated safely
     -@, --ignore-default-arguments-file +/-    Control whether to read the Default arguments file (if present)
     -$, --ignore-local-arguments-file +/-      Control whether to read the Local arguments file (if present)
     -h, -?, --help                             Prints help information
