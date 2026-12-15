@@ -129,6 +129,58 @@ public sealed class ExeFileTests : IDisposable
     }
 
     [Fact]
+    public void DotNet_says_so_for_a_file_that_is_not_a_managed_assembly()
+    {
+        var tables = Sample().GetTables(InfoType.DotNet);
+
+        var table = tables.ShouldHaveSingleItem();
+        Value(table, ".NET").ShouldStartWith("No");
+    }
+
+    [Fact]
+    public void DotNet_describes_an_assembly_and_what_it_references()
+    {
+        var tables = ExeFile.Open(typeof(ExeFile).Assembly.Location).GetTables(InfoType.DotNet);
+
+        tables.Select(t => t.Title).ShouldBe([".NET", "Referenced assemblies"]);
+
+        var dotNet = tables[0];
+        Value(dotNet, "Assembly name").ShouldBe("ExeInfo");
+        Value(dotNet, "Target framework").ShouldStartWith(".NETCoreApp,Version=v");
+        Value(dotNet, "Strong name signed").ShouldBe("No");
+        Value(dotNet, "Public key token").ShouldStartWith("null");
+
+        var references = tables[1];
+        Column(references, 0).ShouldContain("System.Runtime");
+        Column(references, 0).ShouldBe(Column(references, 0).OrderBy(n => n, StringComparer.OrdinalIgnoreCase).ToList());
+        references.Rows.Single(r => r[0] == "System.Runtime")[2].ShouldBe("b03f5f7f11d50a3a");   // the public key token of .NET itself
+    }
+
+    [Fact]
+    public void Signature_says_an_unsigned_file_has_no_signature()
+    {
+        var signature = Sample().GetTables(InfoType.Signature).Single();
+
+        Value(signature, "Embedded signature").ShouldBe("No");
+        Value(signature, "Catalog signed").ShouldBe("No");
+        signature.Rows.Count.ShouldBe(2);
+    }
+
+    [Fact]
+    public void Signature_reads_the_embedded_signature_of_a_signed_file()
+    {
+        // A file from Windows - its signature is the machine's, so only the stable facts are checked
+        var kernel32 = Path.Combine(Environment.SystemDirectory, "kernel32.dll");
+        Assert.SkipUnless(OperatingSystem.IsWindows() && File.Exists(kernel32), "Needs Windows");
+
+        var signature = ExeFile.Open(kernel32).GetTables(InfoType.Signature).Single();
+
+        Value(signature, "Embedded signature").ShouldBe("Yes");
+        Value(signature, "Subject").ShouldContain("Microsoft");
+        signature.Rows.Select(r => r[0]).ShouldContain("Thumbprint");
+    }
+
+    [Fact]
     public void Open_rejects_a_file_that_is_not_a_pe_file()
     {
         var path = Path.Combine(_root.FullName, "not-a-pe.txt");

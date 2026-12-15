@@ -1,0 +1,24 @@
+﻿[
+  {
+    "file": "a.dll",
+    "tables": [
+      {
+        "title": "Signature",
+        "columns": [
+          "Property",
+          "Value"
+        ],
+        "rows": [
+          {
+            "Property": "Embedded signature",
+            "Value": "No"
+          },
+          {
+            "Property": "Catalog signed",
+            "Value": "No"
+          }
+        ]
+      }
+    ]
+  }
+]

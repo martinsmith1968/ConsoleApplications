@@ -1,0 +1,10 @@
+﻿<files>
+  <file name="a.dll">
+    <table title=".NET">
+      <row>
+        <cell column="Property">.NET</cell>
+        <cell column="Value">No (not a managed assembly)</cell>
+      </row>
+    </table>
+  </file>
+</files>

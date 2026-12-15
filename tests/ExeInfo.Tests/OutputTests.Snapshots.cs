@@ -29,6 +29,8 @@ public partial class OutputTests
     [InlineData("Exports")]
     [InlineData("Hashes")]
     [InlineData("Resources")]
+    [InlineData("Signature")]
+    [InlineData("DotNet")]
     public async Task Each_type_of_information(string type)
     {
         var result = await Program.Main([SampleDll, "-t", type]);

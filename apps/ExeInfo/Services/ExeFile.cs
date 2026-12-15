@@ -1,6 +1,9 @@
 using System.Diagnostics;
 using System.Globalization;
+using System.Reflection;
+using System.Reflection.Metadata;
 using System.Reflection.PortableExecutable;
+using System.Security.Cryptography;
 using ExeInfo.Commands;
 using PeNet;
 using PeNet.Header.Pe;
@@ -51,6 +54,8 @@ public sealed class ExeFile
             InfoType.Exports => [GetExports()],
             InfoType.Hashes => [GetHashes()],
             InfoType.Resources => GetResources(),
+            InfoType.Signature => [GetSignature()],
+            InfoType.DotNet => GetDotNet(),
             _ => throw new ArgumentOutOfRangeException(nameof(type), type, "Unsupported info type")
         };
     }
@@ -327,6 +332,134 @@ public sealed class ExeFile
             24 => "Manifest",
             _ => $"#{entry.ID}"
         };
+    }
+
+    #endregion
+
+    #region Signature
+
+    private InfoTable GetSignature()
+    {
+        var rows = new List<(string, string)>();
+
+        var cert = _pe.IsAuthenticodeSigned ? _pe.SigningAuthenticodeCertificate : null;
+
+        rows.Add(("Embedded signature", _pe.IsAuthenticodeSigned ? "Yes" : "No"));
+
+        if (_pe.IsAuthenticodeSigned)
+        {
+            // Whether the hash in the signature matches the file - not whether the certificate is trusted (that needs the
+            // certificate chain, and possibly a revocation check over the network)
+            rows.Add(("Signature matches file", _pe.HasValidAuthenticodeSignature ? "Yes" : "No"));
+
+            if (cert is not null)
+            {
+                rows.Add(("Subject", cert.Subject));
+                rows.Add(("Issuer", cert.Issuer));
+                rows.Add(("Serial number", cert.SerialNumber));
+                rows.Add(("Thumbprint", cert.Thumbprint));
+                rows.Add(("Valid from", FormatUtc(cert.NotBefore)));
+                rows.Add(("Valid to", FormatUtc(cert.NotAfter)));
+            }
+
+            if (_pe.AuthenticodeInfo?.SigningTimestamp is { } signedAt)
+                rows.Add(("Signed", FormatUtc(signedAt.UtcDateTime)));
+        }
+
+        var catalog = CatalogSignature.Find(_file.FullName);
+        rows.Add(("Catalog signed", catalog is null ? "No" : $"Yes ({catalog})"));
+
+        return InfoTable.PropertyValue("Signature", rows);
+    }
+
+    private static string FormatUtc(DateTime time) => time.ToUniversalTime().ToString("yyyy-MM-dd HH:mm:ss 'UTC'", Invariant);
+
+    #endregion
+
+    #region .NET
+
+    private IReadOnlyList<InfoTable> GetDotNet()
+    {
+        using var stream = _file.OpenRead();
+        using var reader = new PEReader(stream);
+
+        if (!reader.HasMetadata)
+            return [InfoTable.PropertyValue(".NET", [(".NET", "No (not a managed assembly)")])];
+
+        var cor = reader.PEHeaders.CorHeader!;
+        var metadata = reader.GetMetadataReader();
+        var rows = new List<(string, string)>();
+
+        if (metadata.IsAssembly)
+        {
+            var assembly = metadata.GetAssemblyDefinition();
+            var publicKey = metadata.GetBlobBytes(assembly.PublicKey);
+
+            rows.Add(("Assembly name", metadata.GetString(assembly.Name)));
+            rows.Add(("Assembly version", assembly.Version.ToString()));
+            rows.Add(("Culture", assembly.Culture.IsNil ? "neutral" : metadata.GetString(assembly.Culture)));
+            rows.Add(("Public key token", publicKey.Length == 0 ? "null (no strong name)" : PublicKeyToken(publicKey)));
+            rows.Add(("Strong name signed", cor.Flags.HasFlag(CorFlags.StrongNameSigned) ? "Yes" : "No"));
+            rows.Add(("Target framework", GetTargetFramework(metadata) ?? "Not recorded"));
+        }
+        else
+        {
+            rows.Add(("Assembly name", "(a module, not an assembly)"));
+        }
+
+        rows.Add(("Runtime version", metadata.MetadataVersion));
+        rows.Add(("Runtime flags", cor.Flags.ToString()));
+        rows.Add(("Module version id", metadata.GetGuid(metadata.GetModuleDefinition().Mvid).ToString()));
+
+        var references = metadata.AssemblyReferences
+            .Select(metadata.GetAssemblyReference)
+            .Select(r => (IReadOnlyList<string>)
+            [
+                metadata.GetString(r.Name),
+                r.Version.ToString(),
+                r.PublicKeyOrToken.IsNil
+                    ? "null"
+                    : ReferenceToken(metadata.GetBlobBytes(r.PublicKeyOrToken), r.Flags.HasFlag(AssemblyFlags.PublicKey))
+            ])
+            .OrderBy(r => r[0], StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
+        return
+        [
+            InfoTable.PropertyValue(".NET", rows),
+            new InfoTable("Referenced assemblies", ["Name", "Version", "Public key token"], references),
+        ];
+    }
+
+    private static string ReferenceToken(byte[] bytes, bool isFullKey)
+        => isFullKey ? PublicKeyToken(bytes) : Convert.ToHexStringLower(bytes);
+
+    /// <summary>The token is the last 8 bytes of the key's SHA-1 hash, reversed.</summary>
+    private static string PublicKeyToken(byte[] publicKey)
+        => Convert.ToHexStringLower(SHA1.HashData(publicKey).TakeLast(8).Reverse().ToArray());
+
+    /// <summary>The assembly's <c>[TargetFramework]</c> attribute, e.g. <c>.NETCoreApp,Version=v10.0</c>.</summary>
+    private static string? GetTargetFramework(MetadataReader metadata)
+    {
+        foreach (var handle in metadata.GetAssemblyDefinition().GetCustomAttributes())
+        {
+            var attribute = metadata.GetCustomAttribute(handle);
+            if (attribute.Constructor.Kind != HandleKind.MemberReference)
+                continue;
+
+            var constructor = metadata.GetMemberReference((MemberReferenceHandle)attribute.Constructor);
+            if (constructor.Parent.Kind != HandleKind.TypeReference)
+                continue;
+
+            var type = metadata.GetTypeReference((TypeReferenceHandle)constructor.Parent);
+            if (metadata.GetString(type.Name) != "TargetFrameworkAttribute")
+                continue;
+
+            var blob = metadata.GetBlobReader(attribute.Value);
+            return blob.ReadUInt16() == 1 ? blob.ReadSerializedString() : null;   // the blob starts with 0x0001
+        }
+
+        return null;
     }
 
     #endregion

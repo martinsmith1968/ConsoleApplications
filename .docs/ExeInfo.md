@@ -41,11 +41,14 @@ The kinds of information are
 
 | InfoType    | Shows                                                                                                                    |
 |-------------|--------------------------------------------------------------------------------------------------------------------------|
-| `Basic`     | Type, machine, subsystem, compile time, characteristics, versions, whether it is .NET, the PDB, the version details, and a table of the sections |
+| `Basic`     | Type, machine, subsystem, compile time, characteristics, versions, whether it is .NET, the PDB, and the version details |
+| `Sections`  | Each section: its name, addresses, sizes and characteristics (shown with `Basic` if you don't ask for anything) |
 | `Imports`   | Each imported function and the DLL it comes from (including delay loaded imports, and imports by ordinal as `#<ordinal>`) |
 | `Exports`   | Each exported function with its ordinal and address - and the function it is forwarded to, if it is a forwarder           |
 | `Hashes`    | MD5, SHA-1 and SHA-256 of the file, the import hash (ImpHash) if it imports anything, and the type reference hash for a .NET assembly |
 | `Resources` | The version information, and a list of the resources (type, name, language, size)                                         |
+| `Signature` | The embedded Authenticode signature (subject, issuer, serial number, thumbprint, validity, signing time, and whether it matches the file), and whether the file is signed by a Windows catalog |
+| `DotNet`    | For a managed assembly: its name, version, culture, public key token and strong name, target framework, runtime version and flags, module id, and a table of the assemblies it references (with their versions and public key tokens) |
 
 Wildcards
 
@@ -79,6 +82,13 @@ XML
   (its `title` an attribute), with a `row` for each row and a `cell` for each column - the column heading in a `column`
   attribute, as a heading isn't always a valid element name. The layout is the same however many files there are
 - The values are the text shown in the tables, and a character XML can't hold is left out
+
+Signature
+
+- Most of Windows (`notepad.exe`, for one) has no signature of its own: it is covered by a catalog (`.cat`) that holds the file's
+  hash. `Catalog signed` looks the file up that way and gives the catalog's name. A file can have both
+- `Signature matches file` is whether the hash in the signature is the file's own. It does not say the certificate is trusted: that
+  needs the certificate chain, and perhaps a revocation check over the network, so it isn't done
 
 Notes
 
@@ -119,7 +129,7 @@ ARGUMENTS:
 OPTIONS:
                                                DEFAULT
     -t, --InfoType                                        The kind of information to show - can be given more than once, and is shown in the order given (Default: Basic and Sections). Values: Basic,
-                                                          Sections, Imports, Exports, Hashes, Resources
+                                                          Sections, Imports, Exports, Hashes, Resources, Signature, DotNet
     -o, --OutputType                           Display    How to show the information: as tables to read, or as CSV, JSON or XML to use in other tools. Values: Display, Csv, Json, Xml
     -@, --ignore-default-arguments-file +/-               Control whether to read the Default arguments file (if present)
     -$, --ignore-local-arguments-file +/-                 Control whether to read the Local arguments file (if present)

@@ -18,5 +18,11 @@ public enum InfoType
     Hashes,
 
     /// <summary>The version information and the resources (icons, manifest etc.) in the file.</summary>
-    Resources
+    Resources,
+
+    /// <summary>The Authenticode signature: the embedded one, and whether the file is signed by a catalog.</summary>
+    Signature,
+
+    /// <summary>The details of a .NET assembly: its name, target framework, strong name and the assemblies it references.</summary>
+    DotNet
 }

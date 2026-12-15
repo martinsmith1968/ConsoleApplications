@@ -1,1 +1,1 @@
-﻿ERROR: Failed to convert 'Bogus' to InfoType[]. Valid values are 'Basic', 'Sections', 'Imports', 'Exports', 'Hashes', 'Resources'
+﻿ERROR: Failed to convert 'Bogus' to InfoType[]. Valid values are 'Basic', 'Sections', 'Imports', 'Exports', 'Hashes', 'Resources', 'Signature', 'DotNet'

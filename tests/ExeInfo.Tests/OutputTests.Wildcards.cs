@@ -157,6 +157,8 @@ public partial class OutputTests : IDisposable
     [InlineData("Exports")]
     [InlineData("Hashes")]
     [InlineData("Resources")]
+    [InlineData("Signature")]
+    [InlineData("DotNet")]
     public async Task Each_type_as_csv(string type)
     {
         var result = await Program.Main([SampleDll, "-t", type, "-o", "Csv"]);
@@ -271,6 +273,8 @@ public partial class OutputTests : IDisposable
     [InlineData("Exports")]
     [InlineData("Hashes")]
     [InlineData("Resources")]
+    [InlineData("Signature")]
+    [InlineData("DotNet")]
     public async Task Each_type_as_json(string type)
     {
         // (A file in the work folder, so that its name in the output is the same on every machine)
@@ -289,6 +293,8 @@ public partial class OutputTests : IDisposable
     [InlineData("Exports")]
     [InlineData("Hashes")]
     [InlineData("Resources")]
+    [InlineData("Signature")]
+    [InlineData("DotNet")]
     public async Task Each_type_as_xml(string type)
     {
         // (A file in the work folder, so that its name in the output is the same on every machine)

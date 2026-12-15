@@ -1,0 +1,20 @@
+﻿[
+  {
+    "file": "a.dll",
+    "tables": [
+      {
+        "title": ".NET",
+        "columns": [
+          "Property",
+          "Value"
+        ],
+        "rows": [
+          {
+            "Property": ".NET",
+            "Value": "No (not a managed assembly)"
+          }
+        ]
+      }
+    ]
+  }
+]

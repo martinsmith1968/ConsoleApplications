@@ -136,8 +136,9 @@ System.CommandLine.
   - Tests read `Fixtures\sample.dll`, a small PE file built by `Fixtures\make_sample_pe.py` (so the contents, and the snapshots, are the same on every machine) - 82 tests
 - [x] `DisplayError` now escapes its message - one containing `[` (e.g. a list of valid values) crashed the app with an unhandled markup exception
 - [x] Help lists the valid values of an option that can be given more than once (an enum array), not just a single enum
-- [ ] Signature details (`-t Signature`): the embedded Authenticode signature, and whether the file is signed by catalog (PeNet only sees embedded signatures, so `notepad.exe` looks unsigned)
-- [ ] More .NET detail for managed assemblies (`-t DotNet`): target framework, referenced assemblies, strong name - via `System.Reflection.Metadata`
+- [x] `-t Signature`: the embedded Authenticode signature (subject, issuer, serial number, thumbprint, validity, signing time, and whether it matches the file) and whether the file is signed by a catalog (`CatalogSignature`, `CryptCATAdmin` over P/Invoke - so `notepad.exe` shows its catalog)
+  - "Matches the file" is the hash check only: whether the certificate is trusted needs the chain and perhaps a revocation check over the network, so it isn't done
+- [x] `-t DotNet`: assembly name, version, culture, public key token and strong name, target framework, runtime version and flags, module id, and the referenced assemblies (via `System.Reflection.Metadata`); a file that isn't managed says so
 - [x] More than one file, and wildcards (`*` and `?` in the file name): each is handled in turn and shown under its name - a heading for `Display`, a `File` column for `Csv`; a file that isn't a PE file is reported on stderr and skipped (exit code 1)
 - [x] `-o|--OutputType Display|Csv` - CSV has a block (its own header) for each table, rows starting with the table name (and the file name, if more than one); the CSV writer is now shared (`ConsoleApplications.Common.Services.Csv`, a thin wrapper over CsvHelper, also used by IniFileHandler's export)
 - [x] `-o Json`: an array with an object for each file (`file`, `tables`); a table has `title`, `columns` and `rows`, each row an object keyed by the column headings. Always an array, whatever the number of files; values are the text shown, so numbers are strings

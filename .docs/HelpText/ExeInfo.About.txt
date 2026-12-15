@@ -14,7 +14,7 @@ ARGUMENTS:
 OPTIONS:
                                                DEFAULT
     -t, --InfoType                                        The kind of information to show - can be given more than once, and is shown in the order given (Default: Basic and Sections). Values: Basic,
-                                                          Sections, Imports, Exports, Hashes, Resources
+                                                          Sections, Imports, Exports, Hashes, Resources, Signature, DotNet
     -o, --OutputType                           Display    How to show the information: as tables to read, or as CSV, JSON or XML to use in other tools. Values: Display, Csv, Json, Xml
     -@, --ignore-default-arguments-file +/-               Control whether to read the Default arguments file (if present)
     -$, --ignore-local-arguments-file +/-                 Control whether to read the Local arguments file (if present)
