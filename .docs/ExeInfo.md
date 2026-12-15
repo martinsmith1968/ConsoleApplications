@@ -127,3 +127,127 @@ OPTIONS FILES:
     then your home folder, then the current folder. Later values override earlier ones,
     and the command line overrides all. Use @filename to read arguments from a file (@@ for a literal @).
 ```
+
+## Examples
+
+### The basic details of an executable or DLL
+
+```text
+> ExeInfo sample.dll
+                                                 Basic
+������������������������������������������������������������������������������������������������������Ŀ
+� Property            � Value                                                                          �
+������������������������������������������������������������������������������������������������������Ĵ
+� File                � sample.dll                                                                     �
+� Size                � 3,072 bytes                                                                    �
+� Type                � DLL                                                                            �
+� Format              � PE32+ (64-bit)                                                                 �
+� Machine             � Amd64                                                                          �
+� Subsystem           � WindowsCui                                                                     �
+� Compiled            � 2020-09-13 12:26:40 UTC                                                        �
+� Characteristics     � ExecutableImage, LargeAddressAware, Dll                                        �
+� DLL characteristics � HighEntropyVirtualAddressSpace, DynamicBase, NxCompatible, TerminalServerAware �
+� Entry point         � 0x00001000                                                                     �
+� Image base          � 0x180000000                                                                    �
+� Size of image       � 16,384 bytes                                                                   �
+� Linker version      � 14.0                                                                           �
+� OS version          � 6.0                                                                            �
+� Subsystem version   � 6.0                                                                            �
+� Checksum            � 0x00000000                                                                     �
+� .NET                � No                                                                             �
+� Reproducible build  � No                                                                             �
+� File version        � 1.2.3.4                                                                        �
+� Product version     � 1.2.3.4                                                                        �
+� Product name        � ExeInfo test fixtures                                                          �
+� Company             � Example Co                                                                     �
+� Description         � Sample DLL for the ExeInfo tests                                               �
+� Copyright           � Copyright (c) Example Co                                                       �
+� Original file name  � sample.dll                                                                     �
+��������������������������������������������������������������������������������������������������������
+
+                                         Sections
+����������������������������������������������������������������������������������������Ŀ
+� Name   � Virtual address � Virtual size � Raw size � Characteristics                   �
+����������������������������������������������������������������������������������������Ĵ
+� .text  �      0x00001000 �            6 �      512 � ContainsCode, MemExecute, MemRead �
+� .rdata �      0x00002000 �          314 �      512 � ContainsInitializedData, MemRead  �
+� .rsrc  �      0x00003000 �        1,147 �    1,536 � ContainsInitializedData, MemRead  �
+������������������������������������������������������������������������������������������
+```
+
+### Several kinds of information, in the order given
+
+```text
+> ExeInfo sample.dll -t Basic -t Exports -t Hashes
+                                                 Basic
+������������������������������������������������������������������������������������������������������Ŀ
+� Property            � Value                                                                          �
+������������������������������������������������������������������������������������������������������Ĵ
+� File                � sample.dll                                                                     �
+� Size                � 3,072 bytes                                                                    �
+� Type                � DLL                                                                            �
+� Format              � PE32+ (64-bit)                                                                 �
+� Machine             � Amd64                                                                          �
+� Subsystem           � WindowsCui                                                                     �
+� Compiled            � 2020-09-13 12:26:40 UTC                                                        �
+� Characteristics     � ExecutableImage, LargeAddressAware, Dll                                        �
+� DLL characteristics � HighEntropyVirtualAddressSpace, DynamicBase, NxCompatible, TerminalServerAware �
+� Entry point         � 0x00001000                                                                     �
+� Image base          � 0x180000000                                                                    �
+� Size of image       � 16,384 bytes                                                                   �
+� Linker version      � 14.0                                                                           �
+� OS version          � 6.0                                                                            �
+� Subsystem version   � 6.0                                                                            �
+� Checksum            � 0x00000000                                                                     �
+� .NET                � No                                                                             �
+� Reproducible build  � No                                                                             �
+� File version        � 1.2.3.4                                                                        �
+� Product version     � 1.2.3.4                                                                        �
+� Product name        � ExeInfo test fixtures                                                          �
+� Company             � Example Co                                                                     �
+� Description         � Sample DLL for the ExeInfo tests                                               �
+� Copyright           � Copyright (c) Example Co                                                       �
+� Original file name  � sample.dll                                                                     �
+��������������������������������������������������������������������������������������������������������
+
+                                         Sections
+����������������������������������������������������������������������������������������Ŀ
+� Name   � Virtual address � Virtual size � Raw size � Characteristics                   �
+����������������������������������������������������������������������������������������Ĵ
+� .text  �      0x00001000 �            6 �      512 � ContainsCode, MemExecute, MemRead �
+� .rdata �      0x00002000 �          314 �      512 � ContainsInitializedData, MemRead  �
+� .rsrc  �      0x00003000 �        1,147 �    1,536 � ContainsInitializedData, MemRead  �
+������������������������������������������������������������������������������������������
+
+                       Exports
+����������������������������������������������������Ŀ
+� Ordinal � Name  � Address    � Forwarded to        �
+����������������������������������������������������Ĵ
+�       1 � Alpha � 0x00001000 �                     �
+�       2 � Beta  � 0x00001002 �                     �
+�       3 � Gamma � 0x00002108 � NTDLL.RtlGetVersion �
+������������������������������������������������������
+
+                                           Hashes
+������������������������������������������������������������������������������������������Ŀ
+� Algorithm             � Value                                                            �
+������������������������������������������������������������������������������������������Ĵ
+� MD5                   � 4f7c6fff76c4946b759c5d30633ce362                                 �
+� SHA-1                 � 553565bdfb567230c4e335f17617606d1b109917                         �
+� SHA-256               � 167064bd5eb1aceb5fc1c13c87c0f90eca9a2851da1866756c06f428e8f620b4 �
+� Import hash (ImpHash) � 0e8e6e166c4ad0f18fc6e798c90d3e7f                                 �
+��������������������������������������������������������������������������������������������
+```
+
+### Every DLL in a folder, as CSV
+
+```text
+> ExeInfo bin\*.dll -t Imports -o Csv
+```
+
+## Notes
+
+- `-t` can be given more than once, and the tables are shown in that order. `Basic` is the default
+- The file name can include `*` and `?`. Each file is shown under its own name; one that is not a PE file is reported and skipped, and the exit code is 1
+- CSV has a block (with its own header row) for each table. A value that starts `=`, `+`, `-` or `@` is prefixed with `'` so a spreadsheet does not treat it as a formula
+- Defaults can be set in an options file (see OPTIONS FILES in the usage above), and `-@` / `-$` skip them for a single run

@@ -61,3 +61,38 @@ OPTIONS FILES:
     then your home folder, then the current folder. Later values override earlier ones,
     and the command line overrides all. Use @filename to read arguments from a file (@@ for a literal @).
 ```
+
+## Examples
+
+### A simple banner
+
+```text
+> BannerText "Hello World"
+*******************
+**  Hello World  **
+*******************
+```
+
+### Padded to a minimum width and centred
+
+```text
+> BannerText "Hello World" --minl 40 --ta Center
+****************************************
+**            Hello World             **
+****************************************
+```
+
+### Using a different character
+
+```text
+> BannerText "Hello World" --hlc # --flc # --tlc #
+###################
+##  Hello World  ##
+###################
+```
+
+## Notes
+
+- Header, footer and text line characters, and the number of header / footer lines, are all options (`--hlc`, `--flc`, `--tlc`, `--hln`, `--fln`)
+- `--minl` and `--maxl` set the minimum and maximum total line length; the text is padded to the minimum and aligned with `--ta` (Left, Right or Center)
+- Defaults can be set in an options file (see OPTIONS FILES in the usage above), and `-@` / `-$` skip them for a single run

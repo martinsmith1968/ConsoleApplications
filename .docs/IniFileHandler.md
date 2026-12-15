@@ -240,3 +240,44 @@ OPTIONS FILES:
     then your home folder, then the current folder. Later values override earlier ones,
     and the command line overrides all. Use @filename to read arguments from a file (@@ for a literal @).
 ```
+
+## Examples
+
+### Read a value
+
+```text
+> IniFileHandler read -f settings.ini -s server -k port
+8080
+```
+
+### Change it, and read it back
+
+```text
+> IniFileHandler write -f settings.ini -s server -k port -v 9090
+> IniFileHandler read -f settings.ini -s server -k port
+9090
+```
+
+### Export everything as CSV
+
+```text
+> IniFileHandler export -f settings.ini
+Section,Key,Value
+server,host,localhost
+server,port,9090
+```
+
+### Delete a key, and remove a whole section
+
+```text
+> IniFileHandler delete -f settings.ini -s server -k host
+> IniFileHandler remove -f settings.ini -s server
+```
+
+## Notes
+
+- Leave out `-s` to work on the global section (keys before any `[section]`)
+- `write` preserves the file's encoding, line endings, comments and `key=value` style, and holds an exclusive lock (waiting up to 5 seconds) while it reads, changes and writes, so concurrent writes do not lose each other's changes
+- `write` cannot create a new file - it must already exist. `read`, `delete` and `remove` report a missing file, key or section; `read` of a missing key exits 1
+- `export -o <file>` writes to a file instead of the console (`--overwrite` replaces one that exists). CSV is the only format so far
+- Defaults can be set in an options file (see OPTIONS FILES in the usage above), and `-@` / `-$` skip them for a single run

@@ -42,3 +42,24 @@ OPTIONS FILES:
     then your home folder, then the current folder. Later values override earlier ones,
     and the command line overrides all. Use @filename to read arguments from a file (@@ for a literal @).
 ```
+
+## Examples
+
+### Fill in a format string
+
+```text
+> PrintFormat "{0} is {1}" Bob 5
+Bob is 5
+```
+
+### Numeric and date formats
+
+```text
+> PrintFormat "{0:N2} / {1:yyyy-MM-dd}" 1234.5 2026-12-25
+1,234.50 / 2026-12-25
+```
+
+## Notes
+
+- The format is a .NET composite format string: `{0}`, `{1}` ... are the arguments, with an optional format after a colon (`{0:N2}`)
+- Defaults can be set in an options file (see OPTIONS FILES in the usage above), and `-@` / `-$` skip them for a single run

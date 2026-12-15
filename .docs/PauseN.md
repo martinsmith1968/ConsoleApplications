@@ -49,3 +49,30 @@ OPTIONS FILES:
     then your home folder, then the current folder. Later values override earlier ones,
     and the command line overrides all. Use @filename to read arguments from a file (@@ for a literal @).
 ```
+
+## Examples
+
+### Wait for a key press
+
+```text
+> PauseN
+```
+
+### Wait for a key press, or for 5 seconds
+
+```text
+> PauseN 5
+```
+
+### Use your own message
+
+```text
+> PauseN 10 -t "Pausing for [#TimeoutSeconds#] seconds..."
+```
+
+## Notes
+
+- `[#TimeoutSeconds#]` in the text is replaced with the number of seconds
+- `-s` is how often (in milliseconds) the keyboard is checked
+- The output is interactive, so it is not shown here
+- Defaults can be set in an options file (see OPTIONS FILES in the usage above), and `-@` / `-$` skip them for a single run

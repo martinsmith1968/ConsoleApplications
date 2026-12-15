@@ -68,3 +68,31 @@ OPTIONS FILES:
     then your home folder, then the current folder. Later values override earlier ones,
     and the command line overrides all. Use @filename to read arguments from a file (@@ for a literal @).
 ```
+
+## Examples
+
+### A simple toast
+
+```text
+> Toaster "Hello World"
+```
+
+### With a title, a colour and a longer timeout
+
+```text
+> Toaster "Build finished" --ti "CI" --bg SkyBlue -s 10
+```
+
+### With the current time in it
+
+```text
+> Toaster "The time is now: {now:h:mm tt}" --bg SkyBlue
+```
+
+## Notes
+
+- A toast is a window, so there is no console output to show
+- `-s 0` leaves the toast up until it is clicked
+- Alignments accept `Center` as well as `Centre`. `--Sound` takes a system sound name or a path to a `.wav` file
+- More detail on how it behaves is in `apps/Toaster/Todo-Toaster.md`
+- Defaults can be set in an options file (see OPTIONS FILES in the usage above), and `-@` / `-$` skip them for a single run

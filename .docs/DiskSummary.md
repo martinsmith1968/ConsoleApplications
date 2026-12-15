@@ -72,3 +72,36 @@ OPTIONS FILES:
     then your home folder, then the current folder. Later values override earlier ones,
     and the command line overrides all. Use @filename to read arguments from a file (@@ for a literal @).
 ```
+
+## Examples
+
+### Space used by each sub folder, as a breakdown
+
+```text
+> DiskSummary space demo -s Breakdown
+������������������������������������������������������������������������������������������������������������������������
+� docs 4.88 KB                                             � src 224.61 KB
+Total: 229.49 KB
+```
+
+### As a bar chart
+
+```text
+> DiskSummary space demo -s Barchart
+docs  4.88 KB
+ src  �������������������������������������������������������������������������������������������������������� 224.61 KB
+Total: 229.49 KB
+```
+
+### As a table, largest first, without the totals row (output not shown - it includes creation and modification times)
+
+```text
+> DiskSummary space C:\Projects -o TotalSize -d --totals-row-
+```
+
+## Notes
+
+- Sizes are file lengths, not size on disk (clusters are not rounded up)
+- In the `Table` style the three largest folders are highlighted in red
+- Inaccessible folders and reparse points (links / junctions) are skipped, and the number skipped is reported
+- Defaults can be set in an options file (see OPTIONS FILES in the usage above), and `-@` / `-$` skip them for a single run

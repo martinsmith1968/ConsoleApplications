@@ -107,3 +107,48 @@ OPTIONS FILES:
     then your home folder, then the current folder. Later values override earlier ones,
     and the command line overrides all. Use @filename to read arguments from a file (@@ for a literal @).
 ```
+
+## Examples
+
+### One month, with a table of events
+
+```text
+> Calendar month -y 2026 -m 12 -n -e --ef events.csv
+               2026 December
+�����������������������������������������Ŀ
+� Sun � Mon � Tue � Wed � Thu � Fri � Sat �
+�����������������������������������������Ĵ
+�     �     � 1   � 2   � 3   � 4   � 5   �
+� 6   � 7   � 8   � 9   � 10  � 11  � 12  �
+� 13  � 14  � 15  � 16  � 17  � 18  � 19  �
+� 20  � 21  � 22  � 23  � 24  � 25* � 26  �
+� 27  � 28  � 29  � 30  � 31* �     �     �
+�     �     �     �     �     �     �     �
+�������������������������������������������
+
+����������������������������������������Ŀ
+� Date       � Day      � Event          �
+����������������������������������������Ĵ
+� 2026-12-25 � Friday   � Christmas Day  �
+� 2026-12-31 � Thursday � New Year's Eve �
+������������������������������������������
+```
+
+### A year, three months to a row (output not shown - it is as wide as the terminal)
+
+```text
+> Calendar year -y 2026 -w 3
+```
+
+### Part of a year, using the command alias
+
+```text
+> Calendar yr -y 2026 -f 4 -t 6
+```
+
+## Notes
+
+- `month` and `year` also answer to `mon` and `yr`
+- Today is highlighted if it is in the calendar shown; `-n` turns that off (it is used in the first example so it reads the same whenever it is run)
+- An events file is CSV with no header row: `Date,Description,Category`. The category is a Spectre.Console style, e.g. `red bold`
+- Defaults can be set in an options file (see OPTIONS FILES in the usage above), and `-@` / `-$` skip them for a single run

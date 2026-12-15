@@ -54,3 +54,36 @@ OPTIONS FILES:
     then your home folder, then the current folder. Later values override earlier ones,
     and the command line overrides all. Use @filename to read arguments from a file (@@ for a literal @).
 ```
+
+## Examples
+
+### List every special folder (output varies by machine, so is not shown)
+
+```text
+> SpecialFolders
+```
+
+### Just one
+
+```text
+> SpecialFolders UserProfile
+```
+
+### A table, sorted by name, hiding folders with no location
+
+```text
+> SpecialFolders -w Table -s Name --HideEmptyLocation
+```
+
+### With line numbers and the folder ids, as a grid
+
+```text
+> SpecialFolders -w Grid -l -i
+```
+
+## Notes
+
+- An unknown name lists the valid ones
+- `-s` sorts by `Id` (the default), `Name` or `Location`; `-w` is `Standard`, `Grid` or `Table`
+- `-c` stops the folder names being aligned
+- Defaults can be set in an options file (see OPTIONS FILES in the usage above), and `-@` / `-$` skip them for a single run

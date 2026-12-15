@@ -156,3 +156,33 @@ OPTIONS FILES:
     then your home folder, then the current folder. Later values override earlier ones,
     and the command line overrides all. Use @filename to read arguments from a file (@@ for a literal @).
 ```
+
+## Examples
+
+### Read a value, as a number
+
+```text
+> TomlFileHandler get -f settings.toml -s server -n port -t Int
+8080
+```
+
+### Change it, and read it back
+
+```text
+> TomlFileHandler set -f settings.toml -s server -n port -v 9090
+> TomlFileHandler get -f settings.toml -s server -n port
+9090
+```
+
+### Read one element of an array (for a file with `ports = [1, 2, 3]` under `[server]`; the index starts at 0)
+
+```text
+> TomlFileHandler get -f settings.toml -s server -n ports -i 1
+```
+
+## Notes
+
+- `get` of a missing key or section reports "Key not found" and exits 1
+- `-t` says what type to expect: String (the default), Int, Long, Bool, Float, DateTime or DateTimeOffset. `--fmt` formats the value before it is shown
+- `delete` and `export` are not implemented yet
+- Defaults can be set in an options file (see OPTIONS FILES in the usage above), and `-@` / `-$` skip them for a single run

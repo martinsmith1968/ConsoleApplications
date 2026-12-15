@@ -67,3 +67,36 @@ OPTIONS FILES:
     then your home folder, then the current folder. Later values override earlier ones,
     and the command line overrides all. Use @filename to read arguments from a file (@@ for a literal @).
 ```
+
+## Examples
+
+### Render text in the default font
+
+```text
+> FigLetText "Hello World"
+```
+
+### A built-in font
+
+```text
+> FigLetText "Hello World" --fn Slant
+```
+
+### Centred in the console
+
+```text
+> FigLetText "Hello World" --ta Centre
+```
+
+### A font from a file
+
+```text
+> FigLetText "Hello World" --ff C:\Fonts\custom.flf
+```
+
+## Notes
+
+- `--FontName` and `--FontFile` are mutually exclusive. The built-in font names are listed in the usage above
+- The alignment accepts `Center` as well as `Centre`
+- The output is as wide as the font makes it, and alignment is relative to the console width, so output is not shown here
+- Defaults can be set in an options file (see OPTIONS FILES in the usage above), and `-@` / `-$` skip them for a single run

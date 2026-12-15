@@ -59,7 +59,8 @@ System.CommandLine.
   - (IniFileHandler's was the other one - now split into `read` / `write` commands, so no longer applies)
 - [x] Alternate spellings (e.g. `Center` for `Centre`) are shown in the `Values:` list: `[AlternateSpelling("Center")]` on the enum member, read by the shared `AlternateSpellingEnumConverter<T>` (Toaster and FigLetText) and `CommonHelpProvider`
 - [x] Invalid enum values show the valid values: `CommonCommandApp.GetErrorMessage` adds back the converter's message Spectre drops
-- [ ] `.docs\<App>.md` files only have a one line overview - add examples and option notes
+- [x] Every `.docs\<App>.md` now has Examples (real output where it is the same on every machine, the command alone where it varies or is interactive) and Notes sections, after the generated Usage; `PopulateHelpText` leaves them alone
+  - The example output was captured by running the built apps against scratch files, so re-check it if an app's output changes
 - [ ] `CommonHelpProvider.GetParameterType` reads Spectre's internal option type by reflection - revisit on Spectre upgrades
 
 ### Versioning

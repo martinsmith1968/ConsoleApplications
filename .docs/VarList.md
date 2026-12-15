@@ -40,3 +40,23 @@ OPTIONS FILES:
     then your home folder, then the current folder. Later values override earlier ones,
     and the command line overrides all. Use @filename to read arguments from a file (@@ for a literal @).
 ```
+
+## Examples
+
+### List the environment variables (output varies by machine, so is not shown)
+
+```text
+> VarList
+```
+
+### Machine variables, ordered by value
+
+```text
+> VarList -t Machine -o Value
+```
+
+## Notes
+
+- `-t` is the set of variables: `Process`, `User` (the default) or `Machine`; `-o` orders them by `Name` or `Value`
+- `--search` and `--format` are accepted but ignored for now - it always writes a table and a grid of every variable
+- Defaults can be set in an options file (see OPTIONS FILES in the usage above), and `-@` / `-$` skip them for a single run
