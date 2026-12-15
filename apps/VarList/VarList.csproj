@@ -10,6 +10,11 @@
     <SelfContained>true</SelfContained>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <Platforms>AnyCPU;x64</Platforms>
+    <Title>List environment variables</Title>
+    <Copyright>Copyright © 2004-{Now:yyyy} Martin Smith</Copyright>
+    <Authors>MartinSmith1968</Authors>
+    <Company>Martin Smith</Company>
+    <Description>Lists environment variables, with search and sort</Description>
   </PropertyGroup>
 
   <ItemGroup>

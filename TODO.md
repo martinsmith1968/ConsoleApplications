@@ -81,7 +81,7 @@ System.CommandLine.
   - Spectre's profile enrichers spot the build server they're on (GitHub Actions sets `GITHUB_ACTIONS`) and turn ANSI back on over the top of the explicit `Ansi = AnsiSupport.No`, so every help snapshot failed in CI with escape codes in it (`IniFileHandler \u001b[4mremove\u001b[0m`)
   - The test console is now built by `TestConsole.CreatePlain` (in `ConsoleApplications.Tests.Common`) with `Enrichment = new ProfileEnrichment { UseDefaultEnrichers = false }`, shared by `BaseOutputTest` and the consoles the `ConsoleApplications.Common.Tests` command line tests create
   - Reproduce a CI run locally with `GITHUB_ACTIONS=true dotnet test ConsoleApplications.sln`
-- [ ] More output snapshots: VarList (it lists every environment variable, which varies by machine - needs `--search` implementing first), SpecialFolders (the other locations - the lookups would need abstracting so they can be faked), Toaster (shows a window) and PauseN (waits for a key press)
+- [ ] More output snapshots: SpecialFolders (the other locations - the lookups would need abstracting so they can be faked), Toaster (shows a window) and PauseN (waits for a key press)
 - [ ] Keep every test class that derives from `BaseOutputTest` in one class per test project (via `partial`) - console output is global, so xunit running separate classes in parallel would mix them up
 
 ### CI
@@ -102,8 +102,10 @@ System.CommandLine.
 
 ### VarList
 
-- [ ] `--search` and `--format` are accepted but ignored: it always writes a table and a grid of every variable
-- [ ] The options have no descriptions, and the settings don't derive from `CommonCommandSettings` (so no `-@` / `-$` options)
+- [x] `-s|--search` shows only the variables whose name matches (`*` / `?` wildcards, case ignored; no match is an error, exit 1), and `-f|--format` now chooses between Grid and Table instead of writing both
+- [x] The options have descriptions, and the settings derive from `CommonCommandSettings` (so `-@` / `-$` work); the help header has a description and copyright
+- [x] Names and values containing `[` / `]` were parsed as markup (and could crash it) - now escaped
+- [x] Output snapshots: set sample variables in the process and list them with `-t Process -s VARLISTTEST_*`, so they are the same on every machine
 
 ### SpecialFolders
 

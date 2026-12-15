@@ -1,0 +1,7 @@
+﻿┌────────────────────┬───────────────┐
+│ Name               │ Value         │
+├────────────────────┼───────────────┤
+│ VARLISTTEST_apple  │ green         │
+│ VARLISTTEST_Banana │ amber         │
+│ VARLISTTEST_Cherry │ [red] & sweet │
+└────────────────────┴───────────────┘

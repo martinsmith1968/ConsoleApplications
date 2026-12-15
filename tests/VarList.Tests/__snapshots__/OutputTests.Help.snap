@@ -1,16 +1,19 @@
-﻿VarList v{VERSION} - 
+﻿VarList v{VERSION} - Lists environment variables, with search and sort
+Copyright © 2004-{YEAR} Martin Smith
 
 USAGE:
     VarList [OPTIONS]
 
 OPTIONS:
-                      DEFAULT
-    -s, --search
-    -o, --order       Name       Values: None, Name, Value
-    -t, --target      User       Values: Process, User, Machine
-    -f, --format      Grid       Values: Grid, Table
-    -h, -?, --help               Prints help information
-    -!, --version                Prints version information
+                                               DEFAULT
+    -s, --search                                          Only show the variables whose name matches this - * matches any number of characters and ? a single one, and case is ignored
+    -o, --order                                Name       The property to order the variables by. Values: None, Name, Value
+    -t, --target                               User       The set of variables to list. Values: Process, User, Machine
+    -f, --format                               Grid       How to show the variables: as a plain grid, or as a table with borders. Values: Grid, Table
+    -@, --ignore-default-arguments-file +/-               Control whether to read the Default arguments file (if present)
+    -$, --ignore-local-arguments-file +/-                 Control whether to read the Local arguments file (if present)
+    -h, -?, --help                                        Prints help information
+    -!, --version                                         Prints version information
 
 OPTIONS FILES:
     Defaults can be set in VarList.options, read from the application folder,
