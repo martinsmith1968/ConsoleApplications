@@ -11,7 +11,6 @@ namespace DiskSummary.Commands;
 [Description("Show the disk space occupied by each top level folder under a base folder")]
 public sealed class SpaceCommand : Command<SpaceCommand.Settings>, ICustomCommand
 {
-    private const int HighlightCount = 3;
     private const string DateFormat = "yyyy-MM-dd HH:mm";
 
     public static string GetCommandName() => "space";
@@ -37,6 +36,16 @@ public sealed class SpaceCommand : Command<SpaceCommand.Settings>, ICustomComman
         [DefaultValue(false)]
         public bool OrderByDescending { get; set; }
 
+        [Description("Also show the size on disk: each file's length rounded up to whole clusters, as Explorer's Size on disk does. The charts show it instead of the file length")]
+        [CommandOption("--size-on-disk", isRequired: false)]
+        [DefaultValue(false)]
+        public bool SizeOnDisk { get; set; }
+
+        [Description("How many of the largest folders to highlight in red in the Table style. 0 for none")]
+        [CommandOption($"-n|--{nameof(HighlightCount)}", isRequired: false)]
+        [DefaultValue(3)]
+        public int HighlightCount { get; set; } = 3;
+
         [Description("Show a totals row")]
         [CommandOption("--totals-row", isRequired: false)]
         [DefaultValue(true)]
@@ -46,6 +55,9 @@ public sealed class SpaceCommand : Command<SpaceCommand.Settings>, ICustomComman
         {
             if (!Directory.Exists(Folder))
                 throw new DirectoryNotFoundException($"Folder not found: {Folder}");
+
+            if (HighlightCount < 0)
+                throw new ArgumentException($"The number of folders to highlight can't be negative: {HighlightCount}");
         }
     }
 
@@ -102,6 +114,8 @@ public sealed class SpaceCommand : Command<SpaceCommand.Settings>, ICustomComman
         {
             (SummaryOrderBy.TotalSize, false) => folders.OrderBy(f => f.TotalBytes).ThenBy(f => f.Name, StringComparer.OrdinalIgnoreCase).ToList(),
             (SummaryOrderBy.TotalSize, true) => folders.OrderByDescending(f => f.TotalBytes).ThenBy(f => f.Name, StringComparer.OrdinalIgnoreCase).ToList(),
+            (SummaryOrderBy.SizeOnDisk, false) => folders.OrderBy(f => f.SizeOnDiskBytes).ThenBy(f => f.Name, StringComparer.OrdinalIgnoreCase).ToList(),
+            (SummaryOrderBy.SizeOnDisk, true) => folders.OrderByDescending(f => f.SizeOnDiskBytes).ThenBy(f => f.Name, StringComparer.OrdinalIgnoreCase).ToList(),
             (_, false) => folders.OrderBy(f => f.Name, StringComparer.OrdinalIgnoreCase).ToList(),
             _ => folders.OrderByDescending(f => f.Name, StringComparer.OrdinalIgnoreCase).ToList(),
         };
@@ -121,15 +135,15 @@ public sealed class SpaceCommand : Command<SpaceCommand.Settings>, ICustomComman
             .ShowTagValues()
             .UseValueFormatter(v => FormatSize((long)v));
 
-        var sized = folders.Where(f => f.TotalBytes > 0).ToList();
+        var sized = folders.Where(f => Measure(f, settings) > 0).ToList();
 
         for (var i = 0; i < sized.Count; i++)
-            chart.AddItem(Markup.Escape(sized[i].Name), sized[i].TotalBytes, ChartColors[i % ChartColors.Length]);
+            chart.AddItem(Markup.Escape(sized[i].Name), Measure(sized[i], settings), ChartColors[i % ChartColors.Length]);
 
         AnsiConsole.Write(chart);
 
         if (settings.TotalsRow)
-            AnsiConsole.MarkupLine($"[bold]Total:[/] {FormatSize(folders.Sum(f => f.TotalBytes))}");
+            AnsiConsole.MarkupLine($"[bold]Total:[/] {FormatSize(folders.Sum(f => Measure(f, settings)))}");
     }
 
     private static void WriteBarChart(IReadOnlyList<FolderSummary> folders, Settings settings)
@@ -138,15 +152,15 @@ public sealed class SpaceCommand : Command<SpaceCommand.Settings>, ICustomComman
             .Width(Math.Max(20, Math.Min(AnsiConsole.Profile.Width, 120)))
             .UseValueFormatter(v => FormatSize((long)v));
 
-        var sized = folders.Where(f => f.TotalBytes > 0).ToList();
+        var sized = folders.Where(f => Measure(f, settings) > 0).ToList();
 
         for (var i = 0; i < sized.Count; i++)
-            chart.AddItem(Markup.Escape(sized[i].Name), sized[i].TotalBytes, ChartColors[i % ChartColors.Length]);
+            chart.AddItem(Markup.Escape(sized[i].Name), Measure(sized[i], settings), ChartColors[i % ChartColors.Length]);
 
         AnsiConsole.Write(chart);
 
         if (settings.TotalsRow)
-            AnsiConsole.MarkupLine($"[bold]Total:[/] {FormatSize(folders.Sum(f => f.TotalBytes))}");
+            AnsiConsole.MarkupLine($"[bold]Total:[/] {FormatSize(folders.Sum(f => Measure(f, settings)))}");
     }
 
     private static void WriteTable(IReadOnlyList<FolderSummary> folders, Settings settings)
@@ -154,20 +168,28 @@ public sealed class SpaceCommand : Command<SpaceCommand.Settings>, ICustomComman
         var table = new Table();
         table.AddColumn("Folder");
         table.AddColumn(new TableColumn("Total Space").RightAligned());
+        if (settings.SizeOnDisk)
+            table.AddColumn(new TableColumn("Size on Disk").RightAligned());
         table.AddColumn("Created");
         table.AddColumn("Latest File Modified");
 
-        var largest = GetLargestFolders(folders, HighlightCount);
+        var largest = GetLargestFolders(folders, settings.HighlightCount);
 
         foreach (var folder in folders)
         {
             var style = largest.Contains(folder) ? "red" : null;
 
-            table.AddRow(
+            var cells = new List<string>
+            {
                 Highlight(Markup.Escape(folder.Name), style),
                 Highlight(FormatSize(folder.TotalBytes), style),
-                Highlight(FormatDate(folder.CreatedDate), style),
-                Highlight(FormatDate(folder.LatestFileModifiedDate), style));
+            };
+            if (settings.SizeOnDisk)
+                cells.Add(Highlight(FormatSize(folder.SizeOnDiskBytes), style));
+            cells.Add(Highlight(FormatDate(folder.CreatedDate), style));
+            cells.Add(Highlight(FormatDate(folder.LatestFileModifiedDate), style));
+
+            table.AddRow(cells.ToArray());
         }
 
         if (settings.TotalsRow)
@@ -175,7 +197,13 @@ public sealed class SpaceCommand : Command<SpaceCommand.Settings>, ICustomComman
             var latest = folders.Max(f => f.LatestFileModifiedDate);
 
             table.AddEmptyRow();
-            table.AddRow("[bold]Total[/]", FormatSize(folders.Sum(f => f.TotalBytes)), string.Empty, FormatDate(latest));
+            var totals = new List<string> { "[bold]Total[/]", FormatSize(folders.Sum(f => f.TotalBytes)) };
+            if (settings.SizeOnDisk)
+                totals.Add(FormatSize(folders.Sum(f => f.SizeOnDiskBytes)));
+            totals.Add(string.Empty);
+            totals.Add(FormatDate(latest));
+
+            table.AddRow(totals.ToArray());
         }
 
         AnsiConsole.Write(table);
@@ -188,6 +216,10 @@ public sealed class SpaceCommand : Command<SpaceCommand.Settings>, ICustomComman
             .OrderByDescending(f => f.TotalBytes)
             .Take(count)
             .ToHashSet();
+
+    /// <summary>The size to chart: the size on disk if that was asked for, otherwise the file length.</summary>
+    private static long Measure(FolderSummary folder, Settings settings)
+        => settings.SizeOnDisk ? folder.SizeOnDiskBytes : folder.TotalBytes;
 
     private static string Highlight(string text, string? style)
         => style is null || text.Length == 0 ? text : $"[{style}]{text}[/]";

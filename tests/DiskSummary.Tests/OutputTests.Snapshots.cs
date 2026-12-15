@@ -59,6 +59,34 @@ public partial class OutputTests
     }
 
     [Fact]
+    public async Task Space_table_can_show_the_size_on_disk()
+    {
+        // (The size on disk depends on the volume's cluster size, so this checks the columns rather than snapshotting them)
+        var result = await Program.Main(["space", CreateSampleTree(), "--size-on-disk"]);
+
+        result.ShouldBe(0, OutputText.ToString());
+        OutputText.ToString().ShouldContain("Size on Disk");
+    }
+
+    [Fact]
+    public async Task Space_table_has_no_size_on_disk_column_by_default()
+    {
+        var result = await Program.Main(["space", CreateSampleTree()]);
+
+        result.ShouldBe(0, OutputText.ToString());
+        OutputText.ToString().ShouldNotContain("Size on Disk");
+    }
+
+    [Fact]
+    public async Task A_negative_highlight_count_is_rejected()
+    {
+        var result = await Program.Main(["space", CreateSampleTree(), "-n", "-1"]);
+
+        result.ShouldNotBe(0);
+        OutputText.ToString().ShouldContain("highlight");
+    }
+
+    [Fact]
     public async Task Space_table_without_the_totals_row()
     {
         var result = await Program.Main(["space", CreateSampleTree(), "--totals-row-"]);

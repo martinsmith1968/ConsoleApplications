@@ -13,8 +13,11 @@ ARGUMENTS:
 OPTIONS:
                                                DEFAULT
     -s, --Style                                Table      The output style. Values: Table, Breakdown, Barchart
-    -o, --OrderBy                              Name       The property to order the results by. Values: Name, TotalSize
+    -o, --OrderBy                              Name       The property to order the results by. Values: Name, TotalSize, SizeOnDisk
     -d, --OrderByDescending +/-                           Order the results descending
+    --size-on-disk +/-                                    Also show the size on disk: each file's length rounded up to whole clusters, as Explorer's Size on disk does. The charts show it instead of
+                                                          the file length
+    -n, --HighlightCount                       3          How many of the largest folders to highlight in red in the Table style. 0 for none
     --totals-row +/-                           True       Show a totals row
     -@, --ignore-default-arguments-file +/-               Control whether to read the Default arguments file (if present)
     -$, --ignore-local-arguments-file +/-                 Control whether to read the Local arguments file (if present)

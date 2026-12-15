@@ -147,8 +147,8 @@ System.CommandLine.
 ### DiskSummary
 
 - [x] `space` command: Table (top 3 largest highlighted red), Breakdown and Barchart styles; order by Name / TotalSize, descending, optional totals row
-- [ ] Size on disk (cluster-rounded) as well as file length
-- [ ] Make the number of highlighted folders an option (currently fixed at 3)
+- [x] Size on disk (cluster-rounded) as well as file length: `--size-on-disk` adds a `Size on Disk` column (the charts show it instead), `-o SizeOnDisk` orders by it; an estimate - it doesn't allow for compression, sparse files or tiny files NTFS keeps in the file table (`ClusterSize` asks the volume, falling back to 4096)
+- [x] The number of highlighted folders is an option: `-n|--HighlightCount` (default 3, 0 for none)
 
 ### TomlFileHandler
 

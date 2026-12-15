@@ -60,8 +60,11 @@ ARGUMENTS:
 OPTIONS:
                                                DEFAULT
     -s, --Style                                Table      The output style. Values: Table, Breakdown, Barchart
-    -o, --OrderBy                              Name       The property to order the results by. Values: Name, TotalSize
+    -o, --OrderBy                              Name       The property to order the results by. Values: Name, TotalSize, SizeOnDisk
     -d, --OrderByDescending +/-                           Order the results descending
+    --size-on-disk +/-                                    Also show the size on disk: each file's length rounded up to whole clusters, as Explorer's Size on disk does. The charts show it instead of
+                                                          the file length
+    -n, --HighlightCount                       3          How many of the largest folders to highlight in red in the Table style. 0 for none
     --totals-row +/-                           True       Show a totals row
     -@, --ignore-default-arguments-file +/-               Control whether to read the Default arguments file (if present)
     -$, --ignore-local-arguments-file +/-                 Control whether to read the Local arguments file (if present)
@@ -79,8 +82,8 @@ OPTIONS FILES:
 
 ```text
 > DiskSummary space demo -s Breakdown
-������������������������������������������������������������������������������������������������������������������������
-� docs 4.88 KB                                             � src 224.61 KB
+████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████
+■ docs 4.88 KB                                             ■ src 224.61 KB
 Total: 229.49 KB
 ```
 
@@ -89,7 +92,7 @@ Total: 229.49 KB
 ```text
 > DiskSummary space demo -s Barchart
 docs  4.88 KB
- src  �������������������������������������������������������������������������������������������������������� 224.61 KB
+ src  ████████████████████████████████████████████████████████████████████████████████████████████████████████ 224.61 KB
 Total: 229.49 KB
 ```
 
@@ -99,9 +102,16 @@ Total: 229.49 KB
 > DiskSummary space C:\Projects -o TotalSize -d --totals-row-
 ```
 
+### Also showing the size on disk, highlighting only the largest folder (output not shown - it depends on the drive)
+
+```text
+> DiskSummary space C:\Projects --size-on-disk -o SizeOnDisk -d -n 1
+```
+
 ## Notes
 
-- Sizes are file lengths, not size on disk (clusters are not rounded up)
-- In the `Table` style the three largest folders are highlighted in red
+- Sizes are file lengths (`Total Space`) unless `--size-on-disk` is given, which adds a `Size on Disk` column to the table and makes the charts show it instead. That is each file rounded up to whole clusters of the drive being scanned (as Explorer shows it); it is an estimate - it does not allow for compression, sparse files or very small files NTFS keeps in the file table
+- `-o SizeOnDisk` orders by the size on disk
+- In the `Table` style the three largest folders are highlighted in red; `-n` changes how many (0 for none)
 - Inaccessible folders and reparse points (links / junctions) are skipped, and the number skipped is reported
 - Defaults can be set in an options file (see OPTIONS FILES in the usage above), and `-@` / `-$` skip them for a single run

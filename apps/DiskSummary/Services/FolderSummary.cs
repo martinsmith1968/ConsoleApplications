@@ -3,6 +3,7 @@ namespace DiskSummary.Services;
 public sealed record FolderSummary(
     string Name,
     long TotalBytes,
+    long SizeOnDiskBytes,
     DateTime? CreatedDate,
     DateTime? LatestFileModifiedDate);
 

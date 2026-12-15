@@ -72,9 +72,9 @@ public sealed class FolderScannerTests : IDisposable
     {
         var folders = new[]
         {
-            new FolderSummary("small", 1, null, null),
-            new FolderSummary("big", 100, null, null),
-            new FolderSummary("mid", 50, null, null),
+            new FolderSummary("small", 1, 1, null, null),
+            new FolderSummary("big", 100, 100, null, null),
+            new FolderSummary("mid", 50, 50, null, null),
         };
 
         var ordered = SpaceCommand.Order(folders, SummaryOrderBy.TotalSize, true);
@@ -87,8 +87,8 @@ public sealed class FolderScannerTests : IDisposable
     {
         var folders = new[]
         {
-            new FolderSummary("b", 1, null, null),
-            new FolderSummary("A", 1, null, null),
+            new FolderSummary("b", 1, 1, null, null),
+            new FolderSummary("A", 1, 1, null, null),
         };
 
         SpaceCommand.Order(folders, SummaryOrderBy.Name, false).Select(f => f.Name).ShouldBe(["A", "b"]);
@@ -107,14 +107,79 @@ public sealed class FolderScannerTests : IDisposable
     {
         var folders = new[]
         {
-            new FolderSummary("a", 10, null, null),
-            new FolderSummary("b", 40, null, null),
-            new FolderSummary("c", 30, null, null),
-            new FolderSummary("d", 20, null, null),
-            new FolderSummary(FolderScanner.LooseFilesName, 999, null, null),
-            new FolderSummary("empty", 0, null, null),
+            new FolderSummary("a", 10, 10, null, null),
+            new FolderSummary("b", 40, 40, null, null),
+            new FolderSummary("c", 30, 30, null, null),
+            new FolderSummary("d", 20, 20, null, null),
+            new FolderSummary(FolderScanner.LooseFilesName, 999, 999, null, null),
+            new FolderSummary("empty", 0, 0, null, null),
         };
 
         SpaceCommand.GetLargestFolders(folders, 3).Select(f => f.Name).ShouldBe(["b", "c", "d"], ignoreOrder: true);
+    }
+
+    [Fact]
+    public void GetLargestFolders_takes_as_many_as_asked_for()
+    {
+        var folders = new[]
+        {
+            new FolderSummary("a", 10, 10, null, null),
+            new FolderSummary("b", 40, 40, null, null),
+            new FolderSummary("c", 30, 30, null, null),
+        };
+
+        SpaceCommand.GetLargestFolders(folders, 1).Select(f => f.Name).ShouldBe(["b"]);
+        SpaceCommand.GetLargestFolders(folders, 10).Count.ShouldBe(3);
+        SpaceCommand.GetLargestFolders(folders, 0).ShouldBeEmpty();
+    }
+
+    [Theory]
+    [InlineData(0, 4096, 0)]
+    [InlineData(1, 4096, 4096)]
+    [InlineData(4096, 4096, 4096)]
+    [InlineData(4097, 4096, 8192)]
+    [InlineData(100, 1, 100)]
+    public void RoundUp_rounds_a_length_up_to_whole_clusters(long length, long cluster, long expected)
+        => ClusterSize.RoundUp(length, cluster).ShouldBe(expected);
+
+    [Fact]
+    public void Scan_rounds_each_file_up_to_whole_clusters_for_the_size_on_disk()
+    {
+        WriteFile(@"a\one.bin", 1000);
+        WriteFile(@"a\deep\two.bin", 4097);
+        WriteFile(@"b\empty.bin", 0);
+        WriteFile("loose.bin", 10);
+
+        var result = FolderScanner.Scan(_root, clusterSize: 4096);
+
+        var a = result.Folders.Single(f => f.Name == "a");
+        a.TotalBytes.ShouldBe(5097);
+        a.SizeOnDiskBytes.ShouldBe(4096 + 8192);
+        result.Folders.Single(f => f.Name == "b").SizeOnDiskBytes.ShouldBe(0);
+        result.Folders.Single(f => f.Name == FolderScanner.LooseFilesName).SizeOnDiskBytes.ShouldBe(4096);
+    }
+
+    [Fact]
+    public void Scan_uses_the_volumes_cluster_size_unless_given_one()
+    {
+        WriteFile(@"a\one.bin", 1);
+
+        var cluster = ClusterSize.For(_root.FullName);
+
+        cluster.ShouldBeGreaterThan(0);
+        FolderScanner.Scan(_root).Folders.Single().SizeOnDiskBytes.ShouldBe(cluster);
+    }
+
+    [Fact]
+    public void Order_by_size_on_disk()
+    {
+        var folders = new[]
+        {
+            new FolderSummary("a", 10, 8192, null, null),
+            new FolderSummary("b", 20, 4096, null, null),
+        };
+
+        SpaceCommand.Order(folders, SummaryOrderBy.SizeOnDisk, false).Select(f => f.Name).ShouldBe(["b", "a"]);
+        SpaceCommand.Order(folders, SummaryOrderBy.SizeOnDisk, true).Select(f => f.Name).ShouldBe(["a", "b"]);
     }
 }

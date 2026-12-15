@@ -10,5 +10,6 @@ public enum SummaryStyle
 public enum SummaryOrderBy
 {
     Name,
-    TotalSize
+    TotalSize,
+    SizeOnDisk
 }
