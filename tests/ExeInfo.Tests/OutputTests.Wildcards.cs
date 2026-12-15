@@ -116,20 +116,43 @@ public partial class OutputTests : IDisposable
     }
 
     [Fact]
-    public async Task A_wildcard_in_the_folder_part_fails()
+    public async Task A_wildcard_in_the_folder_part_matches_the_folders_that_fit()
     {
         UseWorkFolder();
 
-        var result = await Program.Main(["s*/a.dll"]);
+        var result = await Program.Main(["s*/a.dll", "-t", "Exports"]);
 
-        result.ShouldBe(1);
-        OutputText.ToString().ShouldContain("only be used in the file name");
+        result.ShouldBe(0, ErrorText.ToString());
+        OutputText.ToString().ShouldContain(Path.Combine("sub", "a.dll"));
+    }
+
+    [Fact]
+    public async Task Two_stars_search_the_sub_folders_too()
+    {
+        UseWorkFolder();
+
+        var result = await Program.Main(["**/a.dll", "-t", "Exports"]);
+
+        result.ShouldBe(0, ErrorText.ToString());
+        Snapshot.Match(NormalisedOutput);
+    }
+
+    [Fact]
+    public async Task Two_stars_as_xml()
+    {
+        UseWorkFolder();
+
+        var result = await Program.Main(["**/a.dll", "-t", "Exports", "-o", "Xml"]);
+
+        result.ShouldBe(0, ErrorText.ToString());
+        Snapshot.Match(NormalisedOutput);
     }
 
     // ---------------------------------------------------------------------------------------------- CSV
 
     [Theory]
     [InlineData("Basic")]
+    [InlineData("Sections")]
     [InlineData("Imports")]
     [InlineData("Exports")]
     [InlineData("Hashes")]
@@ -235,7 +258,7 @@ public partial class OutputTests : IDisposable
     [Fact]
     public async Task An_unknown_output_type_fails_and_lists_the_valid_ones()
     {
-        var result = await Program.Main([SampleDll, "-o", "Xml"]);
+        var result = await Program.Main([SampleDll, "-o", "Yaml"]);
 
         result.ShouldBe(1);
         Snapshot.Match(NormalisedOutput);
@@ -243,6 +266,7 @@ public partial class OutputTests : IDisposable
 
     [Theory]
     [InlineData("Basic")]
+    [InlineData("Sections")]
     [InlineData("Imports")]
     [InlineData("Exports")]
     [InlineData("Hashes")]
@@ -253,6 +277,24 @@ public partial class OutputTests : IDisposable
         UseWorkFolder();
 
         var result = await Program.Main(["a.dll", "-t", type, "-o", "Json"]);
+
+        result.ShouldBe(0, ErrorText.ToString());
+        Snapshot.Match(NormalisedOutput, SnapshotNameExtension.Create(type));
+    }
+
+    [Theory]
+    [InlineData("Basic")]
+    [InlineData("Sections")]
+    [InlineData("Imports")]
+    [InlineData("Exports")]
+    [InlineData("Hashes")]
+    [InlineData("Resources")]
+    public async Task Each_type_as_xml(string type)
+    {
+        // (A file in the work folder, so that its name in the output is the same on every machine)
+        UseWorkFolder();
+
+        var result = await Program.Main(["a.dll", "-t", type, "-o", "Xml"]);
 
         result.ShouldBe(0, ErrorText.ToString());
         Snapshot.Match(NormalisedOutput, SnapshotNameExtension.Create(type));

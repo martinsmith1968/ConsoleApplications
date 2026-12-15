@@ -1,0 +1,27 @@
+﻿<files>
+  <file name="a.dll">
+    <table title="Sections">
+      <row>
+        <cell column="Name">.text</cell>
+        <cell column="Virtual address">0x00001000</cell>
+        <cell column="Virtual size">6</cell>
+        <cell column="Raw size">512</cell>
+        <cell column="Characteristics">ContainsCode, MemExecute, MemRead</cell>
+      </row>
+      <row>
+        <cell column="Name">.rdata</cell>
+        <cell column="Virtual address">0x00002000</cell>
+        <cell column="Virtual size">314</cell>
+        <cell column="Raw size">512</cell>
+        <cell column="Characteristics">ContainsInitializedData, MemRead</cell>
+      </row>
+      <row>
+        <cell column="Name">.rsrc</cell>
+        <cell column="Virtual address">0x00003000</cell>
+        <cell column="Virtual size">1,147</cell>
+        <cell column="Raw size">1,536</cell>
+        <cell column="Characteristics">ContainsInitializedData, MemRead</cell>
+      </row>
+    </table>
+  </file>
+</files>

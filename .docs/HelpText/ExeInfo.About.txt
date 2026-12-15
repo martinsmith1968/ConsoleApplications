@@ -8,13 +8,14 @@ USAGE:
     ExeInfo <files> [OPTIONS]
 
 ARGUMENTS:
-    <files>    The executables or DLLs to show the details of - the file name can include the wildcards * and ?, to show every file that matches
+    <files>    The executables or DLLs to show the details of - the file name can include the wildcards * and ? (and ** for sub folders to any depth, in the folder part), to show every file that
+               matches
 
 OPTIONS:
                                                DEFAULT
-    -t, --InfoType                                        The kind of information to show - can be given more than once, and is shown in the order given (Default: Basic). Values: Basic, Imports,
-                                                          Exports, Hashes, Resources
-    -o, --OutputType                           Display    How to show the information: as tables to read, or as CSV or JSON to use in other tools. Values: Display, Csv, Json
+    -t, --InfoType                                        The kind of information to show - can be given more than once, and is shown in the order given (Default: Basic and Sections). Values: Basic,
+                                                          Sections, Imports, Exports, Hashes, Resources
+    -o, --OutputType                           Display    How to show the information: as tables to read, or as CSV, JSON or XML to use in other tools. Values: Display, Csv, Json, Xml
     -@, --ignore-default-arguments-file +/-               Control whether to read the Default arguments file (if present)
     -$, --ignore-local-arguments-file +/-                 Control whether to read the Local arguments file (if present)
     -h, -?, --help                                        Prints help information
@@ -25,6 +26,7 @@ EXAMPLES:
     ExeInfo app.exe -t Imports
     ExeInfo kernel32.dll -t Basic -t Exports -t Hashes
     ExeInfo bin\*.dll -t Imports -o Csv
+    ExeInfo bin\**\*.dll -t Basic -o Xml
 
 OPTIONS FILES:
     Defaults can be set in ExeInfo.options, read from the application folder,

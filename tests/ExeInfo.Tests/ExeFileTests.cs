@@ -21,11 +21,10 @@ public sealed class ExeFileTests : IDisposable
     private static string Value(InfoTable table, string property) => table.Rows.Single(r => r[0] == property)[1];
 
     [Fact]
-    public void Basic_has_a_properties_table_then_a_sections_table()
+    public void Basic_is_a_properties_table_and_Sections_a_table_of_its_own()
     {
-        var tables = Sample().GetTables(InfoType.Basic);
-
-        tables.Select(t => t.Title).ShouldBe(["Basic", "Sections"]);
+        Sample().GetTables(InfoType.Basic).Select(t => t.Title).ShouldBe(["Basic"]);
+        Sample().GetTables(InfoType.Sections).Select(t => t.Title).ShouldBe(["Sections"]);
     }
 
     [Fact]
@@ -55,9 +54,9 @@ public sealed class ExeFileTests : IDisposable
     }
 
     [Fact]
-    public void Basic_lists_the_sections()
+    public void Sections_lists_the_sections()
     {
-        var sections = Sample().GetTables(InfoType.Basic)[1];
+        var sections = Sample().GetTables(InfoType.Sections).Single();
 
         Column(sections, 0).ShouldBe([".text", ".rdata", ".rsrc"]);
         Column(sections, 1).ShouldBe(["0x00001000", "0x00002000", "0x00003000"]);

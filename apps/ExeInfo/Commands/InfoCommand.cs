@@ -11,22 +11,22 @@ public sealed class InfoCommand : Command<InfoCommand.Settings>
 {
     public sealed class Settings : CommonCommandSettings
     {
-        [Description("The executables or DLLs to show the details of - the file name can include the wildcards * and ?, to show every file that matches")]
+        [Description("The executables or DLLs to show the details of - the file name can include the wildcards * and ? (and ** for sub folders to any depth, in the folder part), to show every file that matches")]
         [CommandArgument(0, "<files>")]
         public string[] Files { get; set; } = [];
 
-        [Description("The kind of information to show - can be given more than once, and is shown in the order given (Default: Basic)")]
+        [Description("The kind of information to show - can be given more than once, and is shown in the order given (Default: Basic and Sections)")]
         [CommandOption("-t|--InfoType", isRequired: false)]
         public InfoType[] InfoTypes { get; set; } = [];
 
-        [Description("How to show the information: as tables to read, or as CSV or JSON to use in other tools")]
+        [Description("How to show the information: as tables to read, or as CSV, JSON or XML to use in other tools")]
         [CommandOption("-o|--OutputType", isRequired: false)]
         [DefaultValue(OutputType.Display)]
         public OutputType OutputType { get; set; } = OutputType.Display;
 
-        /// <summary>The types asked for, each once and in the order given - or Basic if none were.</summary>
+        /// <summary>The types asked for, each once and in the order given - or Basic and Sections if none were.</summary>
         public IReadOnlyList<InfoType> RequestedTypes => InfoTypes.Length == 0
-            ? [InfoType.Basic]
+            ? [InfoType.Basic, InfoType.Sections]
             : InfoTypes.Distinct().ToList();
 
         /// <summary>
@@ -56,6 +56,7 @@ public sealed class InfoCommand : Command<InfoCommand.Settings>
             { [ "app.exe", "-t", "Imports" ] },
             { [ "kernel32.dll", "-t", "Basic", "-t", "Exports", "-t", "Hashes" ] },
             { [ "bin\\*.dll", "-t", "Imports", "-o", "Csv" ] },
+            { [ "bin\\**\\*.dll", "-t", "Basic", "-o", "Xml" ] },
         };
     }
 
@@ -68,7 +69,7 @@ public sealed class InfoCommand : Command<InfoCommand.Settings>
         var anyFailed = false;
         var first = true;
 
-        // Each file in turn - the tables are shown as they are read, but CSV and JSON need all of them before they can be written
+        // Each file in turn - the tables are shown as they are read, but CSV, JSON and XML need all of them before they can be written
         foreach (var file in files)
         {
             FileReport report;
@@ -103,6 +104,8 @@ public sealed class InfoCommand : Command<InfoCommand.Settings>
                 Console.Out.Write(CsvRenderer.ToCsv(reports, includeFileName));
             else if (settings.OutputType == OutputType.Json)
                 Console.Out.Write(JsonRenderer.ToJson(reports));
+            else if (settings.OutputType == OutputType.Xml)
+                Console.Out.Write(XmlRenderer.ToXml(reports));
         }
 
         return anyFailed ? 1 : 0;

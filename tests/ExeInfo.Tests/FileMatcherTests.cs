@@ -29,6 +29,7 @@ public sealed class FileMatcherTests : IDisposable
     [InlineData("a?.dll", true)]
     [InlineData(@"C:\dir\*.dll", true)]
     [InlineData(@"C:\dir\a.dll", false)]
+    [InlineData(@"C:\dir\**\a.dll", true)]
     public void HasWildcard_looks_for_star_and_question_mark(string path, bool expected)
     {
         FileMatcher.HasWildcard(path).ShouldBe(expected);
@@ -93,9 +94,50 @@ public sealed class FileMatcherTests : IDisposable
     }
 
     [Fact]
-    public void A_wildcard_in_the_folder_part_is_an_error()
+    public void A_wildcard_in_the_folder_part_matches_the_folders_that_fit()
     {
-        FileMatcher.Match(Path_(@"*\d.dll")).Error.ShouldNotBeNull().ShouldContain("only be used in the file name");
+        var result = FileMatcher.Match(Path_(@"s*\d.dll"));
+
+        result.Error.ShouldBeNull();
+        result.Files.Select(f => f.DisplayPath).ShouldBe([Path_(@"sub\d.dll")]);
+        FileMatcher.Match(Path_(@"z*\d.dll")).Error.ShouldNotBeNull().ShouldContain("No files match");
+    }
+
+    [Fact]
+    public void Two_stars_search_sub_folders_to_any_depth_and_include_the_folder_itself()
+    {
+        Directory.CreateDirectory(Path_(@"sub\deeper\deepest"));
+        File.WriteAllText(Path_(@"sub\deeper\deepest\e.dll"), "e");
+
+        var result = FileMatcher.Match(Path_(@"**\*.dll"));
+
+        result.Error.ShouldBeNull();
+        result.Files.Select(f => f.DisplayPath).ShouldBe(
+        [
+            Path_("A.dll"), Path_("b.dll"), Path_("c.dll"),
+            Path_(@"sub\d.dll"), Path_(@"sub\deeper\deepest\e.dll"),
+        ]);
+    }
+
+    [Fact]
+    public void Two_stars_can_be_followed_by_more_folders()
+    {
+        Directory.CreateDirectory(Path_(@"sub\bin"));
+        File.WriteAllText(Path_(@"sub\bin\f.dll"), "f");
+
+        Names(FileMatcher.Match(Path_(@"**\bin\*.dll"))).ShouldBe(["f.dll"]);
+    }
+
+    [Fact]
+    public void A_file_found_in_more_than_one_way_is_only_listed_once()
+    {
+        Names(FileMatcher.Match(Path_(@"**\**\d.dll"))).ShouldBe(["d.dll"]);
+    }
+
+    [Fact]
+    public void Two_stars_in_a_missing_folder_is_an_error()
+    {
+        FileMatcher.Match(Path_(@"nowhere\**\*.dll")).Error.ShouldNotBeNull().ShouldContain("Folder not found");
     }
 
     [Fact]

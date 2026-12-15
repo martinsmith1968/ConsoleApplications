@@ -45,7 +45,8 @@ public sealed class ExeFile
     {
         return type switch
         {
-            InfoType.Basic => GetBasic(),
+            InfoType.Basic => [GetBasic()],
+            InfoType.Sections => [GetSections()],
             InfoType.Imports => [GetImports()],
             InfoType.Exports => [GetExports()],
             InfoType.Hashes => [GetHashes()],
@@ -56,7 +57,7 @@ public sealed class ExeFile
 
     #region Basic
 
-    private IReadOnlyList<InfoTable> GetBasic()
+    private InfoTable GetBasic()
     {
         using var stream = _file.OpenRead();
         using var reader = new PEReader(stream);
@@ -104,12 +105,18 @@ public sealed class ExeFile
 
         AddVersionDetails(rows, FileVersionInfo.GetVersionInfo(_file.FullName));
 
-        var tables = new List<InfoTable> { InfoTable.PropertyValue("Basic", rows) };
+        return InfoTable.PropertyValue("Basic", rows);
+    }
 
-        tables.Add(new InfoTable(
+    private InfoTable GetSections()
+    {
+        using var stream = _file.OpenRead();
+        using var reader = new PEReader(stream);
+
+        return new InfoTable(
             "Sections",
             ["Name", "Virtual address", "Virtual size", "Raw size", "Characteristics"],
-            headers.SectionHeaders
+            reader.PEHeaders.SectionHeaders
                 .Select(s => (IReadOnlyList<string>)
                 [
                     s.Name,
@@ -119,9 +126,7 @@ public sealed class ExeFile
                     s.SectionCharacteristics.ToString()
                 ])
                 .ToList(),
-            [1, 2, 3]));
-
-        return tables;
+            [1, 2, 3]);
     }
 
     private static string FormatTimestamp(int timeDateStamp, bool isReproducible)

@@ -24,8 +24,3 @@ Basic,Company,Example Co
 Basic,Description,Sample DLL for the ExeInfo tests
 Basic,Copyright,Copyright (c) Example Co
 Basic,Original file name,sample.dll
-
-Table,Name,Virtual address,Virtual size,Raw size,Characteristics
-Sections,.text,0x00001000,6,512,"ContainsCode, MemExecute, MemRead"
-Sections,.rdata,0x00002000,314,512,"ContainsInitializedData, MemRead"
-Sections,.rsrc,0x00003000,"1,147","1,536","ContainsInitializedData, MemRead"

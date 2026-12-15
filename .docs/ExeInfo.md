@@ -2,9 +2,9 @@
 
 ## Overview
 
-Shows the details of Windows executables or DLLs (Portable Executable files), as tables - or as CSV.
+Shows the details of Windows executables or DLLs (Portable Executable files), as tables - or as CSV, JSON or XML.
 
-E.g. The basic details - headers, sections and version - which is what you get if you don't ask for anything else
+E.g. The basic details - headers and version - and the sections, which is what you get if you don't ask for anything else
 
 ```cmd
 ExeInfo app.exe
@@ -49,8 +49,10 @@ The kinds of information are
 
 Wildcards
 
-- `*` matches any number of characters and `?` a single one, in the file name only - not the folder, and sub folders are
-  not searched. The folder, if there is one, is shown as it was typed
+- `*` matches any number of characters and `?` a single one, in the file name and in the folder names. Sub folders are
+  only searched where `**` is used, which matches any depth of them (none included): `bin\**\*.dll` is every DLL under `bin`,
+  and `src\*\bin\*.exe` the EXEs in each project's `bin`. Links to folders are not followed by `**`. The folder, if there is
+  one, is shown as it was typed
 - Several files can be given, each of which can have a wildcard. Every file is handled once, in the order given (and in
   file name order for the files a wildcard finds)
 - If a wildcard is used - or more than one file is given - the output says which file each part is about: a heading above each
@@ -70,6 +72,13 @@ CSV
   spreadsheet shows it as text instead of running it as a formula - the values come from the files, which could contain anything.
   The `'` is also put before a plain negative number such as `-1`
 - Errors are written to the error stream, so they never get mixed into the CSV
+
+XML
+
+- A `files` element with a `file` element for each file (its `name` an attribute), holding a `table` element for each table
+  (its `title` an attribute), with a `row` for each row and a `cell` for each column - the column heading in a `column`
+  attribute, as a heading isn't always a valid element name. The layout is the same however many files there are
+- The values are the text shown in the tables, and a character XML can't hold is left out
 
 Notes
 
@@ -104,13 +113,14 @@ USAGE:
     ExeInfo <files> [OPTIONS]
 
 ARGUMENTS:
-    <files>    The executables or DLLs to show the details of - the file name can include the wildcards * and ?, to show every file that matches
+    <files>    The executables or DLLs to show the details of - the file name can include the wildcards * and ? (and ** for sub folders to any depth, in the folder part), to show every file that
+               matches
 
 OPTIONS:
                                                DEFAULT
-    -t, --InfoType                                        The kind of information to show - can be given more than once, and is shown in the order given (Default: Basic). Values: Basic, Imports,
-                                                          Exports, Hashes, Resources
-    -o, --OutputType                           Display    How to show the information: as tables to read, or as CSV or JSON to use in other tools. Values: Display, Csv, Json
+    -t, --InfoType                                        The kind of information to show - can be given more than once, and is shown in the order given (Default: Basic and Sections). Values: Basic,
+                                                          Sections, Imports, Exports, Hashes, Resources
+    -o, --OutputType                           Display    How to show the information: as tables to read, or as CSV, JSON or XML to use in other tools. Values: Display, Csv, Json, Xml
     -@, --ignore-default-arguments-file +/-               Control whether to read the Default arguments file (if present)
     -$, --ignore-local-arguments-file +/-                 Control whether to read the Local arguments file (if present)
     -h, -?, --help                                        Prints help information
@@ -121,6 +131,7 @@ EXAMPLES:
     ExeInfo app.exe -t Imports
     ExeInfo kernel32.dll -t Basic -t Exports -t Hashes
     ExeInfo bin\*.dll -t Imports -o Csv
+    ExeInfo bin\**\*.dll -t Basic -o Xml
 
 OPTIONS FILES:
     Defaults can be set in ExeInfo.options, read from the application folder,
@@ -253,8 +264,9 @@ OPTIONS FILES:
 
 ## Notes
 
-- `-t` can be given more than once, and the tables are shown in that order. `Basic` is the default
-- The file name can include `*` and `?`. Each file is shown under its own name; one that is not a PE file is reported and skipped, and the exit code is 1
+- `-t` can be given more than once, and the tables are shown in that order. `Basic` and `Sections` are the default
+- The file name can include `*` and `?`, and `**` for sub folders (in the folder part). Each file is shown under its own name; one that is not a PE file is reported and skipped, and the exit code is 1
 - CSV has a block (with its own header row) for each table. A value that starts `=`, `+`, `-` or `@` is prefixed with `'` so a spreadsheet does not treat it as a formula
 - JSON is an array with an object for each file - always, so the layout doesn't depend on how many files there are - holding the `file` and its `tables`; each table has its `title`, its `columns` and its `rows`, each row an object keyed by the column headings. The values are the text shown in the tables, so numbers are strings
+- XML is a `files` element with a `file` for each file, holding its `table`s, each with a `row` of `cell`s (the column heading is the `column` attribute)
 - Defaults can be set in an options file (see OPTIONS FILES in the usage above), and `-@` / `-$` skip them for a single run

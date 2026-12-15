@@ -110,39 +110,6 @@
             "Value": "sample.dll"
           }
         ]
-      },
-      {
-        "title": "Sections",
-        "columns": [
-          "Name",
-          "Virtual address",
-          "Virtual size",
-          "Raw size",
-          "Characteristics"
-        ],
-        "rows": [
-          {
-            "Name": ".text",
-            "Virtual address": "0x00001000",
-            "Virtual size": "6",
-            "Raw size": "512",
-            "Characteristics": "ContainsCode, MemExecute, MemRead"
-          },
-          {
-            "Name": ".rdata",
-            "Virtual address": "0x00002000",
-            "Virtual size": "314",
-            "Raw size": "512",
-            "Characteristics": "ContainsInitializedData, MemRead"
-          },
-          {
-            "Name": ".rsrc",
-            "Virtual address": "0x00003000",
-            "Virtual size": "1,147",
-            "Raw size": "1,536",
-            "Characteristics": "ContainsInitializedData, MemRead"
-          }
-        ]
       }
     ]
   }

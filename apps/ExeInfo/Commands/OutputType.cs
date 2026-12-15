@@ -9,5 +9,8 @@ public enum OutputType
     Csv,
 
     /// <summary>JSON, for use in other tools.</summary>
-    Json
+    Json,
+
+    /// <summary>XML, for use in other tools.</summary>
+    Xml
 }

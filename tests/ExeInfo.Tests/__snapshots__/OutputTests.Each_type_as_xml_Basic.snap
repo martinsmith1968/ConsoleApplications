@@ -1,0 +1,106 @@
+﻿<files>
+  <file name="a.dll">
+    <table title="Basic">
+      <row>
+        <cell column="Property">File</cell>
+        <cell column="Value">a.dll</cell>
+      </row>
+      <row>
+        <cell column="Property">Size</cell>
+        <cell column="Value">3,072 bytes</cell>
+      </row>
+      <row>
+        <cell column="Property">Type</cell>
+        <cell column="Value">DLL</cell>
+      </row>
+      <row>
+        <cell column="Property">Format</cell>
+        <cell column="Value">PE32+ (64-bit)</cell>
+      </row>
+      <row>
+        <cell column="Property">Machine</cell>
+        <cell column="Value">Amd64</cell>
+      </row>
+      <row>
+        <cell column="Property">Subsystem</cell>
+        <cell column="Value">WindowsCui</cell>
+      </row>
+      <row>
+        <cell column="Property">Compiled</cell>
+        <cell column="Value">2020-09-13 12:26:40 UTC</cell>
+      </row>
+      <row>
+        <cell column="Property">Characteristics</cell>
+        <cell column="Value">ExecutableImage, LargeAddressAware, Dll</cell>
+      </row>
+      <row>
+        <cell column="Property">DLL characteristics</cell>
+        <cell column="Value">HighEntropyVirtualAddressSpace, DynamicBase, NxCompatible, TerminalServerAware</cell>
+      </row>
+      <row>
+        <cell column="Property">Entry point</cell>
+        <cell column="Value">0x00001000</cell>
+      </row>
+      <row>
+        <cell column="Property">Image base</cell>
+        <cell column="Value">0x180000000</cell>
+      </row>
+      <row>
+        <cell column="Property">Size of image</cell>
+        <cell column="Value">16,384 bytes</cell>
+      </row>
+      <row>
+        <cell column="Property">Linker version</cell>
+        <cell column="Value">14.0</cell>
+      </row>
+      <row>
+        <cell column="Property">OS version</cell>
+        <cell column="Value">6.0</cell>
+      </row>
+      <row>
+        <cell column="Property">Subsystem version</cell>
+        <cell column="Value">6.0</cell>
+      </row>
+      <row>
+        <cell column="Property">Checksum</cell>
+        <cell column="Value">0x00000000</cell>
+      </row>
+      <row>
+        <cell column="Property">.NET</cell>
+        <cell column="Value">No</cell>
+      </row>
+      <row>
+        <cell column="Property">Reproducible build</cell>
+        <cell column="Value">No</cell>
+      </row>
+      <row>
+        <cell column="Property">File version</cell>
+        <cell column="Value">1.2.3.4</cell>
+      </row>
+      <row>
+        <cell column="Property">Product version</cell>
+        <cell column="Value">1.2.3.4</cell>
+      </row>
+      <row>
+        <cell column="Property">Product name</cell>
+        <cell column="Value">ExeInfo test fixtures</cell>
+      </row>
+      <row>
+        <cell column="Property">Company</cell>
+        <cell column="Value">Example Co</cell>
+      </row>
+      <row>
+        <cell column="Property">Description</cell>
+        <cell column="Value">Sample DLL for the ExeInfo tests</cell>
+      </row>
+      <row>
+        <cell column="Property">Copyright</cell>
+        <cell column="Value">Copyright (c) Example Co</cell>
+      </row>
+      <row>
+        <cell column="Property">Original file name</cell>
+        <cell column="Value">sample.dll</cell>
+      </row>
+    </table>
+  </file>
+</files>

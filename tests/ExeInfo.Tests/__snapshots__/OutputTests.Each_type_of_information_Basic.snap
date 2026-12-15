@@ -28,12 +28,3 @@
 │ Copyright           │ Copyright (c) Example Co                                                       │
 │ Original file name  │ sample.dll                                                                     │
 └─────────────────────┴────────────────────────────────────────────────────────────────────────────────┘
-
-                                         Sections                                         
-┌────────┬─────────────────┬──────────────┬──────────┬───────────────────────────────────┐
-│ Name   │ Virtual address │ Virtual size │ Raw size │ Characteristics                   │
-├────────┼─────────────────┼──────────────┼──────────┼───────────────────────────────────┤
-│ .text  │      0x00001000 │            6 │      512 │ ContainsCode, MemExecute, MemRead │
-│ .rdata │      0x00002000 │          314 │      512 │ ContainsInitializedData, MemRead  │
-│ .rsrc  │      0x00003000 │        1,147 │    1,536 │ ContainsInitializedData, MemRead  │
-└────────┴─────────────────┴──────────────┴──────────┴───────────────────────────────────┘

@@ -14,7 +14,7 @@ public partial class OutputTests
     private static string SampleDll => Path.Combine(AppContext.BaseDirectory, "Fixtures", "sample.dll");
 
     [Fact]
-    public async Task Basic_is_shown_if_no_type_is_asked_for()
+    public async Task Basic_and_Sections_are_shown_if_no_type_is_asked_for()
     {
         var result = await Program.Main([SampleDll]);
 
@@ -24,6 +24,7 @@ public partial class OutputTests
 
     [Theory]
     [InlineData("Basic")]
+    [InlineData("Sections")]
     [InlineData("Imports")]
     [InlineData("Exports")]
     [InlineData("Hashes")]
@@ -48,7 +49,7 @@ public partial class OutputTests
     [Fact]
     public async Task All_the_types_together()
     {
-        var result = await Program.Main([SampleDll, "-t", "Basic", "-t", "Imports", "-t", "Exports", "-t", "Hashes", "-t", "Resources"]);
+        var result = await Program.Main([SampleDll, "-t", "Basic", "-t", "Sections", "-t", "Imports", "-t", "Exports", "-t", "Hashes", "-t", "Resources"]);
 
         result.ShouldBe(0, OutputText.ToString());
         Snapshot.Match(NormalisedOutput);

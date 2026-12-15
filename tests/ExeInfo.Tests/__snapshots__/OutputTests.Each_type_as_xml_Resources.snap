@@ -1,0 +1,62 @@
+﻿<files>
+  <file name="a.dll">
+    <table title="Version information">
+      <row>
+        <cell column="Property">File version (fixed)</cell>
+        <cell column="Value">1.2.3.4</cell>
+      </row>
+      <row>
+        <cell column="Property">Product version (fixed)</cell>
+        <cell column="Value">1.2.3.4</cell>
+      </row>
+      <row>
+        <cell column="Property">CompanyName</cell>
+        <cell column="Value">Example Co</cell>
+      </row>
+      <row>
+        <cell column="Property">FileDescription</cell>
+        <cell column="Value">Sample DLL for the ExeInfo tests</cell>
+      </row>
+      <row>
+        <cell column="Property">FileVersion</cell>
+        <cell column="Value">1.2.3.4</cell>
+      </row>
+      <row>
+        <cell column="Property">InternalName</cell>
+        <cell column="Value">sample</cell>
+      </row>
+      <row>
+        <cell column="Property">LegalCopyright</cell>
+        <cell column="Value">Copyright (c) Example Co</cell>
+      </row>
+      <row>
+        <cell column="Property">OriginalFilename</cell>
+        <cell column="Value">sample.dll</cell>
+      </row>
+      <row>
+        <cell column="Property">ProductName</cell>
+        <cell column="Value">ExeInfo test fixtures</cell>
+      </row>
+      <row>
+        <cell column="Property">ProductVersion</cell>
+        <cell column="Value">1.2.3.4</cell>
+      </row>
+    </table>
+    <table title="Resources">
+      <row>
+        <cell column="Type">Version</cell>
+        <cell column="Name">1</cell>
+        <cell column="Language">0x0409</cell>
+        <cell column="Size">760</cell>
+        <cell column="Code page">1252</cell>
+      </row>
+      <row>
+        <cell column="Type">Manifest</cell>
+        <cell column="Name">1</cell>
+        <cell column="Language">0x0409</cell>
+        <cell column="Size">227</cell>
+        <cell column="Code page">1252</cell>
+      </row>
+    </table>
+  </file>
+</files>

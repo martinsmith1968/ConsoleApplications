@@ -141,11 +141,11 @@ System.CommandLine.
 - [x] More than one file, and wildcards (`*` and `?` in the file name): each is handled in turn and shown under its name - a heading for `Display`, a `File` column for `Csv`; a file that isn't a PE file is reported on stderr and skipped (exit code 1)
 - [x] `-o|--OutputType Display|Csv` - CSV has a block (its own header) for each table, rows starting with the table name (and the file name, if more than one); the CSV writer is now shared (`ConsoleApplications.Common.Services.Csv`, a thin wrapper over CsvHelper, also used by IniFileHandler's export)
 - [x] `-o Json`: an array with an object for each file (`file`, `tables`); a table has `title`, `columns` and `rows`, each row an object keyed by the column headings. Always an array, whatever the number of files; values are the text shown, so numbers are strings
-- [ ] Other output types (XML)
+- [x] `-o Xml`: `<files><file name=...><table title=...><row><cell column=...>` - always a `file` element for each file, whatever the number; the heading is an attribute as it is not always a valid element name, and characters XML can't hold are dropped
 - [x] CSV is guarded against spreadsheet formula injection: a value starting `=`, `+`, `-`, `@`, a tab or a CR is written as text, with a `'` in front (`CsvInjection.Escape`, in the shared `Csv` writer - so IniFileHandler's export too). Note this includes a negative number like `-1`, which becomes `'-1`
-- [ ] Wildcards that search sub folders (e.g. `**`), and wildcards in the folder part
+- [x] Wildcards in the folder part (`src\*\bin\*.exe`) and `**` for sub folders to any depth, none included (`bin\**\*.dll`); links to folders aren't followed by `**`, and a file found more than one way is shown once
 - [x] DiskSummary `-t|--OutputType Display|Csv|Json|Xml` (`-o` was already taken by `--OrderBy`, so `-t` rather than ExeInfo's `-o`) - sizes in bytes (`SizeOnDiskBytes` too with `--size-on-disk`); Csv is a header and a row per folder via the shared `Csv` writer, Json an array of objects, Xml `<folders><folder name=...>` (ISO 8601 dates)
-- [ ] `-t Sections` as a type of its own (it is part of `Basic` now)
+- [x] `-t Sections` is a type of its own - `Basic` is now only the properties table. With no `-t` the default is both, so the default output is unchanged
 
 ### DiskSummary
 

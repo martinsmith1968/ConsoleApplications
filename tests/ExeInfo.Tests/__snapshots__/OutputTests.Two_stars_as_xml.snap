@@ -1,0 +1,46 @@
+﻿<files>
+  <file name="a.dll">
+    <table title="Exports">
+      <row>
+        <cell column="Ordinal">1</cell>
+        <cell column="Name">Alpha</cell>
+        <cell column="Address">0x00001000</cell>
+        <cell column="Forwarded to"></cell>
+      </row>
+      <row>
+        <cell column="Ordinal">2</cell>
+        <cell column="Name">Beta</cell>
+        <cell column="Address">0x00001002</cell>
+        <cell column="Forwarded to"></cell>
+      </row>
+      <row>
+        <cell column="Ordinal">3</cell>
+        <cell column="Name">Gamma</cell>
+        <cell column="Address">0x00002108</cell>
+        <cell column="Forwarded to">NTDLL.RtlGetVersion</cell>
+      </row>
+    </table>
+  </file>
+  <file name="sub\a.dll">
+    <table title="Exports">
+      <row>
+        <cell column="Ordinal">1</cell>
+        <cell column="Name">Alpha</cell>
+        <cell column="Address">0x00001000</cell>
+        <cell column="Forwarded to"></cell>
+      </row>
+      <row>
+        <cell column="Ordinal">2</cell>
+        <cell column="Name">Beta</cell>
+        <cell column="Address">0x00001002</cell>
+        <cell column="Forwarded to"></cell>
+      </row>
+      <row>
+        <cell column="Ordinal">3</cell>
+        <cell column="Name">Gamma</cell>
+        <cell column="Address">0x00002108</cell>
+        <cell column="Forwarded to">NTDLL.RtlGetVersion</cell>
+      </row>
+    </table>
+  </file>
+</files>
