@@ -131,4 +131,41 @@ public partial class OutputTests
         result.ShouldBe(0, OutputText.ToString());
         OutputText.ToString().ShouldStartWith("Folder,TotalBytes,SizeOnDiskBytes,Created,LatestFileModified");
     }
+
+    [Fact]
+    public async Task Space_json()
+    {
+        var result = await Program.Main(["space", CreateSampleTree(), "-t", "Json", "-o", "TotalSize", "-d"]);
+
+        result.ShouldBe(0, OutputText.ToString());
+        Snapshot.Match(NormalisedOutput);
+    }
+
+    [Fact]
+    public async Task Space_xml()
+    {
+        var result = await Program.Main(["space", CreateSampleTree(), "-t", "Xml", "-o", "TotalSize", "-d"]);
+
+        result.ShouldBe(0, OutputText.ToString());
+        Snapshot.Match(NormalisedOutput);
+    }
+
+    [Fact]
+    public async Task Space_json_can_include_the_size_on_disk()
+    {
+        // (The size on disk depends on the volume's cluster size, so this checks the name rather than snapshotting it)
+        var result = await Program.Main(["space", CreateSampleTree(), "-t", "Json", "--size-on-disk"]);
+
+        result.ShouldBe(0, OutputText.ToString());
+        OutputText.ToString().ShouldContain("\"sizeOnDiskBytes\"");
+    }
+
+    [Fact]
+    public async Task Space_xml_can_include_the_size_on_disk()
+    {
+        var result = await Program.Main(["space", CreateSampleTree(), "-t", "Xml", "--size-on-disk"]);
+
+        result.ShouldBe(0, OutputText.ToString());
+        OutputText.ToString().ShouldContain("<sizeOnDiskBytes>");
+    }
 }

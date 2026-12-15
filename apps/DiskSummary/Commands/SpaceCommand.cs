@@ -26,7 +26,7 @@ public sealed class SpaceCommand : Command<SpaceCommand.Settings>, ICustomComman
         [DefaultValue(SummaryStyle.Table)]
         public SummaryStyle Style { get; set; }
 
-        [Description("How to show the results: the table or chart given by the style, or as CSV to use in other tools (sizes in bytes, no totals row, and the style is ignored)")]
+        [Description("How to show the results: the table or chart given by the style, or as CSV, JSON or XML to use in other tools (sizes in bytes, no totals row, and the style is ignored)")]
         [CommandOption($"-t|--{nameof(OutputType)}", isRequired: false)]
         [DefaultValue(OutputType.Display)]
         public OutputType OutputType { get; set; } = OutputType.Display;
@@ -94,13 +94,20 @@ public sealed class SpaceCommand : Command<SpaceCommand.Settings>, ICustomComman
 
         var folders = Order(scan.Folders, settings.OrderBy, settings.OrderByDescending);
 
-        if (settings.OutputType == OutputType.Csv)
+        switch (settings.OutputType)
         {
-            Console.Out.Write(CsvRenderer.ToCsv(folders, settings.SizeOnDisk));
-        }
-        else
-        {
-            WriteDisplay(folders, settings);
+            case OutputType.Csv:
+                Console.Out.Write(CsvRenderer.ToCsv(folders, settings.SizeOnDisk));
+                break;
+            case OutputType.Json:
+                Console.Out.Write(JsonRenderer.ToJson(folders, settings.SizeOnDisk));
+                break;
+            case OutputType.Xml:
+                Console.Out.Write(XmlRenderer.ToXml(folders, settings.SizeOnDisk));
+                break;
+            default:
+                WriteDisplay(folders, settings);
+                break;
         }
 
         if (scan.SkippedCount > 0)
