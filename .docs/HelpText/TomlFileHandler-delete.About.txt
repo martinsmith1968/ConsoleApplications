@@ -1,4 +1,4 @@
-TomlFileHandler v4.0.0.0-dev -
+TomlFileHandler v4.0.0.0-dev - 
 
 DESCRIPTION:
 Delete a Section or Value from a TOML file
@@ -9,6 +9,7 @@ USAGE:
 OPTIONS:
     -f, --FileName                             The TOML file name to read. Required
     -s, --SectionName                          The TOML section to access
+    -n, --KeyName                              The TOML Key name to delete (Default: delete the whole section)
     -@, --ignore-default-arguments-file +/-    Control whether to read the Default arguments file (if present)
     -$, --ignore-local-arguments-file +/-      Control whether to read the Local arguments file (if present)
     -h, -?, --help                             Prints help information

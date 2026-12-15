@@ -123,6 +123,37 @@ public class TommyTOMLFileService
         return node!.AsDateTimeOffset.Value;
     }
 
+    public static string KeyNotFoundMessage(string sectionName, string keyName)
+        => string.IsNullOrWhiteSpace(sectionName) ? $"Key: {keyName} not found" : $"Key: {keyName} not found in section {sectionName}";
+
+    /// <summary>Deletes a key (from a section, or the top level if there is no section name). False if it (or its section) isn't there.</summary>
+    public static bool DeleteKey(TomlTable table, string sectionName, string keyName)
+    {
+        // Tommy returns a placeholder node for a section that isn't there, rather than null
+        if (!string.IsNullOrWhiteSpace(sectionName) && !table.HasKey(sectionName))
+            return false;
+
+        var container = string.IsNullOrWhiteSpace(sectionName) ? table : table[sectionName];
+
+        if (!container.HasKey(keyName))
+            return false;
+
+        container.Delete(keyName);
+
+        return true;
+    }
+
+    /// <summary>Deletes a whole section. False if it isn't there.</summary>
+    public static bool DeleteSection(TomlTable table, string sectionName)
+    {
+        if (!table.HasKey(sectionName))
+            return false;
+
+        table.Delete(sectionName);
+
+        return true;
+    }
+
     public static void SetTomlValue(TomlTable table, string sectionName, string keyName, int? valueIndex, string value)
     {
         var container = string.IsNullOrWhiteSpace(sectionName)

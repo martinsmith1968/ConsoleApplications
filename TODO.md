@@ -75,7 +75,7 @@ System.CommandLine.
 - [x] Every app has a test project with snapshot (Snapshooter) tests - help (`-?`) and version (`-!`) for each, and help for each command of the multi-command apps - so a change to the shared help provider shows up in every app
   - `BaseOutputTest` captures `Console` and Spectre's `AnsiConsole` as plain text (200 wide), describes the app under test rather than the test project, and normalises the version, the year and the user profile folder (`{VERSION}`, `{YEAR}`, `{USERPROFILE}`)
   - New test projects: BackgroundTimer, Calendar, FigLetText, PauseN, SpecialFolders, VarList (plus snapshot tests added to GUIDGenerator, Toaster and TomlFileHandler)
-  - Output snapshots as well as help: BannerText, PrintFormat, DiskSummary (every style, over a tree with fixed sizes and dates), IniFileHandler, Calendar, FigLetText, GUIDGenerator (from text, so deterministic), TomlFileHandler (`get` / `set`), SpecialFolders (`UserProfile` only, as the other locations vary by machine), PauseN (validation only) and BackgroundTimer (its greeting)
+  - Output snapshots as well as help: BannerText, PrintFormat, DiskSummary (every style, over a tree with fixed sizes and dates), IniFileHandler, Calendar, FigLetText, GUIDGenerator (from text, so deterministic), TomlFileHandler (`get` / `set` / `delete` / `export`), SpecialFolders (`UserProfile` only, as the other locations vary by machine), PauseN (validation only) and BackgroundTimer (its greeting)
   - To change a snapshot: delete its `.snap` file, run the tests, and review the diff
 - [x] Snapshot tests are plain text in CI as well as locally
   - Spectre's profile enrichers spot the build server they're on (GitHub Actions sets `GITHUB_ACTIONS`) and turn ANSI back on over the top of the explicit `Ansi = AnsiSupport.No`, so every help snapshot failed in CI with escape codes in it (`IniFileHandler \u001b[4mremove\u001b[0m`)
@@ -155,8 +155,10 @@ System.CommandLine.
 
 ### TomlFileHandler
 
-- [ ] Implement `delete` and `export` (currently `NotImplementedException` stubs)
-- [x] Tests for the Spectre command layer: help for every command, and `get` / `set` output (`delete` / `export` can't be tested until they're implemented)
+- [x] `delete` (`-n` a key, or just `-s` a whole section; a missing one exits 1 and leaves the file alone) and `export` (`-t JSON|INI`, default JSON; `-o` a file, `--overwrite`)
+  - INI has no arrays, so they are `key[0]=` ...; an array of tables is `[name[0]]` ...
+  - `delete` of an array element (`-i`) is not supported
+- [x] Tests for the Spectre command layer: help for every command, and `get` / `set` / `delete` / `export` output
 - [x] `get` of a missing key (or section) printed `Tommy.TomlLazy` and exited 0 - now reports "Key not found" and exits 1
 - [ ] Tidy `ValueIndex` validation beyond rejecting negatives
 - [x] `CommonHelpProvider` header printed "Copyright © Copyright © ..." (fixed)
