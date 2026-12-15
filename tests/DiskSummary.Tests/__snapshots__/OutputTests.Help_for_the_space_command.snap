@@ -13,6 +13,8 @@ ARGUMENTS:
 OPTIONS:
                                                DEFAULT
     -s, --Style                                Table      The output style. Values: Table, Breakdown, Barchart
+    -t, --OutputType                           Display    How to show the results: the table or chart given by the style, or as CSV to use in other tools (sizes in bytes, no totals row, and the style
+                                                          is ignored). Values: Display, Csv
     -o, --OrderBy                              Name       The property to order the results by. Values: Name, TotalSize, SizeOnDisk
     -d, --OrderByDescending +/-                           Order the results descending
     --size-on-disk +/-                                    Also show the size on disk: each file's length rounded up to whole clusters, as Explorer's Size on disk does. The charts show it instead of

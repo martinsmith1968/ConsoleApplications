@@ -26,6 +26,11 @@ public sealed class SpaceCommand : Command<SpaceCommand.Settings>, ICustomComman
         [DefaultValue(SummaryStyle.Table)]
         public SummaryStyle Style { get; set; }
 
+        [Description("How to show the results: the table or chart given by the style, or as CSV to use in other tools (sizes in bytes, no totals row, and the style is ignored)")]
+        [CommandOption($"-t|--{nameof(OutputType)}", isRequired: false)]
+        [DefaultValue(OutputType.Display)]
+        public OutputType OutputType { get; set; } = OutputType.Display;
+
         [Description("The property to order the results by")]
         [CommandOption($"-o|--{nameof(OrderBy)}", isRequired: false)]
         [DefaultValue(SummaryOrderBy.Name)]
@@ -89,6 +94,23 @@ public sealed class SpaceCommand : Command<SpaceCommand.Settings>, ICustomComman
 
         var folders = Order(scan.Folders, settings.OrderBy, settings.OrderByDescending);
 
+        if (settings.OutputType == OutputType.Csv)
+        {
+            Console.Out.Write(CsvRenderer.ToCsv(folders, settings.SizeOnDisk));
+        }
+        else
+        {
+            WriteDisplay(folders, settings);
+        }
+
+        if (scan.SkippedCount > 0)
+            CommonCommandApp.DisplayError($"{scan.SkippedCount} item(s) skipped (inaccessible or reparse points)");
+
+        return 0;
+    }
+
+    private static void WriteDisplay(IReadOnlyList<FolderSummary> folders, Settings settings)
+    {
         switch (settings.Style)
         {
             case SummaryStyle.Breakdown:
@@ -101,11 +123,6 @@ public sealed class SpaceCommand : Command<SpaceCommand.Settings>, ICustomComman
                 WriteTable(folders, settings);
                 break;
         }
-
-        if (scan.SkippedCount > 0)
-            CommonCommandApp.DisplayError($"{scan.SkippedCount} item(s) skipped (inaccessible or reparse points)");
-
-        return 0;
     }
 
     internal static IReadOnlyList<FolderSummary> Order(IEnumerable<FolderSummary> folders, SummaryOrderBy orderBy, bool descending)

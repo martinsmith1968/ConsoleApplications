@@ -112,4 +112,23 @@ public partial class OutputTests
         result.ShouldBe(0, OutputText.ToString());
         Snapshot.Match(NormalisedOutput);
     }
+
+    [Fact]
+    public async Task Space_csv()
+    {
+        var result = await Program.Main(["space", CreateSampleTree(), "-t", "Csv", "-o", "TotalSize", "-d"]);
+
+        result.ShouldBe(0, OutputText.ToString());
+        Snapshot.Match(NormalisedOutput);
+    }
+
+    [Fact]
+    public async Task Space_csv_can_include_the_size_on_disk()
+    {
+        // (The size on disk depends on the volume's cluster size, so this checks the columns rather than snapshotting them)
+        var result = await Program.Main(["space", CreateSampleTree(), "-t", "Csv", "--size-on-disk"]);
+
+        result.ShouldBe(0, OutputText.ToString());
+        OutputText.ToString().ShouldStartWith("Folder,TotalBytes,SizeOnDiskBytes,Created,LatestFileModified");
+    }
 }
