@@ -14,7 +14,7 @@ OPTIONS:
                                                DEFAULT
     -t, --InfoType                                        The kind of information to show - can be given more than once, and is shown in the order given (Default: Basic). Values: Basic, Imports,
                                                           Exports, Hashes, Resources
-    -o, --OutputType                           Display    How to show the information: as tables to read, or as CSV to use in other tools. Values: Display, Csv
+    -o, --OutputType                           Display    How to show the information: as tables to read, or as CSV or JSON to use in other tools. Values: Display, Csv, Json
     -@, --ignore-default-arguments-file +/-               Control whether to read the Default arguments file (if present)
     -$, --ignore-local-arguments-file +/-                 Control whether to read the Local arguments file (if present)
     -h, -?, --help                                        Prints help information

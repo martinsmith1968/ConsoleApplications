@@ -110,7 +110,7 @@ OPTIONS:
                                                DEFAULT
     -t, --InfoType                                        The kind of information to show - can be given more than once, and is shown in the order given (Default: Basic). Values: Basic, Imports,
                                                           Exports, Hashes, Resources
-    -o, --OutputType                           Display    How to show the information: as tables to read, or as CSV to use in other tools. Values: Display, Csv
+    -o, --OutputType                           Display    How to show the information: as tables to read, or as CSV or JSON to use in other tools. Values: Display, Csv, Json
     -@, --ignore-default-arguments-file +/-               Control whether to read the Default arguments file (if present)
     -$, --ignore-local-arguments-file +/-                 Control whether to read the Local arguments file (if present)
     -h, -?, --help                                        Prints help information
@@ -239,6 +239,12 @@ OPTIONS FILES:
 └───────────────────────┴──────────────────────────────────────────────────────────────────┘
 ```
 
+### One file, as JSON (output not shown - it is long)
+
+```text
+> ExeInfo sample.dll -t Exports -o Json
+```
+
 ### Every DLL in a folder, as CSV
 
 ```text
@@ -250,4 +256,5 @@ OPTIONS FILES:
 - `-t` can be given more than once, and the tables are shown in that order. `Basic` is the default
 - The file name can include `*` and `?`. Each file is shown under its own name; one that is not a PE file is reported and skipped, and the exit code is 1
 - CSV has a block (with its own header row) for each table. A value that starts `=`, `+`, `-` or `@` is prefixed with `'` so a spreadsheet does not treat it as a formula
+- JSON is an array with an object for each file - always, so the layout doesn't depend on how many files there are - holding the `file` and its `tables`; each table has its `title`, its `columns` and its `rows`, each row an object keyed by the column headings. The values are the text shown in the tables, so numbers are strings
 - Defaults can be set in an options file (see OPTIONS FILES in the usage above), and `-@` / `-$` skip them for a single run

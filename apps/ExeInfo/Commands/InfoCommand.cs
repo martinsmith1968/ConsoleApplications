@@ -19,7 +19,7 @@ public sealed class InfoCommand : Command<InfoCommand.Settings>
         [CommandOption("-t|--InfoType", isRequired: false)]
         public InfoType[] InfoTypes { get; set; } = [];
 
-        [Description("How to show the information: as tables to read, or as CSV to use in other tools")]
+        [Description("How to show the information: as tables to read, or as CSV or JSON to use in other tools")]
         [CommandOption("-o|--OutputType", isRequired: false)]
         [DefaultValue(OutputType.Display)]
         public OutputType OutputType { get; set; } = OutputType.Display;
@@ -68,7 +68,7 @@ public sealed class InfoCommand : Command<InfoCommand.Settings>
         var anyFailed = false;
         var first = true;
 
-        // Each file in turn - the tables are shown as they are read, but CSV needs all of them before it can be written
+        // Each file in turn - the tables are shown as they are read, but CSV and JSON need all of them before they can be written
         foreach (var file in files)
         {
             FileReport report;
@@ -97,8 +97,13 @@ public sealed class InfoCommand : Command<InfoCommand.Settings>
                 WriteDisplay(report, includeFileName, ref first);
         }
 
-        if (settings.OutputType == OutputType.Csv && reports.Count > 0)
-            Console.Out.Write(CsvRenderer.ToCsv(reports, includeFileName));
+        if (reports.Count > 0)
+        {
+            if (settings.OutputType == OutputType.Csv)
+                Console.Out.Write(CsvRenderer.ToCsv(reports, includeFileName));
+            else if (settings.OutputType == OutputType.Json)
+                Console.Out.Write(JsonRenderer.ToJson(reports));
+        }
 
         return anyFailed ? 1 : 0;
     }
@@ -127,6 +132,6 @@ public sealed class InfoCommand : Command<InfoCommand.Settings>
         }
     }
 
-    /// <summary>Errors go to the error stream, so they never get mixed into the output (which may be CSV on its way to another tool).</summary>
+    /// <summary>Errors go to the error stream, so they never get mixed into the output (which may be CSV or JSON on its way to another tool).</summary>
     private static void WriteError(string message) => Console.Error.WriteLine($"ERROR: {message}");
 }

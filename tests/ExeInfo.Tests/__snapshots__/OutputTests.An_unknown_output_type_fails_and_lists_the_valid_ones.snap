@@ -1,1 +1,1 @@
-﻿ERROR: Failed to convert 'Xml' to OutputType. Valid values are 'Display', 'Csv'
+﻿ERROR: Failed to convert 'Xml' to OutputType. Valid values are 'Display', 'Csv', 'Json'

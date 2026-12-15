@@ -6,5 +6,8 @@ public enum OutputType
     Display = 1,
 
     /// <summary>CSV, for use in other tools.</summary>
-    Csv
+    Csv,
+
+    /// <summary>JSON, for use in other tools.</summary>
+    Json
 }

@@ -138,7 +138,8 @@ System.CommandLine.
 - [ ] More .NET detail for managed assemblies (`-t DotNet`): target framework, referenced assemblies, strong name - via `System.Reflection.Metadata`
 - [x] More than one file, and wildcards (`*` and `?` in the file name): each is handled in turn and shown under its name - a heading for `Display`, a `File` column for `Csv`; a file that isn't a PE file is reported on stderr and skipped (exit code 1)
 - [x] `-o|--OutputType Display|Csv` - CSV has a block (its own header) for each table, rows starting with the table name (and the file name, if more than one); the CSV writer is now shared (`ConsoleApplications.Common.Services.Csv`, a thin wrapper over CsvHelper, also used by IniFileHandler's export)
-- [ ] Other output types (JSON)
+- [x] `-o Json`: an array with an object for each file (`file`, `tables`); a table has `title`, `columns` and `rows`, each row an object keyed by the column headings. Always an array, whatever the number of files; values are the text shown, so numbers are strings
+- [ ] Other output types (XML)
 - [x] CSV is guarded against spreadsheet formula injection: a value starting `=`, `+`, `-`, `@`, a tab or a CR is written as text, with a `'` in front (`CsvInjection.Escape`, in the shared `Csv` writer - so IniFileHandler's export too). Note this includes a negative number like `-1`, which becomes `'-1`
 - [ ] Wildcards that search sub folders (e.g. `**`), and wildcards in the folder part
 - [x] DiskSummary `-t|--OutputType Display|Csv|Json|Xml` (`-o` was already taken by `--OrderBy`, so `-t` rather than ExeInfo's `-o`) - sizes in bytes (`SizeOnDiskBytes` too with `--size-on-disk`); Csv is a header and a row per folder via the shared `Csv` writer, Json an array of objects, Xml `<folders><folder name=...>` (ISO 8601 dates)

@@ -240,4 +240,44 @@ public partial class OutputTests : IDisposable
         result.ShouldBe(1);
         Snapshot.Match(NormalisedOutput);
     }
+
+    [Theory]
+    [InlineData("Basic")]
+    [InlineData("Imports")]
+    [InlineData("Exports")]
+    [InlineData("Hashes")]
+    [InlineData("Resources")]
+    public async Task Each_type_as_json(string type)
+    {
+        // (A file in the work folder, so that its name in the output is the same on every machine)
+        UseWorkFolder();
+
+        var result = await Program.Main(["a.dll", "-t", type, "-o", "Json"]);
+
+        result.ShouldBe(0, ErrorText.ToString());
+        Snapshot.Match(NormalisedOutput, SnapshotNameExtension.Create(type));
+    }
+
+    [Fact]
+    public async Task A_wildcard_as_json_is_an_array_with_a_file_each()
+    {
+        UseWorkFolder();
+
+        var result = await Program.Main(["?.dll", "-t", "Imports", "-o", "Json"]);
+
+        result.ShouldBe(0, ErrorText.ToString());
+        using var json = System.Text.Json.JsonDocument.Parse(OutputText.ToString());
+        json.RootElement.GetArrayLength().ShouldBeGreaterThan(0);
+    }
+
+    [Fact]
+    public async Task A_file_that_is_not_a_pe_file_gives_no_json_at_all()
+    {
+        UseWorkFolder();
+
+        var result = await Program.Main(["notpe.dll", "-o", "Json"]);
+
+        result.ShouldBe(1);
+        OutputText.ToString().ShouldBeEmpty();
+    }
 }
