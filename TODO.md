@@ -202,7 +202,10 @@ System.CommandLine.
   - Spectre can't take a lone `-` as an argument, so `Program` swaps it for the `<stdin>` token (not a possible filename) before parsing (`StandardInput.Translate`)
   - Read in full first (`StandardInput.ReadAll`), then `ConsoleKeyboard.Reattach` makes `CONIN$` the standard input handle again so Terminal.Gui gets keys from the console, not the end of the pipe. Checked by starting the exe in a hidden console with text piped in - it comes up and stays running - but **not driven by keys**, as nothing here can type into a console
   - `StandardInput`'s members are replaceable, so the tests never touch the real standard input
-- [ ] Stream standard input as it arrives (`ping x | TextViewer`, or `tail -f x | TextViewer`): it is read to the end first, so nothing shows until the producer finishes
+- [x] Standard input is streamed as it arrives (`ping -t x | TextViewer`): `TextSource.FromStream` reads it, in chunks, on a background task; what arrives is coalesced and added by the viewer's loop (`Enqueue` / `Drain` / `app.Invoke`). The view stays put unless following (`-f`, Shift+F, which now work for piped text too); `[receiving]` / `[end of input]` in the status bar; a broken pipe is just the end
+  - The pipe is opened before the keyboard is reattached (`StandardInput.Open`, then `ReattachKeyboard`) - the reader keeps its own handle
+  - Found by the tests: inserting at the end carried the caret along with it (so a piped view started at the end) and dropped a find selection; `Apply` now puts both back unless following
+  - Tests use `ControlledReader` (a pipe stand-in the test pushes into, ends, or breaks) and `ViewerSession.Wait()`. A real pipe was tried too: `ping -n 5 127.0.0.1 | TextViewer` is up while ping runs, and still up after it ends
 - [ ] Follow for redirected output (`TextViewer -f file > out`, like `tail -f`)
 - [ ] Verify by eye with real keys: piped text in Windows Terminal and conhost (the keyboard reattach), and follow with a busy log
 - [ ] Syntax highlighting for more languages (INI, TOML, YAML, batch, log files, ...): the Editor has no definitions for them, so they would need xshd files of our own, or the TextMate engine

@@ -420,24 +420,4 @@ public partial class OutputTests
         session.Window.Following.ShouldBeFalse();
         session.StatusLine.ShouldNotContain("[file deleted]");
     }
-
-    [Fact]
-    public void Text_from_standard_input_can_not_be_followed()
-    {
-        var session = new ViewerSession(ViewerSession.NumberedLines(100), standardInput: true)
-            .Step(s => s.Press(Key.O.WithAlt))
-            .Step(s =>
-            {
-                s.Capture();
-                s.Press(Key.Esc);
-            })
-            .Step(s => s.Press(Key.F.WithShift))
-            .Step(s => s.Capture())
-            .Run();
-
-        session.Screens[0].ShouldContain("Syntax Highlighting");
-        session.Screens[0].ShouldNotContain("Follow");
-        session.Window.Following.ShouldBeFalse();
-        session.StatusLine.ShouldContain("Ln 1/100");
-    }
 }

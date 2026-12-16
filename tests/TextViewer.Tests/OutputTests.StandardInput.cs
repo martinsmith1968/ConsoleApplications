@@ -11,16 +11,17 @@ public partial class OutputTests
 {
     private sealed class FakeStandardInput : IDisposable
     {
+        /// <summary>How many times standard input was opened</summary>
         public int Reads { get; private set; }
 
         /// <param name="text">What is piped in - or null for nothing (the keyboard)</param>
         public FakeStandardInput(string? text)
         {
             StandardInput.IsRedirected = () => text is not null;
-            StandardInput.ReadAll = () =>
+            StandardInput.Open = () =>
             {
                 Reads++;
-                return text ?? throw new InvalidOperationException("Standard input was read, but nothing was piped in");
+                return new StringReader(text ?? throw new InvalidOperationException("Standard input was read, but nothing was piped in"));
             };
         }
 
@@ -30,7 +31,7 @@ public partial class OutputTests
     private static void ResetStandardInput()
     {
         StandardInput.IsRedirected = () => false;
-        StandardInput.ReadAll = () => throw new InvalidOperationException("Standard input was read");
+        StandardInput.Open = () => throw new InvalidOperationException("Standard input was read");
     }
 
     [Fact]
@@ -99,15 +100,14 @@ public partial class OutputTests
     }
 
     [Fact]
-    public async Task Piped_in_text_can_not_be_followed()
+    public async Task Following_has_no_effect_on_redirected_output_of_piped_in_text()
     {
-        using var input = new FakeStandardInput("text");
+        using var input = new FakeStandardInput("piped\n");
 
         var result = await Program.Main(["-", "--Follow"]);
 
-        result.ShouldNotBe(0);
-        input.Reads.ShouldBe(0);
-        (OutputText.ToString() + ErrorText).ShouldContain("Follow needs a file");
+        result.ShouldBe(0, OutputText.ToString());
+        OutputText.ToString().ShouldBe($"piped{Environment.NewLine}");
     }
 
     [Fact]
@@ -131,6 +131,7 @@ public partial class OutputTests
     public void Text_from_standard_input_is_shown_under_its_own_name()
     {
         var session = new ViewerSession("some piped\ntext", standardInput: true, extension: ".cs")
+            .Wait()
             .Step(s => s.Capture())
             .Run();
 
@@ -143,6 +144,7 @@ public partial class OutputTests
     public void Text_from_standard_input_has_no_extension_so_auto_syntax_leaves_it_plain()
     {
         var session = new ViewerSession("public class Foo", standardInput: true, syntax: "Auto")
+            .Wait()
             .Step(s => s.Capture())
             .Run();
 
@@ -154,6 +156,7 @@ public partial class OutputTests
     public void Text_from_standard_input_can_still_be_given_a_language()
     {
         var session = new ViewerSession("public class Foo", standardInput: true, syntax: "C#")
+            .Wait()
             .Step(s => s.Capture())
             .Run();
 

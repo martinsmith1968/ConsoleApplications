@@ -15,7 +15,7 @@ Useful Console Applications in .NET
 - PauseN (Just because...)
 - PrintFormat (Formats a .NET composite format string against supplied arguments)
 - SpecialFolders (Lists Windows special folder names and their resolved paths)
-- TextViewer (A full screen, scrollable text file viewer, with optional line numbers, tab width, Find, Go to Line, syntax highlighting, follow and piped-in text)
+- TextViewer (A full screen, scrollable text file viewer, with optional line numbers, tab width, Find, Go to Line, syntax highlighting, follow and piped-in text that is shown as it arrives)
 - Toaster (Windows toast-style popup notifications, stacked across instances, with dynamic text, gradient
   backgrounds and more - see [Toaster Todo](apps/Toaster/Todo-Toaster.md))
 - TomlFileHandler (Reads or writes a key's value in a TOML file)

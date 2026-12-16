@@ -22,7 +22,6 @@ internal sealed class ViewerSession
     private readonly int _line;
     private readonly int _column;
     private readonly bool _follow;
-    private readonly string? _standardInputText;
     private readonly List<Action<ViewerSession>> _steps = [];
 
     private IApplication _app = null!;
@@ -31,11 +30,20 @@ internal sealed class ViewerSession
 
     /// <param name="extension">The file's extension - which is what "Auto" syntax highlighting goes by</param>
     /// <param name="follow">Start by following the file (the poll interval is short, so a test needn't wait long - or can call <see cref="ViewerWindow.Refresh"/>)</param>
-    /// <param name="standardInput">Show the content as text from standard input, rather than as a file</param>
-    public ViewerSession(string content, bool lineNumbers = false, int tabWidth = 4, string syntax = "None", string extension = ".txt", int line = 1, int column = 1, bool follow = false, bool standardInput = false)
+    /// <param name="standardInput">Show the content as text piped in (see <see cref="Input"/>), rather than as a file</param>
+    /// <param name="endOfInput">Whether the piped in content is all of it - or more is to come (<see cref="Input"/>)</param>
+    public ViewerSession(string content, bool lineNumbers = false, int tabWidth = 4, string syntax = "None", string extension = ".txt", int line = 1, int column = 1, bool follow = false, bool standardInput = false, bool endOfInput = true)
     {
         _follow = follow;
-        _standardInputText = standardInput ? content : null;
+
+        if (standardInput)
+        {
+            Input = new ControlledReader();
+            Input.Push(content);
+
+            if (endOfInput)
+                Input.Complete();
+        }
         _path = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N") + extension);
         File.WriteAllText(_path, content);
         _lineNumbers = lineNumbers;
@@ -44,6 +52,9 @@ internal sealed class ViewerSession
         _line = line;
         _column = column;
     }
+
+    /// <summary>What is piped in, when it is - so a step can add to it, end it or break it</summary>
+    public ControlledReader? Input { get; }
 
     /// <summary>The file being viewed - so a step can add to it, or truncate it</summary>
     public string FilePath => _path;
@@ -71,6 +82,12 @@ internal sealed class ViewerSession
         _steps.Add(step);
         return this;
     }
+
+    /// <summary>
+    /// Lets piped in text arrive : it is read on another thread, and added by the viewer's loop - which a step that sleeps lets run once it
+    /// is over. (The step after that makes sure the loop has been round again.)
+    /// </summary>
+    public ViewerSession Wait(int milliseconds = 300) => Step(_ => Thread.Sleep(milliseconds)).Step(_ => { });
 
     public void Press(Key key) => _injector.InjectKey(key, new InputInjectionOptions { AutoProcess = true });
 
@@ -127,7 +144,7 @@ internal sealed class ViewerSession
             _app = app;
             _injector = app.GetInputInjector();
 
-            var source = _standardInputText is null ? TextSource.FromFile(_path) : TextSource.FromText(StandardInput.Name, _standardInputText);
+            var source = Input is null ? TextSource.FromFile(_path) : TextSource.FromStream(StandardInput.Name, Input);
             var options = new ViewerOptions(_lineNumbers, _tabWidth, _syntax, _line, _column, _follow) { PollInterval = TimeSpan.FromMilliseconds(50) };
 
             using var window = new ViewerWindow(app, source, options);

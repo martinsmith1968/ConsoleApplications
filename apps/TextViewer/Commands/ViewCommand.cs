@@ -45,7 +45,7 @@ public sealed class ViewCommand : Command<ViewCommand.Settings>
         [DefaultValue(SyntaxSelector.Auto)]
         public string Syntax { get; set; } = SyntaxSelector.Auto;
 
-        [Description("Start at the end of the file, and keep up with it as it grows (like tail -f) until you move away from the end")]
+        [Description("Start at the end, and keep up with the file (or piped in text) as it grows (like tail -f) until you move away from the end")]
         [CommandOption("-f|--Follow", isRequired: false)]
         [DefaultValue(false)]
         public bool Follow { get; set; }
@@ -61,8 +61,6 @@ public sealed class ViewCommand : Command<ViewCommand.Settings>
                 if (!StandardInput.IsRedirected())
                     return ValidationResult.Error("Nothing is piped in to view - give a filename instead");
 
-                if (Follow)
-                    return ValidationResult.Error($"{nameof(Follow)} needs a file - it can't follow text piped in");
             }
             else
             {
@@ -97,9 +95,16 @@ public sealed class ViewCommand : Command<ViewCommand.Settings>
         // text to view), behave like "type" and just write the (formatted) text
         if (Console.IsOutputRedirected || (Console.IsInputRedirected && !useStandardInput))
         {
-            var lines = useStandardInput
-                ? ReadLines(StandardInput.ReadAll())
-                : File.ReadLines(Path.GetFullPath(settings.FileName));
+            IEnumerable<string> lines;
+            if (useStandardInput)
+            {
+                using var reader = StandardInput.Open();
+                lines = ReadLines(reader.ReadToEnd());
+            }
+            else
+            {
+                lines = File.ReadLines(Path.GetFullPath(settings.FileName));
+            }
 
             PlainTextRenderer.Write(Console.Out, lines, settings.LineNumbers, settings.Tabs);
             return 0;
@@ -108,8 +113,8 @@ public sealed class ViewCommand : Command<ViewCommand.Settings>
         TextSource source;
         if (useStandardInput)
         {
-            // All of it has to be read before the keyboard can be handed back to the viewer
-            source = TextSource.FromText(StandardInput.Name, StandardInput.ReadAll());
+            // Open it first: the viewer keeps reading the pipe while the keyboard is handed back to it
+            source = TextSource.FromStream(StandardInput.Name, StandardInput.Open());
             StandardInput.ReattachKeyboard();
         }
         else

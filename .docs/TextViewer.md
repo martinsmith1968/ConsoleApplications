@@ -37,7 +37,7 @@ OPTIONS:
     -l, --Line                                 1          The line to start on (the first is 1) - or the last line, if the file is shorter
     -c, --Column                               1          The column to start at (the first is 1) - or the end of the line, if it is shorter
     -s, --Syntax                               Auto       Syntax highlighting: Auto (from the file's extension), None (switch it off) or the name of a language (e.g. C#, Json, XML)
-    -f, --Follow +/-                                      Start at the end of the file, and keep up with it as it grows (like tail -f) until you move away from the end
+    -f, --Follow +/-                                      Start at the end, and keep up with the file (or piped in text) as it grows (like tail -f) until you move away from the end
     -@, --ignore-default-arguments-file +/-               Control whether to read the Default arguments file (if present)
     -$, --ignore-local-arguments-file +/-                 Control whether to read the Local arguments file (if present)
     -h, -?, --help                                        Prints help information
@@ -80,6 +80,7 @@ OPTIONS FILES:
 > dir | TextViewer
 > git diff | TextViewer --Syntax None
 > TextViewer - < notes.txt
+> ping -t localhost | TextViewer --Follow
 ```
 
 ### Follow a log file as it grows
@@ -126,7 +127,7 @@ The search wraps around the file, and ignores case unless **Match case** is tick
 
 - The Options menu switches line numbers, word wrap and syntax highlighting on and off, and sets the tab width (2, 4 or 8)
 - **Following** (`-f|--Follow`, or Shift+F, or Options > Follow) starts at the end of the file and adds whatever is written to it - the file is checked twice a second - keeping the end in view, as `tail -f` does. `[following]` shows in the status bar. Moving the cursor away from the end (scrolling back up to read something) stops following; Ctrl+End doesn't. A file that is truncated or replaced is read again from the start. If the file is deleted, what was read stays on screen and the status bar says `[file deleted]`; if it comes back (a log being rotated) it is read again from the start and followed. `-f` starts at the end whatever `-l` / `-c` say, and has no effect when the output is redirected
-- **Piped text:** give no filename (with text piped in), or `-`, to view what is piped in. It is all read before the viewer opens, so a command that runs for a long time - or never ends - shows nothing until it finishes, and it can't be followed. It is named `(stdin)`, so `Auto` syntax highlighting has no extension to go by - use `--Syntax` to name a language. Windows only: the viewer takes its keys from the console (`CONIN$`) rather than the pipe
+- **Piped text:** give no filename (with text piped in), or `-`, to view what is piped in. It is shown as it arrives, and the viewer stays where you are: `[receiving]` shows in the status bar until the input ends (`[end of input]`). `-f` (or Shift+F) keeps the end in view as more arrives, as it does for a file, so `ping -t localhost | TextViewer -f` is a live view. Quit with Ctrl+Q whenever you like. It is named `(stdin)`, so `Auto` syntax highlighting has no extension to go by - use `--Syntax` to name a language. Windows only: the viewer takes its keys from the console (`CONIN$`) rather than the pipe
 - `-l|--Line` and `-c|--Column` set where the cursor starts, counting from 1 (both default to 1). A line past the end of the file starts on the last line, and a column past the end of the line at the end of the line; the column counts characters, so a tab is one column. They have no effect when the output is redirected
 - Syntax highlighting is on by default: `-s|--Syntax Auto` chooses the language from the file's extension (a file with no known language is shown plain), `None` switches it off, or give a language by name (`C#`, `Json`, `XML`, `HTML`, `CSS`, `JavaScript`, `Python`, `PowerShell`, `TSQL`, `VB`, `Java`, `Go`, `C++`, `MarkDown` and `XmlDoc` - case is ignored). The status bar shows the language in use, and the Options menu switches it on and off
 - The viewer needs a real terminal. When its input or output is redirected (to a file or a pipe) it writes the file out instead, with tabs expanded and (with `-n`) numbered lines, so it can be used like `type`

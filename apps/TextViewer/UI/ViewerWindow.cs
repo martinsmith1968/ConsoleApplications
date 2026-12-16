@@ -26,6 +26,10 @@ internal sealed class ViewerWindow : Window
     private readonly Shortcut _language;
     private readonly IHighlightingDefinition? _syntax;
     private readonly TailReader? _tail;
+    private readonly TextReader? _stream;
+    private readonly CancellationTokenSource _streamCancellation = new();
+    private readonly object _pendingLock = new();
+    private readonly StringBuilder _pending = new();
     private readonly TimeSpan _pollInterval;
     private readonly Dictionary<int, MenuItem> _tabItems = new();
     private bool _dialogOpen;
@@ -33,6 +37,8 @@ internal sealed class ViewerWindow : Window
     private bool _polling;
     private bool _appending;
     private bool _fileMissing;
+    private bool _drainScheduled;
+    private bool _streamEnded;
 
     /// <summary>The text control - exposed for the tests.</summary>
     internal Editor Editor => _editor;
@@ -44,8 +50,9 @@ internal sealed class ViewerWindow : Window
     {
         _app = app;
         _tail = source.Tail;
+        _stream = source.Stream;
         _pollInterval = options.PollInterval;
-        _following = options.Follow && _tail is not null;
+        _following = options.Follow && CanFollow;
 
         Title = source.Name;
         BorderStyle = LineStyle.None;
@@ -125,12 +132,18 @@ internal sealed class ViewerWindow : Window
         if (_following)
             StartPolling();
 
+        if (_stream is not null)
+            StartStreaming(_stream);
+
         UpdatePosition();
         UpdateLanguage();
         SyncTabWidths(options.TabWidth);
     }
 
     private int TextLength => _editor.Document?.TextLength ?? 0;
+
+    /// <summary>Only text that grows can be followed : a file, or what is piped in</summary>
+    private bool CanFollow => _tail is not null || _stream is not null;
 
     private MenuBar CreateMenuBar()
     {
@@ -149,8 +162,7 @@ internal sealed class ViewerWindow : Window
             new("_Syntax Highlighting", "", ToggleSyntax, null) { CommandView = _syntaxCheck }
         };
 
-        // Only a file can grow
-        if (_tail is not null)
+        if (CanFollow)
             options.Add(new MenuItem("_Follow", "Shift+F", ToggleFollow, null) { CommandView = _followCheck });
 
         options.AddRange(tabItems);
@@ -215,8 +227,7 @@ internal sealed class ViewerWindow : Window
 
     private void SetFollow(bool on)
     {
-        // Text from standard input can't grow
-        if (_tail is null || _following == on)
+        if (!CanFollow || _following == on)
             return;
 
         _following = on;
@@ -241,7 +252,8 @@ internal sealed class ViewerWindow : Window
 
     private void StartPolling()
     {
-        if (_polling)
+        // Only a file is polled - piped in text arrives by itself
+        if (_polling || _tail is null)
             return;
 
         _polling = true;
@@ -288,16 +300,48 @@ internal sealed class ViewerWindow : Window
         if (update.IsEmpty)
             return;
 
+        Apply(update.Text, update.Reset);
+    }
+
+    /// <summary>
+    /// Adds text to the end (or, for a <paramref name="reset"/>, replaces all of it). When following that moves to the end; otherwise where
+    /// you are - and what is selected - is left alone.
+    /// </summary>
+    private void Apply(string text, bool reset)
+    {
+        // Inserting at the caret (which is at the end, if the text was empty, or you are at the end) carries the caret - and drops the
+        // selection - along with it, so where things were is put back unless following
+        var caret = _editor.CaretOffset;
+        var hadSelection = _editor.HasSelection;
+        var selectionStart = _editor.SelectionStart;
+        var selectionLength = _editor.SelectionLength;
+
         _appending = true;
         try
         {
-            if (update.Reset)
-                _editor.Text = update.Text;
+            if (reset)
+            {
+                _editor.Text = text;
+                _editor.CaretOffset = _following ? TextLength : 0;
+            }
             else if (_editor.Document is { } document)
-                document.Insert(document.TextLength, update.Text);
+            {
+                document.Insert(document.TextLength, text);
 
-            _editor.ClearSelection();
-            _editor.CaretOffset = _following ? TextLength : Math.Min(_editor.CaretOffset, update.Reset ? 0 : TextLength);
+                if (!_following)
+                {
+                    _editor.CaretOffset = caret;
+
+                    if (hadSelection)
+                        _editor.SelectRange(selectionStart, selectionLength);
+                }
+            }
+
+            if (_following)
+            {
+                _editor.ClearSelection();
+                _editor.CaretOffset = TextLength;
+            }
         }
         finally
         {
@@ -305,6 +349,95 @@ internal sealed class ViewerWindow : Window
         }
 
         UpdatePosition();
+    }
+
+    //----------------------------------------------------------------------------------------------
+    // Piped in text
+
+    /// <summary>Reads the stream, on another thread, handing what arrives to the viewer</summary>
+    private void StartStreaming(TextReader stream)
+    {
+        var cancellation = _streamCancellation.Token;
+
+        _ = Task.Run(async () =>
+        {
+            var buffer = new char[4096];
+
+            try
+            {
+                while (!cancellation.IsCancellationRequested)
+                {
+                    var count = await stream.ReadAsync(buffer.AsMemory(), cancellation);
+                    if (count == 0)
+                        break;
+
+                    Enqueue(new string(buffer, 0, count));
+                }
+            }
+            catch (Exception e) when (e is IOException or ObjectDisposedException or OperationCanceledException)
+            {
+                // The pipe broke, or the viewer is closing - either way, that is the end of it
+            }
+
+            PostToViewer(() =>
+            {
+                _streamEnded = true;
+                UpdatePosition();
+            });
+        });
+    }
+
+    /// <summary>Holds what has arrived, and asks for it to be added - once, however much arrives before the viewer gets to it</summary>
+    private void Enqueue(string text)
+    {
+        lock (_pendingLock)
+        {
+            _pending.Append(text);
+
+            if (_drainScheduled)
+                return;
+
+            _drainScheduled = true;
+        }
+
+        PostToViewer(Drain);
+    }
+
+    private void Drain()
+    {
+        string text;
+        lock (_pendingLock)
+        {
+            text = _pending.ToString();
+            _pending.Clear();
+            _drainScheduled = false;
+        }
+
+        if (text.Length > 0)
+            Apply(text, reset: false);
+    }
+
+    private void PostToViewer(Action action)
+    {
+        if (_streamCancellation.IsCancellationRequested)
+            return;
+
+        try
+        {
+            _app.Invoke(action);
+        }
+        catch (ObjectDisposedException)
+        {
+            // The viewer has closed
+        }
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+            _streamCancellation.Cancel();
+
+        base.Dispose(disposing);
     }
 
     //----------------------------------------------------------------------------------------------
@@ -363,7 +496,24 @@ internal sealed class ViewerWindow : Window
             return;
 
         var location = document.GetLocation(_editor.CaretOffset);
-        _position.Title = $"Ln {location.Line}/{document.LineCount}  Col {location.Column}{(_following ? (_fileMissing ? "  [file deleted]" : "  [following]") : "")}";
+        _position.Title = $"Ln {location.Line}/{document.LineCount}  Col {location.Column}{StatusNote()}";
+    }
+
+    /// <summary>What the status bar says about following / receiving, if anything</summary>
+    private string StatusNote()
+    {
+        if (_fileMissing && _following)
+            return "  [file deleted]";
+
+        if (_stream is not null)
+        {
+            if (_streamEnded)
+                return "  [end of input]";
+
+            return _following ? "  [following]" : "  [receiving]";
+        }
+
+        return _following ? "  [following]" : "";
     }
 
     /// <summary>The offset of a (1 based) line and column, kept within the text</summary>

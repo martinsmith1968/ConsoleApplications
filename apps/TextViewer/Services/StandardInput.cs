@@ -26,18 +26,17 @@ internal static class StandardInput
 
     public static Func<bool> IsRedirected { get; set; } = () => Console.IsInputRedirected;
 
-    public static Func<string> ReadAll { get; set; } = ReadConsoleInput;
+    /// <summary>
+    /// Opens standard input. Open it <i>before</i> <see cref="ReattachKeyboard"/>: the reader keeps hold of the pipe, whatever the standard
+    /// input handle is changed to afterwards.
+    /// </summary>
+    public static Func<TextReader> Open { get; set; } = OpenConsoleInput;
 
-    /// <summary>Gives the keyboard back to the viewer, once all of standard input has been read</summary>
+    /// <summary>Gives the keyboard back to the viewer (it is still reading standard input, so it can't wait for the end of it)</summary>
     public static Action ReattachKeyboard { get; set; } = ConsoleKeyboard.Reattach;
 
-    private static string ReadConsoleInput()
-    {
-        using var stream = Console.OpenStandardInput();
-        using var reader = new StreamReader(stream, Console.InputEncoding, detectEncodingFromByteOrderMarks: true);
-
-        return reader.ReadToEnd();
-    }
+    private static TextReader OpenConsoleInput() =>
+        new StreamReader(Console.OpenStandardInput(), Console.InputEncoding, detectEncodingFromByteOrderMarks: true);
 }
 
 /// <summary>
