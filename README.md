@@ -4,7 +4,7 @@ Useful Console Applications in .NET
 
 ## Applications
 
-- BackgroundTimer (Stub - not yet implemented)
+- BackgroundTimer (Starts, pauses, resumes and stops named timers from separate commands, for timing the parts of a script)
 - BannerText (Prints text banners, with alignment and header/rule options)
 - Calendar (Renders a month or year calendar to the console, with an events table)
 - DiskSummary (Summarises disk space used by the top level folders under a base folder, as a table, breakdown chart or bar chart)

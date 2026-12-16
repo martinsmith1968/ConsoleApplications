@@ -1,0 +1,4 @@
+﻿Name,Started,State,ElapsedSeconds
+alpha,2026-03-14T09:32:00{OFFSET},Active,100
+bravo,2026-03-14T09:31:00{OFFSET},Inactive,10
+charlie,2026-03-14T09:30:00{OFFSET},Active,220

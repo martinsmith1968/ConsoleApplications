@@ -1,0 +1,9 @@
+﻿Accessing Data File: {DATAFILE}
+
+Purging all Stopwatches started before: 2026-02-12 00:00:00 with State: Active
+
+Ignoring: older 2026-02-02 09:30:00 - Inactive - the state does not match
+Ignoring: old 2026-03-11 09:30:00 - Active - started after the threshold
+Ignoring: new 2026-03-14 09:30:00 - Active - started after the threshold
+
+Stopwatches deleted: 0

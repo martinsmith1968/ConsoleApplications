@@ -4,6 +4,7 @@ Tracks which command-line parsing library each app uses, as part of the effort t
 
 ## Spectre.Console.Cli
 
+- BackgroundTimer
 - BannerText
 - Calendar
 - FigLetText
@@ -13,10 +14,7 @@ Tracks which command-line parsing library each app uses, as part of the effort t
 - PrintFormat
 - SpecialFolders
 - Toaster
-- TomlFileHandler (get/set/delete/export; delete and export are TODO stubs)
+- TomlFileHandler
 - VarList
 
-## No CLI parsing (not yet implemented)
-
-- BackgroundTimer — stub app, only prints "Hello, World!"
-
+Every app is now on Spectre.Console.Cli.

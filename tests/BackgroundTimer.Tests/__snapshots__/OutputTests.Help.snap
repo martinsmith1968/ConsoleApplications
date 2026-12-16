@@ -1,0 +1,38 @@
+﻿BackgroundTimer v{VERSION} - Starts, pauses, resumes and stops named timers from separate commands - for timing the parts of a script
+Copyright � 2018-{YEAR} Martin Smith
+
+USAGE:
+    BackgroundTimer [OPTIONS] <COMMAND>
+
+COMMANDS:
+    list              List all the Stopwatches
+    start <name>      Start a named Stopwatch
+    stop <name>       Stop a Stopwatch, showing how long it ran, and forget it
+    cancel <name>     Cancel a Stopwatch - stop it without showing the elapsed time, and forget it
+    elapsed <name>    Show how long a Stopwatch has run so far, without interrupting it
+    pause <name>      Pause a running Stopwatch (its time so far is kept)
+    resume <name>     Resume a paused Stopwatch
+    purge             Purge old Stopwatches - those left behind by scripts that never stopped them
+
+OPTIONS:
+    -h, -?, --help    Prints help information
+    -!, --version     Prints version information
+
+EXAMPLES:
+    BackgroundTimer list
+    BackgroundTimer list -s Elapsed -r
+    BackgroundTimer list -o Csv
+    BackgroundTimer list -o Custom --fmt {name} started %H:%M
+    BackgroundTimer start build
+    BackgroundTimer start build -f -q
+    BackgroundTimer stop build
+    BackgroundTimer stop build -a Done
+    BackgroundTimer cancel build
+    BackgroundTimer elapsed build
+    BackgroundTimer elapsed build -a Compiled
+    BackgroundTimer pause build
+    BackgroundTimer pause build -i
+    BackgroundTimer resume build
+    BackgroundTimer resume build -s
+    BackgroundTimer purge -d 30
+    BackgroundTimer purge -H 12 -s Inactive

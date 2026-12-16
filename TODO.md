@@ -75,7 +75,7 @@ System.CommandLine.
 - [x] Every app has a test project with snapshot (Snapshooter) tests - help (`-?`) and version (`-!`) for each, and help for each command of the multi-command apps - so a change to the shared help provider shows up in every app
   - `BaseOutputTest` captures `Console` and Spectre's `AnsiConsole` as plain text (200 wide), describes the app under test rather than the test project, and normalises the version, the year and the user profile folder (`{VERSION}`, `{YEAR}`, `{USERPROFILE}`)
   - New test projects: BackgroundTimer, Calendar, FigLetText, PauseN, SpecialFolders, VarList (plus snapshot tests added to GUIDGenerator, Toaster and TomlFileHandler)
-  - Output snapshots as well as help: BannerText, PrintFormat, DiskSummary (every style, over a tree with fixed sizes and dates), IniFileHandler, Calendar, FigLetText, GUIDGenerator (from text, so deterministic), TomlFileHandler (`get` / `set` / `delete` / `export`), SpecialFolders (`UserProfile` only, as the other locations vary by machine), PauseN (validation only) and BackgroundTimer (its greeting)
+  - Output snapshots as well as help: BannerText, PrintFormat, DiskSummary (every style, over a tree with fixed sizes and dates), IniFileHandler, Calendar, FigLetText, GUIDGenerator (from text, so deterministic), TomlFileHandler (`get` / `set` / `delete` / `export`), SpecialFolders (`UserProfile` only, as the other locations vary by machine), PauseN (validation only)
   - To change a snapshot: delete its `.snap` file, run the tests, and review the diff
 - [x] Snapshot tests are plain text in CI as well as locally
   - Spectre's profile enrichers spot the build server they're on (GitHub Actions sets `GITHUB_ACTIONS`) and turn ANSI back on over the top of the explicit `Ansi = AnsiSupport.No`, so every help snapshot failed in CI with escape codes in it (`IniFileHandler \u001b[4mremove\u001b[0m`)
@@ -89,7 +89,7 @@ System.CommandLine.
 ### CI
 
 - [X] `ci-build.yml` still has the "Copied from WinFormsApplications - needs adjusting" note - review it
-- [ ] CI publishes every project under `apps\`, including the BackgroundTimer stub
+- [x] CI publishes every project under `apps\` - BackgroundTimer is no longer a stub
 
 ### IniFileHandler
 
@@ -117,8 +117,12 @@ System.CommandLine.
 
 ### BackgroundTimer
 
-- [ ] Only a stub (prints "Hello, World!"): implement or remove (`BackgroundTimer.Tests` snapshots the greeting, to be replaced as it is built)
-- [ ] Doesn't use `CommonCommandApp.Configure`, so has no `-?` / `-!` and no `.docs` entry
+- [x] Implemented as a .NET version of the C++ [Stopwatch](https://github.com/martinsmith1968/NativeWindowsConsoleApplicationsCPP/blob/master/.docs/Stopwatch.md), with the timers kept in a JSON file (`BackgroundTimer.json` in the local application data, or `--df|--DataFileName`) instead of a delimited text one
+  - Commands: `start` (`-f` force, `-q` quiet), `stop`, `cancel`, `elapsed`, `pause`, `resume`, `list` (`-o Display|Csv|Json|Custom`, `--fmt`, `-s` sort, `-r`) and `purge` (`-d` days / `-H` hours, `-s` state)
+  - Elapsed time formats with `{name}` `{action}` `{state}` `{days}` `{hours}` `{minutes}` `{seconds}` and `%Y-%m-%d %H:%M:%S` style codes for the start time; the zero units at the start are left off the default wording, as the original did
+  - Every command that changes the file holds an exclusive lock from reading to writing, so scripts running commands at the same time don't lose each other's changes
+  - Changes from the original: the start time shown is when the timer was first started (the original reset it on each resume); pausing a paused timer, and resuming a running one, are errors (`-i` to ignore) - the original never noticed; `pause` shows its elapsed time once, not twice; names are not case sensitive; the options are named in this repo's style (`-q`, `-s`, `-e`, `-a`, `-i`, `--df`) as Spectre only allows single letter short names
+  - 95 tests, with the clock replaced (`Clock.Now`) so that timers can be given an exact length
 
 ### GUIDGenerator
 
@@ -182,3 +186,4 @@ System.CommandLine.
 - [ ] Add legacy apps
   - [X] TaskbarAlert - Superceded by Toaster
   - [x] PEInfo - now ExeInfo (see below)
+  - [ ] ExcelEd - Command line Excel file editor / builder
