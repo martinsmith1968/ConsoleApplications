@@ -426,6 +426,52 @@ public partial class OutputTests
         keywordOff.ShouldBe(plainOff);
         session.Screens[2].ShouldContain("Plain text");
     }
+    [Theory]
+    [InlineData(1, 1, "Ln 1/100  Col 1")]
+    [InlineData(25, 1, "Ln 25/100  Col 1")]
+    [InlineData(25, 4, "Ln 25/100  Col 4")]
+    [InlineData(100, 2, "Ln 100/100  Col 2")]
+    [InlineData(500, 1, "Ln 100/100  Col 1")]
+    [InlineData(10, 99, "Ln 10/100  Col 14")]
+    public void The_viewer_starts_at_the_line_and_column_asked_for(int line, int column, string expectedStatus)
+    {
+        // Lines look like "10<tab>TAB needle" (every tenth) or "25<tab>TAB", and the column is a character, not a screen, column
+        var session = new ViewerSession(ViewerSession.NumberedLines(100), line: line, column: column)
+            .Step(s => s.Capture())
+            .Run();
+
+        session.StatusLine.ShouldContain(expectedStatus);
+        session.Window.Editor.HasSelection.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void The_line_asked_for_is_scrolled_into_view()
+    {
+        var session = new ViewerSession(ViewerSession.NumberedLines(100), line: 80)
+            .Step(s => s.Capture())
+            .Run();
+
+        session.StatusLine.ShouldContain("Ln 80/100");
+        session.Screen.ShouldContain("80  TAB needle");
+    }
+
+    [Fact]
+    public void Searching_carries_on_from_the_starting_position()
+    {
+        var session = new ViewerSession(ViewerSession.NumberedLines(100), line: 25)
+            .Step(s => s.Press(Key.F.WithCtrl))
+            .Step(s => s.Type("needle"))
+            .Step(s =>
+            {
+                s.Press(Key.Enter);
+                s.Capture();
+                s.Press(Key.Esc);
+            })
+            .Run();
+
+        session.Screens[0].StatusLineOf().ShouldContain("Ln 30/100");
+    }
+
     [Fact]
     public void Ctrl_Q_quits()
     {

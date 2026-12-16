@@ -11,6 +11,8 @@ OPTIONS:
                                                DEFAULT
     -n, --LineNumbers +/-                                 Show line numbers
     -t, --Tabs                                 4          The width of a tab stop, in characters
+    -l, --Line                                 1          The line to start on (the first is 1) - or the last line, if the file is shorter
+    -c, --Column                               1          The column to start at (the first is 1) - or the end of the line, if it is shorter
     -s, --Syntax                               Auto       Syntax highlighting: Auto (from the file's extension), None (switch it off) or the name of a language (e.g. C#, Json, XML)
     -@, --ignore-default-arguments-file +/-               Control whether to read the Default arguments file (if present)
     -$, --ignore-local-arguments-file +/-                 Control whether to read the Local arguments file (if present)

@@ -132,6 +132,53 @@ public partial class OutputTests
     }
 
     [Theory]
+    [InlineData("--Line", "0", "Line must be 1 or more")]
+    [InlineData("-l", "-3", "Line must be 1 or more")]
+    [InlineData("--Column", "0", "Column must be 1 or more")]
+    [InlineData("-c", "-1", "Column must be 1 or more")]
+    public async Task A_start_line_or_column_below_1_is_rejected(string option, string value, string expected)
+    {
+        var path = CreateFile("text");
+        try
+        {
+            var result = await Program.Main([path, option, value]);
+
+            result.ShouldNotBe(0);
+            (OutputText.ToString() + ErrorText).ShouldContain(expected);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Fact]
+    public void The_viewer_starts_at_the_first_line_and_column_by_default()
+    {
+        var settings = new Commands.ViewCommand.Settings();
+
+        settings.Line.ShouldBe(1);
+        settings.Column.ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task The_start_line_and_column_have_no_effect_on_redirected_output()
+    {
+        var path = CreateFile("a\tb\nsecond\n");
+        try
+        {
+            var result = await Program.Main([path, "-l", "2", "-c", "3"]);
+
+            result.ShouldBe(0, OutputText.ToString());
+            OutputText.ToString().ShouldBe($"a   b{Environment.NewLine}second{Environment.NewLine}");
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Theory]
     [InlineData("0")]
     [InlineData("17")]
     public async Task A_tab_width_out_of_range_is_rejected(string tabs)

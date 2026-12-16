@@ -189,6 +189,9 @@ System.CommandLine.
 - [x] Syntax highlighting: `-s|--Syntax Auto|None|<language>` (on by default: `Auto` goes by the file extension; `None` switches it off), an Options menu toggle, and the language in the status bar
   - Uses the Editor's built-in xshd definitions (`HighlightingManager`): C#, JavaScript, HTML, CSS, C++, Go, Java, PowerShell, Python, TSQL, VB, XML, MarkDown, Json and XmlDoc. The TextMate engine (and its native `libonigwrap.dll`) isn't used, so nothing needs bundling for it
   - Tests compare the colours of cells on the headless screen (a keyword, comment and string against an identifier)
+- [x] `-l|--Line` and `-c|--Column` start the cursor at that (1 based) line and column, both defaulting to 1; out of range values are clamped to the end of the file / line, and below 1 is an error
+  - The caret is set again once the viewer is running (`app.Invoke`), as setting it before the first layout doesn't scroll to it
+  - The column is a character position, not a screen column, so a tab counts as one
 - [ ] Syntax highlighting for more languages (INI, TOML, YAML, batch, log files, ...): the Editor has no definitions for them, so they would need xshd files of our own, or the TextMate engine
 - [ ] Syntax highlighting: look at the colours in a real terminal (the Editor maps its theme to the terminal's palette)
 - [ ] Large files: the whole file is read into memory (`Editor.LoadAsync` streams it in, and could be used to keep the UI responsive while it loads)

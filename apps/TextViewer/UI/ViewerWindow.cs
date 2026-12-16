@@ -30,7 +30,9 @@ internal sealed class ViewerWindow : Window
     internal Editor Editor => _editor;
 
     /// <param name="syntax">Auto, None or a language name - see <see cref="SyntaxSelector"/></param>
-    public ViewerWindow(IApplication app, string path, bool lineNumbers, int tabWidth, string syntax)
+    /// <param name="line">The line to start on, counting from 1 (the last line if there are fewer)</param>
+    /// <param name="column">The column to start at, counting from 1 (the end of the line if it is shorter)</param>
+    public ViewerWindow(IApplication app, string path, bool lineNumbers, int tabWidth, string syntax, int line = 1, int column = 1)
     {
         _app = app;
 
@@ -52,7 +54,8 @@ internal sealed class ViewerWindow : Window
             IndentationSize = tabWidth,
             Text = File.ReadAllText(path)
         };
-        _editor.CaretOffset = 0;
+        var startOffset = StartOffset(line, column);
+        _editor.CaretOffset = startOffset;
         _editor.GutterOptions = lineNumbers ? GutterOptions.LineNumbers : GutterOptions.None;
         _editor.FindRequested += (_, _) => ShowFind();
         _editor.CaretChanged += (_, _) => UpdatePosition();
@@ -92,6 +95,10 @@ internal sealed class ViewerWindow : Window
         ]);
 
         Add(menu, _editor, status);
+        // Moving the caret before the first layout doesn't scroll to it, so do it again once the viewer is up
+        if (startOffset > 0)
+            app.Invoke(() => GoTo(startOffset));
+
         UpdatePosition();
         UpdateLanguage();
         SyncTabWidths(tabWidth);
@@ -206,6 +213,17 @@ internal sealed class ViewerWindow : Window
 
         var location = document.GetLocation(_editor.CaretOffset);
         _position.Title = $"Ln {location.Line}/{document.LineCount}  Col {location.Column}";
+    }
+
+    /// <summary>The offset of a (1 based) line and column, kept within the text</summary>
+    private int StartOffset(int line, int column)
+    {
+        if (_editor.Document is not { } document)
+            return 0;
+
+        var documentLine = document.GetLineByNumber(Math.Clamp(line, 1, document.LineCount));
+
+        return documentLine.Offset + Math.Clamp(column - 1, 0, documentLine.Length);
     }
 
     private void GoTo(int offset)

@@ -30,6 +30,16 @@ public sealed class ViewCommand : Command<ViewCommand.Settings>
         [DefaultValue(DefaultTabWidth)]
         public int Tabs { get; set; } = DefaultTabWidth;
 
+        [Description("The line to start on (the first is 1) - or the last line, if the file is shorter")]
+        [CommandOption("-l|--Line", isRequired: false)]
+        [DefaultValue(1)]
+        public int Line { get; set; } = 1;
+
+        [Description("The column to start at (the first is 1) - or the end of the line, if it is shorter")]
+        [CommandOption("-c|--Column", isRequired: false)]
+        [DefaultValue(1)]
+        public int Column { get; set; } = 1;
+
         [Description("Syntax highlighting: Auto (from the file's extension), None (switch it off) or the name of a language (e.g. C#, Json, XML)")]
         [CommandOption("-s|--Syntax", isRequired: false)]
         [DefaultValue(SyntaxSelector.Auto)]
@@ -45,6 +55,12 @@ public sealed class ViewCommand : Command<ViewCommand.Settings>
 
             if (Tabs < 1 || Tabs > MaxTabWidth)
                 return ValidationResult.Error($"{nameof(Tabs)} must be between 1 and {MaxTabWidth}");
+
+            if (Line < 1)
+                return ValidationResult.Error($"{nameof(Line)} must be 1 or more (the first line is 1)");
+
+            if (Column < 1)
+                return ValidationResult.Error($"{nameof(Column)} must be 1 or more (the first column is 1)");
 
             if (!SyntaxSelector.IsValid(Syntax))
                 return ValidationResult.Error($"{nameof(Syntax)} must be {SyntaxSelector.Auto}, {SyntaxSelector.None} or one of: {string.Join(", ", SyntaxSelector.Languages)}");
@@ -64,7 +80,7 @@ public sealed class ViewCommand : Command<ViewCommand.Settings>
             return 0;
         }
 
-        ViewerApp.Run(path, settings.LineNumbers, settings.Tabs, settings.Syntax);
+        ViewerApp.Run(path, settings.LineNumbers, settings.Tabs, settings.Syntax, settings.Line, settings.Column);
 
         return 0;
     }

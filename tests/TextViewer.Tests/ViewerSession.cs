@@ -18,6 +18,8 @@ internal sealed class ViewerSession
     private readonly bool _lineNumbers;
     private readonly int _tabWidth;
     private readonly string _syntax;
+    private readonly int _line;
+    private readonly int _column;
     private readonly List<Action<ViewerSession>> _steps = [];
 
     private IApplication _app = null!;
@@ -25,13 +27,15 @@ internal sealed class ViewerSession
     private IInputInjector _injector = null!;
 
     /// <param name="extension">The file's extension - which is what "Auto" syntax highlighting goes by</param>
-    public ViewerSession(string content, bool lineNumbers = false, int tabWidth = 4, string syntax = "None", string extension = ".txt")
+    public ViewerSession(string content, bool lineNumbers = false, int tabWidth = 4, string syntax = "None", string extension = ".txt", int line = 1, int column = 1)
     {
         _path = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N") + extension);
         File.WriteAllText(_path, content);
         _lineNumbers = lineNumbers;
         _tabWidth = tabWidth;
         _syntax = syntax;
+        _line = line;
+        _column = column;
     }
 
     /// <summary>Text lines "1&lt;tab&gt;TAB", "2&lt;tab&gt;TAB" etc, with "needle" on every tenth line.</summary>
@@ -113,7 +117,7 @@ internal sealed class ViewerSession
             _app = app;
             _injector = app.GetInputInjector();
 
-            using var window = new ViewerWindow(app, _path, _lineNumbers, _tabWidth, _syntax);
+            using var window = new ViewerWindow(app, _path, _lineNumbers, _tabWidth, _syntax, _line, _column);
             _window = window;
 
             Exception? failure = null;
