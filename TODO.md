@@ -173,6 +173,23 @@ System.CommandLine.
 - [x] `get` of a missing key now says which section ("Key: nope not found in section database"), as `delete` already did
 - [x] `CommonHelpProvider` header printed "Copyright © Copyright © ..." (fixed)
 
+### TextViewer
+
+- [x] `TextViewer <filename> [-n|--LineNumbers] [-t|--Tabs <n>]` - a full screen, scrollable, read-only viewer, built on Terminal.Gui
+  - Uses the `Terminal.Gui.Editor` control (read-only, line number gutter, tab width, word wrap, find) rather than Terminal.Gui's own `TextView`, which 2.6.0 marks obsolete in its favour
+  - **Alpha**: `Terminal.Gui.Editor` is `2.5.7`, and depends on an older Terminal.Gui (2.4.17) than the one referenced (2.6.0) - watch for API changes when updating either
+  - `System.Text.Json` is pinned to `11.0.1`, as Terminal.Gui's own `11.0.0` has known vulnerabilities (NU1903)
+  - A native `libonigwrap.dll` (Onigwrap, a dependency of `TextMateSharp` - which the Editor package already brings in for its syntax highlighting) is published next to the single-file exe; it isn't needed until highlighting is used, but would need bundling (`IncludeNativeLibrariesForSelfExtract`) then
+- [x] Ctrl+F opens a modal Find dialog (text, Match case, Next / Previous / Close); Enter searches from the text box or the check box; the last search is remembered, and F3 / Shift+F3 repeat it once the dialog is closed (searches wrap round)
+- [x] Menu bar (F10 / Alt+letter): File (Quit), Search (Find, Next, Previous), Options (Line Numbers, Word Wrap, Tab Width 2 / 4 / 8)
+- [x] When the input or output is redirected the file is written out instead (tabs expanded, optional line numbers) - so it can be tested, and used like `type`
+- [x] Ctrl+Home / Ctrl+End are handled by the viewer: the Editor extends an existing selection (e.g. the last find match) when jumping to the start / end, instead of clearing it
+- [x] Tests (`TextViewer.Tests`): help / version / redirected-output snapshots, and the real window driven headless (Terminal.Gui's ANSI driver and input injector - `ViewerSession`): scrolling, tab width, line numbers, the menu, the Find dialog and F3 / Shift+F3
+  - The steps of a test are run from a chain of timers, not `Invoke`, as only timers keep running inside a modal dialog's loop
+- [ ] Syntax highlighting (the Editor has a `HighlightingDefinition`, TextMate / xshd grammars) - chosen by file extension, with a `--Syntax` override and off by default
+- [ ] Large files: the whole file is read into memory (`Editor.LoadAsync` streams it in, and could be used to keep the UI responsive while it loads)
+- [ ] Verify by eye in a real terminal (Windows Terminal, conhost): colours, mouse wheel and scroll bar, resizing, the menu's check boxes
+- [ ] Choose the current match's highlight colour, and show "Match n of m" in the status bar
 ### Toaster (see `apps/Toaster/Todo-Toaster.md` for detail)
 
 - [ ] Verify by eye: animations, text contrast, alignment, mixed-DPI monitors

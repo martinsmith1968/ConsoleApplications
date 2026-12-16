@@ -1,0 +1,63 @@
+using System.ComponentModel;
+using ConsoleApplications.Common.CommandLine;
+using Spectre.Console;
+using Spectre.Console.Cli;
+using TextViewer.Services;
+using TextViewer.UI;
+
+// ReSharper disable InconsistentNaming
+
+namespace TextViewer.Commands;
+
+public sealed class ViewCommand : Command<ViewCommand.Settings>
+{
+    public const int DefaultTabWidth = 4;
+    public const int MaxTabWidth = 16;
+
+    public sealed class Settings : CommonCommandSettings
+    {
+        [Description("The text file to view")]
+        [CommandArgument(0, "<filename>")]
+        public string FileName { get; set; } = "";
+
+        [Description("Show line numbers")]
+        [CommandOption("-n|--LineNumbers", isRequired: false)]
+        [DefaultValue(false)]
+        public bool LineNumbers { get; set; }
+
+        [Description("The width of a tab stop, in characters")]
+        [CommandOption("-t|--Tabs", isRequired: false)]
+        [DefaultValue(DefaultTabWidth)]
+        public int Tabs { get; set; } = DefaultTabWidth;
+
+        public override ValidationResult Validate()
+        {
+            if (string.IsNullOrWhiteSpace(FileName))
+                return ValidationResult.Error("A filename must be specified");
+
+            if (!File.Exists(FileName))
+                return ValidationResult.Error($"File not found: {FileName}");
+
+            if (Tabs < 1 || Tabs > MaxTabWidth)
+                return ValidationResult.Error($"{nameof(Tabs)} must be between 1 and {MaxTabWidth}");
+
+            return ValidationResult.Success();
+        }
+    }
+
+    public override int Execute(CommandContext context, Settings settings, CancellationToken cancellationToken)
+    {
+        var path = Path.GetFullPath(settings.FileName);
+
+        // The full screen viewer needs a real terminal - when redirected, behave like "type" and just write the (formatted) text
+        if (Console.IsInputRedirected || Console.IsOutputRedirected)
+        {
+            PlainTextRenderer.Write(Console.Out, File.ReadLines(path), settings.LineNumbers, settings.Tabs);
+            return 0;
+        }
+
+        ViewerApp.Run(path, settings.LineNumbers, settings.Tabs);
+
+        return 0;
+    }
+}

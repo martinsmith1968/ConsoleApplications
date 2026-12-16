@@ -19,6 +19,7 @@
     Reuse the apps already built into the temp folder by an earlier run
 #>
 param (
+    [string[]]$Apps = @(),
     [switch]$SkipBuild
 )
 

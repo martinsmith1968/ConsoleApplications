@@ -1,0 +1,8 @@
+{
+  "profiles": {
+    "TextViewer": {
+      "commandName": "Project",
+      "commandLineArgs": "--version"
+    }
+  }
+}

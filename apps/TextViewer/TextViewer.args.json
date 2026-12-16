@@ -1,0 +1,17 @@
+{
+  "FileVersion": 2,
+  "Id": "9c8b7a6d-5e4f-4a3b-9c2d-1e0f9a8b7c6d",
+  "Items": [
+    {
+      "Id": "046d20a9-69a1-4fd7-be98-64e505b74801",
+      "Command": "TextViewer",
+      "LaunchProfile": "TextViewer",
+      "Items": [
+        {
+          "Id": "f5c681c7-faf4-49b7-ac47-cb0086dfcf12",
+          "Command": "--version"
+        }
+      ]
+    }
+  ]
+}
