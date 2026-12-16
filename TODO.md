@@ -192,6 +192,18 @@ System.CommandLine.
 - [x] `-l|--Line` and `-c|--Column` start the cursor at that (1 based) line and column, both defaulting to 1; out of range values are clamped to the end of the file / line, and below 1 is an error
   - The caret is set again once the viewer is running (`app.Invoke`), as setting it before the first layout doesn't scroll to it
   - The column is a character position, not a screen column, so a tab counts as one
+- [x] Go to Line (Ctrl+G): a dialog taking `line` or `line:column` (1 based; past the end goes to the end; anything else is refused and the dialog stays open). `LinePosition.TryParse` is the parser. Ctrl+G is handled in the editor's `KeyDown`, as a menu item's key only works while the menu is in use
+- [x] `-f|--Follow` (Shift+F, Options > Follow): starts at the end and adds what is written to the file, polled every 500 ms (`ViewerOptions.PollInterval`)
+  - `TailReader` remembers the byte position and keeps a `Decoder` (so a character split between two reads, and a UTF-16 file, come out right); a file that gets shorter is read again from the start
+  - Following stops when the caret leaves the end of the text (`StopFollowingIfMovedAway`), so reading back up the file isn't fought; Ctrl+End doesn't stop it
+  - Not for redirected output (the file is just written out), nor for text from standard input
+- [x] Standard input: no filename with text piped in, or `-`
+  - Spectre can't take a lone `-` as an argument, so `Program` swaps it for the `<stdin>` token (not a possible filename) before parsing (`StandardInput.Translate`)
+  - Read in full first (`StandardInput.ReadAll`), then `ConsoleKeyboard.Reattach` makes `CONIN$` the standard input handle again so Terminal.Gui gets keys from the console, not the end of the pipe. Checked by starting the exe in a hidden console with text piped in - it comes up and stays running - but **not driven by keys**, as nothing here can type into a console
+  - `StandardInput`'s members are replaceable, so the tests never touch the real standard input
+- [ ] Stream standard input as it arrives (`ping x | TextViewer`, or `tail -f x | TextViewer`): it is read to the end first, so nothing shows until the producer finishes
+- [ ] Follow for redirected output (`TextViewer -f file > out`, like `tail -f`)
+- [ ] Verify by eye with real keys: piped text in Windows Terminal and conhost (the keyboard reattach), and follow with a busy log
 - [ ] Syntax highlighting for more languages (INI, TOML, YAML, batch, log files, ...): the Editor has no definitions for them, so they would need xshd files of our own, or the TextMate engine
 - [ ] Syntax highlighting: look at the colours in a real terminal (the Editor maps its theme to the terminal's palette)
 - [ ] Large files: the whole file is read into memory (`Editor.LoadAsync` streams it in, and could be used to keep the UI responsive while it loads)

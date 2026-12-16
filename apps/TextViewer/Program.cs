@@ -1,6 +1,7 @@
 using ConsoleApplications.Common.CommandLine;
 using Spectre.Console.Cli;
 using TextViewer.Commands;
+using TextViewer.Services;
 
 namespace TextViewer;
 
@@ -20,7 +21,7 @@ internal class Program
                 config.AddExample("Program.cs", "-n", "--Tabs", "2");
             });
 
-            return await app.RunAsync(CommonCommandApp.ExpandArguments<ViewCommand>(args));
+            return await app.RunAsync(CommonCommandApp.ExpandArguments<ViewCommand>(StandardInput.Translate(args)));
         }
         catch (Exception e)
         {

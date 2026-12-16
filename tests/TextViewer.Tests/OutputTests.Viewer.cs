@@ -55,8 +55,8 @@ public partial class OutputTests
             .Step(s => s.Capture())
             .Step(s =>
             {
-                // Line Numbers, Word Wrap, Syntax Highlighting, then the tab widths 2, 4 and 8
-                for (var i = 0; i < 5; i++)
+                // Line Numbers, Word Wrap, Syntax Highlighting, Follow, then the tab widths 2, 4 and 8
+                for (var i = 0; i < 6; i++)
                     s.Press(Key.CursorDown);
                 s.Press(Key.Enter);
                 s.Capture();

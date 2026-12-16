@@ -2,10 +2,10 @@ TextViewer v4.0.0.0-dev - A full screen, scrollable text file viewer with option
 Copyright © 2004-2026 Martin Smith
 
 USAGE:
-    TextViewer <filename> [OPTIONS]
+    TextViewer [filename] [OPTIONS]
 
 ARGUMENTS:
-    <filename>    The text file to view
+    [filename]    The text file to view, or - to view text that is piped in (which is also what happens if there is no filename, and text is piped in)
 
 OPTIONS:
                                                DEFAULT
@@ -14,6 +14,7 @@ OPTIONS:
     -l, --Line                                 1          The line to start on (the first is 1) - or the last line, if the file is shorter
     -c, --Column                               1          The column to start at (the first is 1) - or the end of the line, if it is shorter
     -s, --Syntax                               Auto       Syntax highlighting: Auto (from the file's extension), None (switch it off) or the name of a language (e.g. C#, Json, XML)
+    -f, --Follow +/-                                      Start at the end of the file, and keep up with it as it grows (like tail -f) until you move away from the end
     -@, --ignore-default-arguments-file +/-               Control whether to read the Default arguments file (if present)
     -$, --ignore-local-arguments-file +/-                 Control whether to read the Local arguments file (if present)
     -h, -?, --help                                        Prints help information

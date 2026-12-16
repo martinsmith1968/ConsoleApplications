@@ -1,6 +1,7 @@
 using Terminal.Gui.App;
 using Terminal.Gui.Input;
 using Terminal.Gui.Testing;
+using TextViewer.Services;
 using TextViewer.UI;
 
 namespace TextViewer.Tests;
@@ -20,6 +21,8 @@ internal sealed class ViewerSession
     private readonly string _syntax;
     private readonly int _line;
     private readonly int _column;
+    private readonly bool _follow;
+    private readonly string? _standardInputText;
     private readonly List<Action<ViewerSession>> _steps = [];
 
     private IApplication _app = null!;
@@ -27,8 +30,12 @@ internal sealed class ViewerSession
     private IInputInjector _injector = null!;
 
     /// <param name="extension">The file's extension - which is what "Auto" syntax highlighting goes by</param>
-    public ViewerSession(string content, bool lineNumbers = false, int tabWidth = 4, string syntax = "None", string extension = ".txt", int line = 1, int column = 1)
+    /// <param name="follow">Start by following the file (the poll interval is short, so a test needn't wait long - or can call <see cref="ViewerWindow.Refresh"/>)</param>
+    /// <param name="standardInput">Show the content as text from standard input, rather than as a file</param>
+    public ViewerSession(string content, bool lineNumbers = false, int tabWidth = 4, string syntax = "None", string extension = ".txt", int line = 1, int column = 1, bool follow = false, bool standardInput = false)
     {
+        _follow = follow;
+        _standardInputText = standardInput ? content : null;
         _path = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N") + extension);
         File.WriteAllText(_path, content);
         _lineNumbers = lineNumbers;
@@ -37,6 +44,9 @@ internal sealed class ViewerSession
         _line = line;
         _column = column;
     }
+
+    /// <summary>The file being viewed - so a step can add to it, or truncate it</summary>
+    public string FilePath => _path;
 
     /// <summary>Text lines "1&lt;tab&gt;TAB", "2&lt;tab&gt;TAB" etc, with "needle" on every tenth line.</summary>
     public static string NumberedLines(int count) =>
@@ -117,7 +127,10 @@ internal sealed class ViewerSession
             _app = app;
             _injector = app.GetInputInjector();
 
-            using var window = new ViewerWindow(app, _path, _lineNumbers, _tabWidth, _syntax, _line, _column);
+            var source = _standardInputText is null ? TextSource.FromFile(_path) : TextSource.FromText(StandardInput.Name, _standardInputText);
+            var options = new ViewerOptions(_lineNumbers, _tabWidth, _syntax, _line, _column, _follow) { PollInterval = TimeSpan.FromMilliseconds(50) };
+
+            using var window = new ViewerWindow(app, source, options);
             _window = window;
 
             Exception? failure = null;

@@ -16,8 +16,8 @@ public sealed class ViewCommand : Command<ViewCommand.Settings>
 
     public sealed class Settings : CommonCommandSettings
     {
-        [Description("The text file to view")]
-        [CommandArgument(0, "<filename>")]
+        [Description("The text file to view, or - to view text that is piped in (which is also what happens if there is no filename, and text is piped in)")]
+        [CommandArgument(0, "[filename]")]
         public string FileName { get; set; } = "";
 
         [Description("Show line numbers")]
@@ -45,13 +45,33 @@ public sealed class ViewCommand : Command<ViewCommand.Settings>
         [DefaultValue(SyntaxSelector.Auto)]
         public string Syntax { get; set; } = SyntaxSelector.Auto;
 
+        [Description("Start at the end of the file, and keep up with it as it grows (like tail -f) until you move away from the end")]
+        [CommandOption("-f|--Follow", isRequired: false)]
+        [DefaultValue(false)]
+        public bool Follow { get; set; }
+
+        /// <summary>Whether to view what is piped in, rather than a file</summary>
+        public bool UseStandardInput =>
+            FileName == StandardInput.Token || (string.IsNullOrWhiteSpace(FileName) && StandardInput.IsRedirected());
+
         public override ValidationResult Validate()
         {
-            if (string.IsNullOrWhiteSpace(FileName))
-                return ValidationResult.Error("A filename must be specified");
+            if (UseStandardInput)
+            {
+                if (!StandardInput.IsRedirected())
+                    return ValidationResult.Error("Nothing is piped in to view - give a filename instead");
 
-            if (!File.Exists(FileName))
-                return ValidationResult.Error($"File not found: {FileName}");
+                if (Follow)
+                    return ValidationResult.Error($"{nameof(Follow)} needs a file - it can't follow text piped in");
+            }
+            else
+            {
+                if (string.IsNullOrWhiteSpace(FileName))
+                    return ValidationResult.Error($"A filename must be specified (or pipe text in, or give {StandardInput.Argument} to view standard input)");
+
+                if (!File.Exists(FileName))
+                    return ValidationResult.Error($"File not found: {FileName}");
+            }
 
             if (Tabs < 1 || Tabs > MaxTabWidth)
                 return ValidationResult.Error($"{nameof(Tabs)} must be between 1 and {MaxTabWidth}");
@@ -71,17 +91,45 @@ public sealed class ViewCommand : Command<ViewCommand.Settings>
 
     public override int Execute(CommandContext context, Settings settings, CancellationToken cancellationToken)
     {
-        var path = Path.GetFullPath(settings.FileName);
+        var useStandardInput = settings.UseStandardInput;
 
-        // The full screen viewer needs a real terminal - when redirected, behave like "type" and just write the (formatted) text
-        if (Console.IsInputRedirected || Console.IsOutputRedirected)
+        // The full screen viewer needs a real terminal - when its output is redirected (or its input is, but not because that is the
+        // text to view), behave like "type" and just write the (formatted) text
+        if (Console.IsOutputRedirected || (Console.IsInputRedirected && !useStandardInput))
         {
-            PlainTextRenderer.Write(Console.Out, File.ReadLines(path), settings.LineNumbers, settings.Tabs);
+            var lines = useStandardInput
+                ? ReadLines(StandardInput.ReadAll())
+                : File.ReadLines(Path.GetFullPath(settings.FileName));
+
+            PlainTextRenderer.Write(Console.Out, lines, settings.LineNumbers, settings.Tabs);
             return 0;
         }
 
-        ViewerApp.Run(path, settings.LineNumbers, settings.Tabs, settings.Syntax, settings.Line, settings.Column);
+        TextSource source;
+        if (useStandardInput)
+        {
+            // All of it has to be read before the keyboard can be handed back to the viewer
+            source = TextSource.FromText(StandardInput.Name, StandardInput.ReadAll());
+            StandardInput.ReattachKeyboard();
+        }
+        else
+        {
+            source = TextSource.FromFile(Path.GetFullPath(settings.FileName));
+        }
+
+        ViewerApp.Run(source, new ViewerOptions(settings.LineNumbers, settings.Tabs, settings.Syntax, settings.Line, settings.Column, settings.Follow));
 
         return 0;
+    }
+
+    private static List<string> ReadLines(string text)
+    {
+        var lines = new List<string>();
+        using var reader = new StringReader(text);
+
+        while (reader.ReadLine() is { } line)
+            lines.Add(line);
+
+        return lines;
     }
 }

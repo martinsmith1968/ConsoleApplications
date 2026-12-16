@@ -1,3 +1,4 @@
+using System.Text;
 using Terminal.Gui.App;
 using Terminal.Gui.Drawing;
 using Terminal.Gui.Editor;
@@ -21,22 +22,31 @@ internal sealed class ViewerWindow : Window
     private readonly CheckBox _lineNumbersCheck;
     private readonly CheckBox _wordWrapCheck;
     private readonly CheckBox _syntaxCheck;
+    private readonly CheckBox _followCheck;
     private readonly Shortcut _language;
     private readonly IHighlightingDefinition? _syntax;
+    private readonly TailReader? _tail;
+    private readonly TimeSpan _pollInterval;
     private readonly Dictionary<int, MenuItem> _tabItems = new();
-    private bool _findOpen;
+    private bool _dialogOpen;
+    private bool _following;
+    private bool _polling;
+    private bool _appending;
 
     /// <summary>The text control - exposed for the tests.</summary>
     internal Editor Editor => _editor;
 
-    /// <param name="syntax">Auto, None or a language name - see <see cref="SyntaxSelector"/></param>
-    /// <param name="line">The line to start on, counting from 1 (the last line if there are fewer)</param>
-    /// <param name="column">The column to start at, counting from 1 (the end of the line if it is shorter)</param>
-    public ViewerWindow(IApplication app, string path, bool lineNumbers, int tabWidth, string syntax, int line = 1, int column = 1)
+    /// <summary>Whether the viewer is keeping up with the end of the file - exposed for the tests.</summary>
+    internal bool Following => _following;
+
+    public ViewerWindow(IApplication app, TextSource source, ViewerOptions options)
     {
         _app = app;
+        _tail = source.Tail;
+        _pollInterval = options.PollInterval;
+        _following = options.Follow && _tail is not null;
 
-        Title = Path.GetFileName(path);
+        Title = source.Name;
         BorderStyle = LineStyle.None;
         X = 0;
         Y = 0;
@@ -51,21 +61,31 @@ internal sealed class ViewerWindow : Window
             Height = Dim.Fill(1),
             ReadOnly = true,
             ViewportSettings = ViewportSettingsFlags.HasScrollBars,
-            IndentationSize = tabWidth,
-            Text = File.ReadAllText(path)
+            IndentationSize = options.TabWidth,
+            Text = source.Text
         };
-        var startOffset = StartOffset(line, column);
+
+        // Following starts at the end, as tail does
+        var startOffset = _following ? TextLength : StartOffset(options.Line, options.Column);
         _editor.CaretOffset = startOffset;
-        _editor.GutterOptions = lineNumbers ? GutterOptions.LineNumbers : GutterOptions.None;
+        _editor.GutterOptions = options.LineNumbers ? GutterOptions.LineNumbers : GutterOptions.None;
         _editor.FindRequested += (_, _) => ShowFind();
-        _editor.CaretChanged += (_, _) => UpdatePosition();
+        _editor.CaretChanged += (_, _) =>
+        {
+            StopFollowingIfMovedAway();
+            UpdatePosition();
+        };
         _editor.KeyDown += (_, key) =>
         {
             // The editor extends an existing selection (e.g. the last find match) when jumping to the start / end, rather than clearing it
             if (key == Key.Home.WithCtrl)
                 GoTo(0);
             else if (key == Key.End.WithCtrl)
-                GoTo(_editor.Document?.TextLength ?? 0);
+                GoTo(TextLength);
+            else if (key == Key.F.WithShift || key.AsRune == new Rune('F'))
+                ToggleFollow();
+            else if (key == Key.G.WithCtrl)
+                ShowGoTo();
             else
                 return;
 
@@ -73,12 +93,13 @@ internal sealed class ViewerWindow : Window
         };
 
         // What the menu switches on : the language asked for, or else the one for the extension
-        _syntax = SyntaxSelector.Resolve(SyntaxSelector.IsNone(syntax) ? SyntaxSelector.Auto : syntax, path);
-        _editor.HighlightingDefinition = SyntaxSelector.IsNone(syntax) ? null : _syntax;
+        _syntax = SyntaxSelector.Resolve(SyntaxSelector.IsNone(options.Syntax) ? SyntaxSelector.Auto : options.Syntax, source.Name);
+        _editor.HighlightingDefinition = SyntaxSelector.IsNone(options.Syntax) ? null : _syntax;
 
-        _lineNumbersCheck = new CheckBox { Title = "_Line Numbers", Value = ToCheckState(lineNumbers) };
+        _lineNumbersCheck = new CheckBox { Title = "_Line Numbers", Value = ToCheckState(options.LineNumbers) };
         _wordWrapCheck = new CheckBox { Title = "_Word Wrap", Value = ToCheckState(false) };
         _syntaxCheck = new CheckBox { Title = "_Syntax Highlighting", Value = ToCheckState(_editor.HighlightingDefinition is not null) };
+        _followCheck = new CheckBox { Title = "_Follow", Value = ToCheckState(_following) };
 
         var menu = CreateMenuBar();
 
@@ -95,14 +116,20 @@ internal sealed class ViewerWindow : Window
         ]);
 
         Add(menu, _editor, status);
+
         // Moving the caret before the first layout doesn't scroll to it, so do it again once the viewer is up
         if (startOffset > 0)
-            app.Invoke(() => GoTo(startOffset));
+            app.Invoke(() => GoTo(_following ? TextLength : startOffset));
+
+        if (_following)
+            StartPolling();
 
         UpdatePosition();
         UpdateLanguage();
-        SyncTabWidths(tabWidth);
+        SyncTabWidths(options.TabWidth);
     }
+
+    private int TextLength => _editor.Document?.TextLength ?? 0;
 
     private MenuBar CreateMenuBar()
     {
@@ -114,6 +141,19 @@ internal sealed class ViewerWindow : Window
                 return item;
             });
 
+        var options = new List<MenuItem>
+        {
+            new("_Line Numbers", "", ToggleLineNumbers, null) { CommandView = _lineNumbersCheck },
+            new("_Word Wrap", "", ToggleWordWrap, null) { CommandView = _wordWrapCheck },
+            new("_Syntax Highlighting", "", ToggleSyntax, null) { CommandView = _syntaxCheck }
+        };
+
+        // Only a file can grow
+        if (_tail is not null)
+            options.Add(new MenuItem("_Follow", "Shift+F", ToggleFollow, null) { CommandView = _followCheck });
+
+        options.AddRange(tabItems);
+
         return new MenuBar(
         [
             new MenuBarItem("_File",
@@ -124,15 +164,10 @@ internal sealed class ViewerWindow : Window
             [
                 new MenuItem("_Find...", Key.F.WithCtrl, ShowFind),
                 new MenuItem("Find _Next", Key.F3, () => FindAgain(forwards: true)),
-                new MenuItem("Find _Previous", Key.F3.WithShift, () => FindAgain(forwards: false))
+                new MenuItem("Find _Previous", Key.F3.WithShift, () => FindAgain(forwards: false)),
+                new MenuItem("_Go to Line...", Key.G.WithCtrl, ShowGoTo)
             ]),
-            new MenuBarItem("_Options",
-            [
-                new MenuItem("_Line Numbers", "", ToggleLineNumbers, null) { CommandView = _lineNumbersCheck },
-                new MenuItem("_Word Wrap", "", ToggleWordWrap, null) { CommandView = _wordWrapCheck },
-                new MenuItem("_Syntax Highlighting", "", ToggleSyntax, null) { CommandView = _syntaxCheck },
-                ..tabItems
-            ])
+            new MenuBarItem("_Options", options.ToArray())
         ]);
     }
 
@@ -172,24 +207,122 @@ internal sealed class ViewerWindow : Window
             item.Title = $"{(width == current ? "(o)" : "( )")} Tab Width {width}";
     }
 
-    private void ShowFind()
+    //----------------------------------------------------------------------------------------------
+    // Follow
+
+    private void ToggleFollow() => SetFollow(!_following);
+
+    private void SetFollow(bool on)
     {
-        if (_findOpen)
+        // Text from standard input can't grow
+        if (_tail is null || _following == on)
             return;
 
-        _findOpen = true;
+        _following = on;
+        _followCheck.Value = ToCheckState(on);
+
+        if (on)
+        {
+            Refresh();
+            GoTo(TextLength);
+            StartPolling();
+        }
+
+        UpdatePosition();
+    }
+
+    /// <summary>Following ends when the caret is moved away from the end of the text (scrolling back up to read something)</summary>
+    private void StopFollowingIfMovedAway()
+    {
+        if (_following && !_appending && _editor.CaretOffset != TextLength)
+            SetFollow(false);
+    }
+
+    private void StartPolling()
+    {
+        if (_polling)
+            return;
+
+        _polling = true;
+        _app.AddTimeout(_pollInterval, () =>
+        {
+            if (!_following)
+            {
+                _polling = false;
+                return false;
+            }
+
+            Refresh();
+            return true;
+        });
+    }
+
+    /// <summary>
+    /// Adds whatever has been written to the end of the file since it was last read (or reloads it, if it was truncated), and - if following -
+    /// moves to the end.
+    /// </summary>
+    internal void Refresh()
+    {
+        if (_tail is null)
+            return;
+
+        var update = _tail.ReadNew();
+        if (update.IsEmpty)
+            return;
+
+        _appending = true;
         try
+        {
+            if (update.Reset)
+                _editor.Text = update.Text;
+            else if (_editor.Document is { } document)
+                document.Insert(document.TextLength, update.Text);
+
+            _editor.ClearSelection();
+            _editor.CaretOffset = _following ? TextLength : Math.Min(_editor.CaretOffset, update.Reset ? 0 : TextLength);
+        }
+        finally
+        {
+            _appending = false;
+        }
+
+        UpdatePosition();
+    }
+
+    //----------------------------------------------------------------------------------------------
+    // Dialogs
+
+    private void ShowFind()
+    {
+        RunDialog(() =>
         {
             // Start from what is selected, if anything
             if (_editor.HasSelection && !_editor.SelectedText.Contains('\n'))
                 _find.Text = _editor.SelectedText;
 
-            using var dialog = new FindDialog(_editor, _find);
+            return new FindDialog(_editor, _find);
+        });
+    }
+
+    private void ShowGoTo()
+    {
+        RunDialog(() => new GoToDialog(_editor.Document?.LineCount ?? 1, (line, column) => GoTo(StartOffset(line, column))));
+    }
+
+    private void RunDialog(Func<Dialog> create)
+    {
+        if (_dialogOpen)
+            return;
+
+        _dialogOpen = true;
+        try
+        {
+            using var dialog = create();
             _app.Run(dialog);
         }
         finally
         {
-            _findOpen = false;
+            _dialogOpen = false;
             _editor.SetFocus();
         }
     }
@@ -212,7 +345,7 @@ internal sealed class ViewerWindow : Window
             return;
 
         var location = document.GetLocation(_editor.CaretOffset);
-        _position.Title = $"Ln {location.Line}/{document.LineCount}  Col {location.Column}";
+        _position.Title = $"Ln {location.Line}/{document.LineCount}  Col {location.Column}{(_following ? "  [following]" : "")}";
     }
 
     /// <summary>The offset of a (1 based) line and column, kept within the text</summary>
