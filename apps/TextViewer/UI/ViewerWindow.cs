@@ -1,9 +1,11 @@
 using Terminal.Gui.App;
 using Terminal.Gui.Drawing;
 using Terminal.Gui.Editor;
+using Terminal.Gui.Editor.Highlighting;
 using Terminal.Gui.Input;
 using Terminal.Gui.ViewBase;
 using Terminal.Gui.Views;
+using TextViewer.Services;
 
 namespace TextViewer.UI;
 
@@ -18,13 +20,17 @@ internal sealed class ViewerWindow : Window
     private readonly Shortcut _position;
     private readonly CheckBox _lineNumbersCheck;
     private readonly CheckBox _wordWrapCheck;
+    private readonly CheckBox _syntaxCheck;
+    private readonly Shortcut _language;
+    private readonly IHighlightingDefinition? _syntax;
     private readonly Dictionary<int, MenuItem> _tabItems = new();
     private bool _findOpen;
 
     /// <summary>The text control - exposed for the tests.</summary>
     internal Editor Editor => _editor;
 
-    public ViewerWindow(IApplication app, string path, bool lineNumbers, int tabWidth)
+    /// <param name="syntax">Auto, None or a language name - see <see cref="SyntaxSelector"/></param>
+    public ViewerWindow(IApplication app, string path, bool lineNumbers, int tabWidth, string syntax)
     {
         _app = app;
 
@@ -63,11 +69,17 @@ internal sealed class ViewerWindow : Window
             key.Handled = true;
         };
 
+        // What the menu switches on : the language asked for, or else the one for the extension
+        _syntax = SyntaxSelector.Resolve(SyntaxSelector.IsNone(syntax) ? SyntaxSelector.Auto : syntax, path);
+        _editor.HighlightingDefinition = SyntaxSelector.IsNone(syntax) ? null : _syntax;
+
         _lineNumbersCheck = new CheckBox { Title = "_Line Numbers", Value = ToCheckState(lineNumbers) };
         _wordWrapCheck = new CheckBox { Title = "_Word Wrap", Value = ToCheckState(false) };
+        _syntaxCheck = new CheckBox { Title = "_Syntax Highlighting", Value = ToCheckState(_editor.HighlightingDefinition is not null) };
 
         var menu = CreateMenuBar();
 
+        _language = new Shortcut { Title = "", CanFocus = false };
         _position = new Shortcut { Title = "", CanFocus = false };
         var status = new StatusBar(
         [
@@ -75,11 +87,13 @@ internal sealed class ViewerWindow : Window
             new Shortcut(Key.F3, "Next", () => FindAgain(forwards: true)),
             new Shortcut(Key.F3.WithShift, "Previous", () => FindAgain(forwards: false)),
             new Shortcut(Key.Q.WithCtrl, "Quit", Quit),
+            _language,
             _position
         ]);
 
         Add(menu, _editor, status);
         UpdatePosition();
+        UpdateLanguage();
         SyncTabWidths(tabWidth);
     }
 
@@ -109,6 +123,7 @@ internal sealed class ViewerWindow : Window
             [
                 new MenuItem("_Line Numbers", "", ToggleLineNumbers, null) { CommandView = _lineNumbersCheck },
                 new MenuItem("_Word Wrap", "", ToggleWordWrap, null) { CommandView = _wordWrapCheck },
+                new MenuItem("_Syntax Highlighting", "", ToggleSyntax, null) { CommandView = _syntaxCheck },
                 ..tabItems
             ])
         ]);
@@ -126,6 +141,17 @@ internal sealed class ViewerWindow : Window
         _editor.WordWrap = !_editor.WordWrap;
         _wordWrapCheck.Value = ToCheckState(_editor.WordWrap);
     }
+
+    private void ToggleSyntax()
+    {
+        // Nothing to switch on when there is no language for the file
+        var on = _editor.HighlightingDefinition is null && _syntax is not null;
+        _editor.HighlightingDefinition = on ? _syntax : null;
+        _syntaxCheck.Value = ToCheckState(on);
+        UpdateLanguage();
+    }
+
+    private void UpdateLanguage() => _language.Title = _editor.HighlightingDefinition?.Name ?? "Plain text";
 
     private void SetTabWidth(int width)
     {

@@ -30,6 +30,11 @@ public sealed class ViewCommand : Command<ViewCommand.Settings>
         [DefaultValue(DefaultTabWidth)]
         public int Tabs { get; set; } = DefaultTabWidth;
 
+        [Description("Syntax highlighting: Auto (from the file's extension), None (switch it off) or the name of a language (e.g. C#, Json, XML)")]
+        [CommandOption("-s|--Syntax", isRequired: false)]
+        [DefaultValue(SyntaxSelector.Auto)]
+        public string Syntax { get; set; } = SyntaxSelector.Auto;
+
         public override ValidationResult Validate()
         {
             if (string.IsNullOrWhiteSpace(FileName))
@@ -40,6 +45,9 @@ public sealed class ViewCommand : Command<ViewCommand.Settings>
 
             if (Tabs < 1 || Tabs > MaxTabWidth)
                 return ValidationResult.Error($"{nameof(Tabs)} must be between 1 and {MaxTabWidth}");
+
+            if (!SyntaxSelector.IsValid(Syntax))
+                return ValidationResult.Error($"{nameof(Syntax)} must be {SyntaxSelector.Auto}, {SyntaxSelector.None} or one of: {string.Join(", ", SyntaxSelector.Languages)}");
 
             return ValidationResult.Success();
         }
@@ -56,7 +64,7 @@ public sealed class ViewCommand : Command<ViewCommand.Settings>
             return 0;
         }
 
-        ViewerApp.Run(path, settings.LineNumbers, settings.Tabs);
+        ViewerApp.Run(path, settings.LineNumbers, settings.Tabs, settings.Syntax);
 
         return 0;
     }

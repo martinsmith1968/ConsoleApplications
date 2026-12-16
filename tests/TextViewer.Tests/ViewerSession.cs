@@ -17,18 +17,21 @@ internal sealed class ViewerSession
     private readonly string _path;
     private readonly bool _lineNumbers;
     private readonly int _tabWidth;
+    private readonly string _syntax;
     private readonly List<Action<ViewerSession>> _steps = [];
 
     private IApplication _app = null!;
     private ViewerWindow _window = null!;
     private IInputInjector _injector = null!;
 
-    public ViewerSession(string content, bool lineNumbers = false, int tabWidth = 4)
+    /// <param name="extension">The file's extension - which is what "Auto" syntax highlighting goes by</param>
+    public ViewerSession(string content, bool lineNumbers = false, int tabWidth = 4, string syntax = "None", string extension = ".txt")
     {
-        _path = Path.GetTempFileName();
+        _path = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N") + extension);
         File.WriteAllText(_path, content);
         _lineNumbers = lineNumbers;
         _tabWidth = tabWidth;
+        _syntax = syntax;
     }
 
     /// <summary>Text lines "1&lt;tab&gt;TAB", "2&lt;tab&gt;TAB" etc, with "needle" on every tenth line.</summary>
@@ -37,6 +40,9 @@ internal sealed class ViewerSession
 
     /// <summary>The screen, as plain text, as captured by <see cref="Capture"/> - one entry per call</summary>
     public List<string> Screens { get; } = [];
+
+    // The colours of each cell, for each of the screens (the driver is gone once the viewer has ended)
+    private readonly List<Terminal.Gui.Drawing.Attribute?[,]> _attributes = [];
 
     /// <summary>What the steps did, for working out why a test failed</summary>
     public List<string> Log { get; } = [];
@@ -65,10 +71,32 @@ internal sealed class ViewerSession
     {
         _app.LayoutAndDraw(true);
         Screens.Add(_app.Driver!.ToString());
+
+        var contents = _app.Driver!.Contents!;
+        var attributes = new Terminal.Gui.Drawing.Attribute?[contents.GetLength(0), contents.GetLength(1)];
+        for (var row = 0; row < attributes.GetLength(0); row++)
+            for (var column = 0; column < attributes.GetLength(1); column++)
+                attributes[row, column] = contents[row, column].Attribute;
+        _attributes.Add(attributes);
+
         return Screens[^1];
     }
 
     public string Screen => Screens[^1];
+
+    /// <summary>The colours of the first place <paramref name="text"/> appears on the screen as it was last captured (so call <see cref="Capture"/> first)</summary>
+    public Terminal.Gui.Drawing.Attribute? AttributeOf(string text)
+    {
+        var rows = Screen.Split('\n');
+        for (var row = 0; row < rows.Length; row++)
+        {
+            var column = rows[row].IndexOf(text, StringComparison.Ordinal);
+            if (column >= 0)
+                return _attributes[^1][row, column];
+        }
+
+        throw new InvalidOperationException($"\"{text}\" is not on the screen:{Environment.NewLine}{Screen}");
+    }
 
     /// <summary>The status bar's line</summary>
     public string StatusLine => Screen.Split('\n').Last(l => l.Trim().Length > 0);
@@ -85,7 +113,7 @@ internal sealed class ViewerSession
             _app = app;
             _injector = app.GetInputInjector();
 
-            using var window = new ViewerWindow(app, _path, _lineNumbers, _tabWidth);
+            using var window = new ViewerWindow(app, _path, _lineNumbers, _tabWidth, _syntax);
             _window = window;
 
             Exception? failure = null;

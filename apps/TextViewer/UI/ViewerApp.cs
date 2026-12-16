@@ -4,12 +4,12 @@ namespace TextViewer.UI;
 
 internal static class ViewerApp
 {
-    public static void Run(string path, bool lineNumbers, int tabWidth)
+    public static void Run(string path, bool lineNumbers, int tabWidth, string syntax)
     {
         using var app = Application.Create();
         app.Init();
 
-        using var window = new ViewerWindow(app, path, lineNumbers, tabWidth);
+        using var window = new ViewerWindow(app, path, lineNumbers, tabWidth, syntax);
         app.Run(window);
     }
 }

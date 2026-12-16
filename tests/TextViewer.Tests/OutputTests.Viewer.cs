@@ -55,8 +55,8 @@ public partial class OutputTests
             .Step(s => s.Capture())
             .Step(s =>
             {
-                // Line Numbers, Word Wrap, then the tab widths 2, 4 and 8
-                for (var i = 0; i < 4; i++)
+                // Line Numbers, Word Wrap, Syntax Highlighting, then the tab widths 2, 4 and 8
+                for (var i = 0; i < 5; i++)
                     s.Press(Key.CursorDown);
                 s.Press(Key.Enter);
                 s.Capture();
@@ -334,6 +334,98 @@ public partial class OutputTests
         session.StatusLine.ShouldContain("Ln 1/100");
     }
 
+    private const string CSharp = "public class Foo\n{\n    // a comment\n    private string _name = \"text\";\n}\n";
+
+    [Fact]
+    public void Syntax_None_switches_highlighting_off()
+    {
+        var session = new ViewerSession(CSharp, syntax: "None", extension: ".cs")
+            .Step(s => s.Capture())
+            .Run();
+
+        session.AttributeOf("class").ShouldBe(session.AttributeOf("Foo"));
+        session.Window.Editor.HighlightingDefinition.ShouldBeNull();
+        session.StatusLine.ShouldContain("Plain text");
+    }
+
+    [Fact]
+    public void Auto_highlights_by_the_file_extension()
+    {
+        var session = new ViewerSession(CSharp, syntax: "Auto", extension: ".cs")
+            .Step(s => s.Capture())
+            .Run();
+
+        session.AttributeOf("class").ShouldNotBe(session.AttributeOf("Foo"));
+        session.AttributeOf("// a comment").ShouldNotBe(session.AttributeOf("Foo"));
+        session.AttributeOf("\"text\"").ShouldNotBe(session.AttributeOf("Foo"));
+        session.Window.Editor.HighlightingDefinition!.Name.ShouldBe("C#");
+        session.StatusLine.ShouldContain("C#");
+    }
+
+    [Fact]
+    public void Auto_leaves_a_file_with_no_known_language_plain()
+    {
+        var session = new ViewerSession(CSharp, syntax: "Auto", extension: ".txt")
+            .Step(s => s.Capture())
+            .Run();
+
+        session.Window.Editor.HighlightingDefinition.ShouldBeNull();
+        session.AttributeOf("class").ShouldBe(session.AttributeOf("Foo"));
+    }
+
+    [Fact]
+    public void A_language_can_be_named_whatever_the_extension()
+    {
+        var session = new ViewerSession(CSharp, syntax: "c#", extension: ".txt")
+            .Step(s => s.Capture())
+            .Run();
+
+        session.AttributeOf("class").ShouldNotBe(session.AttributeOf("Foo"));
+        session.Window.Editor.HighlightingDefinition!.Name.ShouldBe("C#");
+    }
+
+    [Fact]
+    public void Syntax_highlighting_can_be_switched_on_and_off_from_the_options_menu()
+    {
+        Terminal.Gui.Drawing.Attribute? keywordOn = null, plainOn = null, keywordOff = null, plainOff = null;
+
+        var session = new ViewerSession(CSharp, syntax: "None", extension: ".cs")
+            .Step(s => s.Press(Key.O.WithAlt))
+            .Step(s =>
+            {
+                s.Capture();
+                // Line Numbers, Word Wrap, then Syntax Highlighting
+                s.Press(Key.CursorDown);
+                s.Press(Key.CursorDown);
+                s.Press(Key.Enter);
+            })
+            .Step(s =>
+            {
+                s.Capture();
+                keywordOn = s.AttributeOf("class");
+                plainOn = s.AttributeOf("Foo");
+            })
+            .Step(s => s.Press(Key.O.WithAlt))
+            .Step(s =>
+            {
+                s.Press(Key.CursorDown);
+                s.Press(Key.CursorDown);
+                s.Press(Key.Enter);
+            })
+            .Step(s =>
+            {
+                s.Capture();
+                keywordOff = s.AttributeOf("class");
+                plainOff = s.AttributeOf("Foo");
+            })
+            .Run();
+
+        session.Screens[0].ShouldContain("☐ Syntax Highlighting");
+        keywordOn.ShouldNotBe(plainOn);
+        session.Screens[1].ShouldContain("C#");
+        keywordOff.ShouldBe(plainOff);
+        session.Screens[2].ShouldContain("Plain text");
+    }
     [Fact]
     public void Ctrl_Q_quits()
     {

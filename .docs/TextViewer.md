@@ -34,6 +34,7 @@ OPTIONS:
                                                DEFAULT
     -n, --LineNumbers +/-                                 Show line numbers
     -t, --Tabs                                 4          The width of a tab stop, in characters
+    -s, --Syntax                               Auto       Syntax highlighting: Auto (from the file's extension), None (switch it off) or the name of a language (e.g. C#, Json, XML)
     -@, --ignore-default-arguments-file +/-               Control whether to read the Default arguments file (if present)
     -$, --ignore-local-arguments-file +/-                 Control whether to read the Local arguments file (if present)
     -h, -?, --help                                        Prints help information
@@ -70,6 +71,13 @@ OPTIONS FILES:
 > TextViewer Program.cs -n --Tabs 2
 ```
 
+### Choose or switch off the syntax highlighting
+
+```text
+> TextViewer build.log --Syntax PowerShell
+> TextViewer Program.cs --Syntax None
+```
+
 ## Keys
 
 | Key                    | Action                                              |
@@ -88,7 +96,8 @@ The search wraps around the file, and ignores case unless **Match case** is tick
 
 ## Notes
 
-- The Options menu switches line numbers and word wrap on and off, and sets the tab width (2, 4 or 8)
+- The Options menu switches line numbers, word wrap and syntax highlighting on and off, and sets the tab width (2, 4 or 8)
+- Syntax highlighting is on by default: `-s|--Syntax Auto` chooses the language from the file's extension (a file with no known language is shown plain), `None` switches it off, or give a language by name (`C#`, `Json`, `XML`, `HTML`, `CSS`, `JavaScript`, `Python`, `PowerShell`, `TSQL`, `VB`, `Java`, `Go`, `C++`, `MarkDown` and `XmlDoc` - case is ignored). The status bar shows the language in use, and the Options menu switches it on and off
 - The viewer needs a real terminal. When its input or output is redirected (to a file or a pipe) it writes the file out instead, with tabs expanded and (with `-n`) numbered lines, so it can be used like `type`
 - The whole file is read into memory, so it is meant for ordinary text files rather than very large logs
 - Built on the `Terminal.Gui.Editor` text control, which is still in alpha

@@ -85,6 +85,52 @@ public partial class OutputTests
         Snapshot.Match(Normalise(OutputText.ToString() + ErrorText));
     }
 
+    [Fact]
+    public void Syntax_highlighting_is_on_by_default()
+    {
+        new Commands.ViewCommand.Settings().Syntax.ShouldBe("Auto");
+    }
+
+    [Fact]
+    public async Task A_syntax_that_is_not_a_language_is_rejected()
+    {
+        var path = CreateFile("text");
+        try
+        {
+            var result = await Program.Main([path, "--Syntax", "Klingon"]);
+
+            result.ShouldNotBe(0);
+            var output = OutputText.ToString() + ErrorText;
+            output.ShouldContain("Syntax must be Auto, None or one of:");
+            output.ShouldContain("C#");
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Theory]
+    [InlineData("None")]
+    [InlineData("Auto")]
+    [InlineData("c#")]
+    [InlineData("JSON")]
+    public async Task Syntax_highlighting_has_no_effect_on_redirected_output(string syntax)
+    {
+        var path = CreateFile("a\tb\n");
+        try
+        {
+            var result = await Program.Main([path, "-s", syntax]);
+
+            result.ShouldBe(0, OutputText.ToString());
+            OutputText.ToString().ShouldBe($"a   b{Environment.NewLine}");
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
     [Theory]
     [InlineData("0")]
     [InlineData("17")]
