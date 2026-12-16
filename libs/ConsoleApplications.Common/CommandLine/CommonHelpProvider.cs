@@ -392,11 +392,11 @@ public class CommonHelpProvider : HelpProvider
     }
 
     /// <summary>
-    /// Spectre's public <see cref="ICommandParameter"/> doesn't expose the parameter's type, but the concrete
-    /// implementation has a <c>ParameterType</c> property; fall back to the default value's type.
+    /// The type of a parameter's value. Spectre's help model (<see cref="ICommandParameter"/>) doesn't say, but the objects behind it
+    /// are also <see cref="ICommandParameterInfo"/>, which does; falls back to the type of the default value.
     /// </summary>
     private static Type? GetParameterType(ICommandParameter parameter)
-        => parameter.GetType().GetProperty("ParameterType")?.GetValue(parameter) as Type
+        => (parameter as ICommandParameterInfo)?.ParameterType
            ?? parameter.DefaultValue?.Value?.GetType();
 
     /// <summary>

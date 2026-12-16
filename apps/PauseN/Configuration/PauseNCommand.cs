@@ -48,9 +48,9 @@ public sealed class PauseNCommand : Command<PauseNCommand.Settings>
 
         while (DateTime.UtcNow < timeoutDate)
         {
-            if (Console.KeyAvailable)
+            if (Keyboard.KeyAvailable())
             {
-                Console.ReadKey(true);
+                Keyboard.ReadKey();
                 break;
             }
 

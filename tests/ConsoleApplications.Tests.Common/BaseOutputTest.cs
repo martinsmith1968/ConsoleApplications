@@ -1,3 +1,4 @@
+using System.Reflection;
 using System.Text;
 using ConsoleApplications.Common.CommandLine;
 using Spectre.Console;
@@ -28,6 +29,8 @@ public abstract class BaseOutputTest
     /// </param>
     protected BaseOutputTest(Type? appType = null)
     {
+        EnsureOnlyOneTestClass(GetType().Assembly);
+
         OutputWriter = new StringWriter(OutputText);
         ErrorWriter = new StringWriter(ErrorText);
 
@@ -40,6 +43,32 @@ public abstract class BaseOutputTest
 
         if (appType is not null)
             CommonCommandApp.DescribedAssembly = appType.Assembly;
+    }
+
+    private static readonly HashSet<Assembly> CheckedAssemblies = [];
+
+    /// <summary>
+    /// Fails (once for each test project) if the project has more than one class deriving from <see cref="BaseOutputTest"/>:
+    /// they would be run in parallel, and each replaces <see cref="Console"/>'s output. Make them one class, in several files
+    /// with <c>partial</c>.
+    /// </summary>
+    private static void EnsureOnlyOneTestClass(Assembly assembly)
+    {
+        lock (CheckedAssemblies)
+        {
+            if (!CheckedAssemblies.Add(assembly))
+                return;
+        }
+
+        var classes = assembly.GetTypes()
+            .Where(t => t is { IsAbstract: false, IsClass: true } && t.IsSubclassOf(typeof(BaseOutputTest)))
+            .Select(t => t.FullName)
+            .ToList();
+
+        if (classes.Count > 1)
+            throw new InvalidOperationException(
+                $"{assembly.GetName().Name} has {classes.Count} classes deriving from {nameof(BaseOutputTest)} ({string.Join(", ", classes)}). " +
+                "Console output is global, so xunit would run them in parallel and mix their output up - make them one class, using 'partial'.");
     }
 
     /// <summary>

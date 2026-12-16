@@ -61,7 +61,7 @@ System.CommandLine.
 - [x] Invalid enum values show the valid values: `CommonCommandApp.GetErrorMessage` adds back the converter's message Spectre drops
 - [x] Every `.docs\<App>.md` now has Examples (real output where it is the same on every machine, the command alone where it varies or is interactive) and Notes sections, after the generated Usage; `PopulateHelpText` leaves them alone
   - The example output was captured by running the built apps against scratch files, so re-check it if an app's output changes
-- [ ] `CommonHelpProvider.GetParameterType` reads Spectre's internal option type by reflection - revisit on Spectre upgrades
+- [x] `CommonHelpProvider.GetParameterType` no longer uses reflection: Spectre 0.57 exposes `ICommandParameterInfo.ParameterType`, which the help model's parameters also implement (the enum `Values:` in every help snapshot would change if that stopped being so)
 
 ### Versioning
 
@@ -81,8 +81,10 @@ System.CommandLine.
   - Spectre's profile enrichers spot the build server they're on (GitHub Actions sets `GITHUB_ACTIONS`) and turn ANSI back on over the top of the explicit `Ansi = AnsiSupport.No`, so every help snapshot failed in CI with escape codes in it (`IniFileHandler \u001b[4mremove\u001b[0m`)
   - The test console is now built by `TestConsole.CreatePlain` (in `ConsoleApplications.Tests.Common`) with `Enrichment = new ProfileEnrichment { UseDefaultEnrichers = false }`, shared by `BaseOutputTest` and the consoles the `ConsoleApplications.Common.Tests` command line tests create
   - Reproduce a CI run locally with `GITHUB_ACTIONS=true dotnet test ConsoleApplications.sln`
-- [ ] More output snapshots: SpecialFolders (the other locations - the lookups would need abstracting so they can be faked), Toaster (shows a window) and PauseN (waits for a key press)
-- [ ] Keep every test class that derives from `BaseOutputTest` in one class per test project (via `partial`) - console output is global, so xunit running separate classes in parallel would mix them up
+- [x] More output snapshots: SpecialFolders (every folder, with fixed paths in place of the machine's - `FolderPaths.Resolve` - so the sorting, `--HideEmptyLocation` and the Standard / Table / Grid writers are covered) and PauseN (a fake `Keyboard`: a key press, polling every `-s`, the timeout, and the text)
+  - Found by it: `--HideEmptyLocation` with nothing left to show (e.g. `CommonStartup`, which is empty) crashed in the writers (`Max` of nothing) - it now prints nothing and exits 0
+  - Toaster can't have output snapshots: it shows a window rather than writing anything (its argument handling is covered by `Toaster.Tests`)
+- [x] Every test class that derives from `BaseOutputTest` is one class per test project (via `partial`) - console output is global, so xunit running separate classes in parallel would mix them up. `BaseOutputTest` now checks this itself (once per test project) and fails with a message saying to use `partial` if a project has two
 
 ### CI
 
