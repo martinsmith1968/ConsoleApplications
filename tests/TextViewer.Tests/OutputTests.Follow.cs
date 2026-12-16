@@ -103,6 +103,52 @@ public partial class OutputTests
         new TailReader(file.Path).ReadAll().ShouldBe("text");
     }
 
+    [Fact]
+    public void The_tail_reader_reports_a_deleted_file_as_missing_not_as_an_error()
+    {
+        using var file = new TempFile("one\n");
+        var reader = new TailReader(file.Path);
+        reader.ReadAll();
+
+        File.Delete(file.Path);
+
+        reader.ReadNew().Missing.ShouldBeTrue();
+        reader.ReadNew().Missing.ShouldBeTrue();
+        reader.ReadNew().IsEmpty.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void The_tail_reader_reads_a_file_that_comes_back_from_the_start()
+    {
+        using var file = new TempFile("the original text, which is long\n");
+        var reader = new TailReader(file.Path);
+        reader.ReadAll();
+
+        File.Delete(file.Path);
+        reader.ReadNew().Missing.ShouldBeTrue();
+
+        // Longer than the old one, so it can't be told from an append by its length
+        File.WriteAllText(file.Path, "a replacement file that is rather longer than the original was\n");
+        var update = reader.ReadNew();
+
+        update.ShouldBe(new TailUpdate("a replacement file that is rather longer than the original was\n", Reset: true));
+        reader.ReadNew().IsEmpty.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void The_tail_reader_skips_a_file_that_is_locked_for_the_moment()
+    {
+        using var file = new TempFile("one\n");
+        var reader = new TailReader(file.Path);
+        reader.ReadAll();
+
+        using (new FileStream(file.Path, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+            reader.ReadNew().IsEmpty.ShouldBeTrue();
+
+        File.AppendAllText(file.Path, "two\n");
+        reader.ReadNew().Text.ShouldBe("two\n");
+    }
+
     //----------------------------------------------------------------------------------------------
     // The viewer
 
@@ -302,6 +348,77 @@ public partial class OutputTests
         session.Screens[0].StatusLineOf().ShouldContain("Ln 2/2");
         session.Screens[1].StatusLineOf().ShouldContain("Ln 3/3");
         session.Window.Following.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void A_file_that_is_deleted_while_following_stays_on_screen_and_is_not_an_error()
+    {
+        var session = new ViewerSession(ViewerSession.NumberedLines(100), follow: true)
+            .Step(s =>
+            {
+                File.Delete(s.FilePath);
+                s.Window.Refresh();
+                s.Capture();
+            })
+            .Step(s => Thread.Sleep(300))
+            .Step(s => s.Capture())
+            .Run();
+
+        session.Screens[0].StatusLineOf().ShouldContain("[file deleted]");
+        session.Screens[0].StatusLineOf().ShouldNotContain("[following]");
+        session.Screens[0].ShouldContain("100 TAB needle");
+        session.StatusLine.ShouldContain("[file deleted]");
+        session.Window.Following.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void A_file_that_comes_back_is_read_again_and_followed()
+    {
+        var session = new ViewerSession(ViewerSession.NumberedLines(100), follow: true)
+            .Step(s =>
+            {
+                File.Delete(s.FilePath);
+                s.Window.Refresh();
+            })
+            .Step(s =>
+            {
+                File.WriteAllText(s.FilePath, "rotated 1\nrotated 2");
+                s.Window.Refresh();
+                s.Capture();
+            })
+            .Step(s =>
+            {
+                File.AppendAllText(s.FilePath, "\nrotated 3");
+                s.Window.Refresh();
+                s.Capture();
+            })
+            .Run();
+
+        session.Screens[0].StatusLineOf().ShouldContain("Ln 2/2");
+        session.Screens[0].StatusLineOf().ShouldContain("[following]");
+        session.Screens[0].StatusLineOf().ShouldNotContain("deleted");
+        session.Screens[0].ShouldContain("rotated 1");
+        session.Screens[0].ShouldNotContain("TAB");
+        session.Screens[1].StatusLineOf().ShouldContain("Ln 3/3");
+    }
+
+    [Fact]
+    public void The_viewer_can_still_be_used_and_quit_after_the_file_is_deleted()
+    {
+        var session = new ViewerSession(ViewerSession.NumberedLines(100), follow: true)
+            .Step(s =>
+            {
+                File.Delete(s.FilePath);
+                s.Window.Refresh();
+            })
+            .Step(s => s.Press(Key.PageUp))
+            .Step(s => s.Capture())
+            .Step(s => s.Press(Key.Q.WithCtrl))
+            .Run(stopAfterSteps: false);
+
+        // Moving away from the end stops following, so there is nothing left to show about the file
+        session.Window.Following.ShouldBeFalse();
+        session.StatusLine.ShouldNotContain("[file deleted]");
     }
 
     [Fact]

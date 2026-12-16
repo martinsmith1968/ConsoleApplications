@@ -32,6 +32,7 @@ internal sealed class ViewerWindow : Window
     private bool _following;
     private bool _polling;
     private bool _appending;
+    private bool _fileMissing;
 
     /// <summary>The text control - exposed for the tests.</summary>
     internal Editor Editor => _editor;
@@ -266,7 +267,24 @@ internal sealed class ViewerWindow : Window
         if (_tail is null)
             return;
 
-        var update = _tail.ReadNew();
+        TailUpdate update;
+        try
+        {
+            update = _tail.ReadNew();
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            // Something else has the file for the moment - what is on screen is still right, so try again next time
+            return;
+        }
+
+        // A file that has gone isn't an error - what was read stays on screen, and it is read again if it comes back
+        if (update.Missing != _fileMissing)
+        {
+            _fileMissing = update.Missing;
+            UpdatePosition();
+        }
+
         if (update.IsEmpty)
             return;
 
@@ -345,7 +363,7 @@ internal sealed class ViewerWindow : Window
             return;
 
         var location = document.GetLocation(_editor.CaretOffset);
-        _position.Title = $"Ln {location.Line}/{document.LineCount}  Col {location.Column}{(_following ? "  [following]" : "")}";
+        _position.Title = $"Ln {location.Line}/{document.LineCount}  Col {location.Column}{(_following ? (_fileMissing ? "  [file deleted]" : "  [following]") : "")}";
     }
 
     /// <summary>The offset of a (1 based) line and column, kept within the text</summary>

@@ -2,8 +2,11 @@ using System.Text;
 
 namespace TextViewer.Services;
 
-/// <summary>What <see cref="TailReader.ReadNew"/> found - the text added to the end, or (if the file was truncated or replaced) all of it again</summary>
-internal readonly record struct TailUpdate(string Text, bool Reset)
+/// <summary>
+/// What <see cref="TailReader.ReadNew"/> found - the text added to the end, or (if the file was truncated or replaced) all of it again.
+/// <paramref name="Missing"/> says the file isn't there at the moment (deleted, or being rotated) - it may come back.
+/// </summary>
+internal readonly record struct TailUpdate(string Text, bool Reset, bool Missing = false)
 {
     /// <remarks>The default value has no text at all, rather than an empty string</remarks>
     public bool IsEmpty => string.IsNullOrEmpty(Text) && !Reset;
@@ -18,6 +21,7 @@ internal sealed class TailReader
     private readonly string _path;
     private Decoder _decoder = Encoding.UTF8.GetDecoder();
     private long _position;
+    private bool _missing;
 
     public TailReader(string path)
     {
@@ -45,7 +49,31 @@ internal sealed class TailReader
     /// <summary>What has been added since the last read - nothing (<see cref="TailUpdate.IsEmpty"/>) if the file hasn't grown</summary>
     public TailUpdate ReadNew()
     {
-        using var stream = Open();
+        FileStream stream;
+        try
+        {
+            stream = Open();
+        }
+        catch (Exception e) when (e is FileNotFoundException or DirectoryNotFoundException)
+        {
+            _missing = true;
+            return new TailUpdate("", Reset: false, Missing: true);
+        }
+        catch (IOException)
+        {
+            // Locked for the moment (a log being rotated, say) - try again next time
+            return default;
+        }
+
+        using var _ = stream;
+
+        // Back again after being deleted: a different file, so all of it is new
+        if (_missing)
+        {
+            _missing = false;
+            return new TailUpdate(ReadAll(), Reset: true);
+        }
+
         var length = stream.Length;
 
         if (length < _position)

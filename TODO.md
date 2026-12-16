@@ -195,6 +195,7 @@ System.CommandLine.
 - [x] Go to Line (Ctrl+G): a dialog taking `line` or `line:column` (1 based; past the end goes to the end; anything else is refused and the dialog stays open). `LinePosition.TryParse` is the parser. Ctrl+G is handled in the editor's `KeyDown`, as a menu item's key only works while the menu is in use
 - [x] `-f|--Follow` (Shift+F, Options > Follow): starts at the end and adds what is written to the file, polled every 500 ms (`ViewerOptions.PollInterval`)
   - `TailReader` remembers the byte position and keeps a `Decoder` (so a character split between two reads, and a UTF-16 file, come out right); a file that gets shorter is read again from the start
+  - A deleted file isn't an error (it used to end the viewer with "Could not find file"): `TailUpdate.Missing`, shown as `[file deleted]`, and a file that comes back is read again from the start as a new one (so a longer replacement isn't mistaken for an append). A file that is locked for the moment is skipped until the next poll
   - Following stops when the caret leaves the end of the text (`StopFollowingIfMovedAway`), so reading back up the file isn't fought; Ctrl+End doesn't stop it
   - Not for redirected output (the file is just written out), nor for text from standard input
 - [x] Standard input: no filename with text piped in, or `-`
