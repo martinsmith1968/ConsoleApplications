@@ -121,7 +121,7 @@ OPTIONS FILES:
 In the Go to Line dialog, type a line (`40`) or a line and column (`40:7`), both counting from 1, and press Enter. A position past the end goes to the end, and anything that isn't a position is refused with a message.
 
 In the Find dialog, Enter or **Next** finds the next match, **Previous** the one before, and Esc or **Close** closes it.
-The search wraps around the file, and ignores case unless **Match case** is ticked. **Whole word** leaves out matches inside other words (`cat` in `concatenate`), and **Regex** takes the text as a regular expression (.NET syntax; a pattern that isn't one is refused with a message). Alt+M / Alt+W / Alt+R tick them - the hotkey moves the focus to the check box, so type the text first. The options are remembered, and F3 / Shift+F3 use them.
+The search wraps around the file, and ignores case unless **Match case** is ticked. **Whole word** leaves out matches inside other words (`cat` in `concatenate`), and **Regex** takes the text as a regular expression (.NET syntax; a pattern that isn't one is refused with a message). Alt+M / Alt+W / Alt+R tick them without leaving the text box (or Tab to one and press Space). The options are remembered, and F3 / Shift+F3 use them.
 
 The dialog says which match it found - `Match 3 of 17` - and so does the status bar (`[match 3 of 17]`) for as long as that match is the one selected. Counting stops at 10,000 (`3 of 10000+`), so a huge file full of matches doesn't hold the viewer up. Every match in view is highlighted, not just the current one.
 

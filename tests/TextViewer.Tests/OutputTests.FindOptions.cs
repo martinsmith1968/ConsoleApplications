@@ -155,7 +155,6 @@ public partial class OutputTests
             .Step(s => s.Press(Key.F.WithCtrl))
             .Step(s =>
             {
-                // Typed first: the hotkey moves the focus to the check box
                 s.Type("(");
                 s.Press(new Key('r').WithAlt);
                 s.Press(Key.Enter);
@@ -287,6 +286,52 @@ public partial class OutputTests
         session.Screens[0].ShouldContain("needle");
         var plain = session.AttributeOf("TAB");
         session.AttributeOf("needle", occurrence: 2).ShouldNotBe(plain);
+    }
+
+    [Fact]
+    public void A_check_box_hotkey_ticks_it_without_taking_the_focus_from_the_text_box()
+    {
+        var session = new ViewerSession("a1 b22 c333\n")
+            .Step(s => s.Press(Key.F.WithCtrl))
+            .Step(s =>
+            {
+                // The options first, then the text - which has to still be going into the text box
+                s.Press(new Key('r').WithAlt);
+                s.Press(new Key('m').WithAlt);
+                s.Type(@"\d+");
+                s.Press(Key.Enter);
+                s.Capture();
+                s.Press(new Key('m').WithAlt);
+                s.Capture();
+                s.Press(Key.Esc);
+            })
+            .Run();
+
+        session.Screens[0].ShouldContain(@"Find: \d+");
+        session.Screens[0].ShouldContain("Match 1 of 3");
+        session.Screens[0].ShouldContain("☑ Match case");
+        session.Screens[0].ShouldContain("☑ Regex");
+        session.Screens[1].ShouldContain("☐ Match case");
+        session.Screens[1].ShouldContain(@"Find: \d+");
+    }
+
+    [Fact]
+    public void Tabbing_to_a_check_box_and_pressing_space_still_ticks_it()
+    {
+        var session = new ViewerSession("text")
+            .Step(s => s.Press(Key.F.WithCtrl))
+            .Step(s =>
+            {
+                s.Type("t");
+                s.Press(Key.Tab);
+                s.Press(Key.Space);
+                s.Capture();
+                s.Press(Key.Esc);
+            })
+            .Run();
+
+        session.Screens[0].ShouldContain("☑ Match case");
+        session.Screens[0].ShouldContain("Find: t");
     }
 
     [Fact]

@@ -52,6 +52,22 @@ internal sealed class FindDialog : Dialog
         _wholeWord.Accepting += searchOnEnter;
         _regex.Accepting += searchOnEnter;
 
+        // The check boxes' hotkeys tick them without taking the focus, so what is typed next still goes in the text box
+        // (Tab to a box and Space works as usual, and moves the focus because you did)
+        KeyDown += (_, key) =>
+        {
+            var box = key == Key.M.WithAlt ? _matchCase
+                : key == Key.W.WithAlt ? _wholeWord
+                : key == Key.R.WithAlt ? _regex
+                : null;
+
+            if (box is null)
+                return;
+
+            box.Value = box.Value == CheckState.Checked ? CheckState.UnChecked : CheckState.Checked;
+            key.Handled = true;
+        };
+
         var next = CreateButton("_Next", () => Search(forwards: true));
         var previous = CreateButton("_Previous", () => Search(forwards: false));
         var close = CreateButton("_Close", RequestStop);

@@ -219,7 +219,7 @@ System.CommandLine.
   - The match count is taken when you search, and isn't updated as text arrives (piped in text, or a followed file)
 - [ ] Choose the current match's highlight colour (it is the editor's `Highlight` role now)
 - [ ] Find: counting a very large file for every F3 scans all of it (up to the limit of matches) - move it off the UI thread if it proves slow
-- [ ] Find: Alt+R / Alt+W / Alt+M move the focus to the check box, so what is typed next is lost - put it back in the text box (but that fights tabbing to a box and pressing Space)
+- [x] Find: Alt+M / Alt+W / Alt+R tick the check boxes without taking the focus from the text box (the dialog handles the keys itself, rather than letting the hotkey move the focus to the box, which swallowed what was typed next); Tab to a box and Space is unchanged
 ### Toaster (see `apps/Toaster/Todo-Toaster.md` for detail)
 
 - [ ] Verify by eye: animations, text contrast, alignment, mixed-DPI monitors
