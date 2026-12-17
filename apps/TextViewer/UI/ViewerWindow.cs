@@ -49,6 +49,7 @@ internal sealed class ViewerWindow : Window
     public ViewerWindow(IApplication app, TextSource source, ViewerOptions options)
     {
         _app = app;
+        _find.SearchFinished += UpdatePosition;
         _tail = source.Tail;
         _stream = source.Stream;
         _pollInterval = options.PollInterval;
@@ -94,6 +95,10 @@ internal sealed class ViewerWindow : Window
                 ToggleFollow();
             else if (key == Key.G.WithCtrl)
                 ShowGoTo();
+            else if (key == Key.F3)
+                FindAgain(forwards: true); // the editor would find the next match itself, but not say which it is
+            else if (key == Key.F3.WithShift)
+                FindAgain(forwards: false);
             else
                 return;
 
@@ -447,9 +452,9 @@ internal sealed class ViewerWindow : Window
     {
         RunDialog(() =>
         {
-            // Start from what is selected, if anything
+            // Start from what is selected, if anything (as it is, not as a pattern)
             if (_editor.HasSelection && !_editor.SelectedText.Contains('\n'))
-                _find.Text = _editor.SelectedText;
+                _find.Text = _find.Regex ? System.Text.RegularExpressions.Regex.Escape(_editor.SelectedText) : _editor.SelectedText;
 
             return new FindDialog(_editor, _find);
         });
@@ -486,8 +491,9 @@ internal sealed class ViewerWindow : Window
             return;
         }
 
-        if (!FindRunner.Find(_editor, _find, forwards))
-            _position.Title = $"\"{_find.Text}\" not found";
+        var outcome = FindRunner.Find(_editor, _find, forwards);
+        if (!outcome.Found)
+            _position.Title = outcome.Error is { } error ? $"\"{_find.Text}\": {error}" : $"\"{_find.Text}\" not found";
     }
 
     private void UpdatePosition()
@@ -496,8 +502,12 @@ internal sealed class ViewerWindow : Window
             return;
 
         var location = document.GetLocation(_editor.CaretOffset);
-        _position.Title = $"Ln {location.Line}/{document.LineCount}  Col {location.Column}{StatusNote()}";
+        _position.Title = $"Ln {location.Line}/{document.LineCount}  Col {location.Column}{MatchNote()}{StatusNote()}";
     }
+
+    /// <summary>Which match is selected, while it still is - moving away from it takes the note away</summary>
+    private string MatchNote() =>
+        _find.Current is { } match && _editor.HasSelection && _editor.SelectionStart == match.Start ? $"  [match {match}]" : "";
 
     /// <summary>What the status bar says about following / receiving, if anything</summary>
     private string StatusNote()

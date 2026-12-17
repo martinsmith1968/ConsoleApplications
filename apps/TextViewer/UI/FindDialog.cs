@@ -12,6 +12,8 @@ internal sealed class FindDialog : Dialog
     private readonly FindState _state;
     private readonly TextField _text;
     private readonly CheckBox _matchCase;
+    private readonly CheckBox _wholeWord;
+    private readonly CheckBox _regex;
     private readonly Label _status;
 
     public FindDialog(Editor editor, FindState state)
@@ -25,16 +27,20 @@ internal sealed class FindDialog : Dialog
 
         var label = new Label { Text = "Find:", X = 1, Y = 1 };
         _text = new TextField { X = Pos.Right(label) + 1, Y = 1, Width = Dim.Fill(2), Value = state.Text };
-        _matchCase = new CheckBox { Title = "_Match case", X = 1, Y = 3, Value = state.MatchCase ? CheckState.Checked : CheckState.UnChecked };
+        _matchCase = new CheckBox { Title = "_Match case", X = 1, Y = 3, Value = ToCheckState(state.MatchCase) };
+        _wholeWord = new CheckBox { Title = "_Whole word", X = Pos.Right(_matchCase) + 2, Y = 3, Value = ToCheckState(state.WholeWord) };
+        _regex = new CheckBox { Title = "_Regex", X = Pos.Right(_wholeWord) + 2, Y = 3, Value = ToCheckState(state.Regex) };
         _status = new Label { Text = "", X = 1, Y = 4, Width = Dim.Fill(1), Height = 1 };
 
-        Add(label, _text, _matchCase, _status);
+        Add(label, _text, _matchCase, _wholeWord, _regex, _status);
 
         // Remember what was typed even if the dialog is closed without searching
         _text.ValueChanged += (_, _) => SyncState();
         _matchCase.ValueChanged += (_, _) => SyncState();
+        _wholeWord.ValueChanged += (_, _) => SyncState();
+        _regex.ValueChanged += (_, _) => SyncState();
 
-        // Enter searches from the text box and the check box, rather than closing the dialog (handled stops that).
+        // Enter searches from the text box and the check boxes, rather than closing the dialog (handled stops that).
         // The buttons handle their own accept, so Enter on Previous / Close does what it says.
         EventHandler<CommandEventArgs> searchOnEnter = (_, e) =>
         {
@@ -43,6 +49,8 @@ internal sealed class FindDialog : Dialog
         };
         _text.Accepting += searchOnEnter;
         _matchCase.Accepting += searchOnEnter;
+        _wholeWord.Accepting += searchOnEnter;
+        _regex.Accepting += searchOnEnter;
 
         var next = CreateButton("_Next", () => Search(forwards: true));
         var previous = CreateButton("_Previous", () => Search(forwards: false));
@@ -56,6 +64,8 @@ internal sealed class FindDialog : Dialog
         close.IsDefault = false;
         next.IsDefault = true;
     }
+
+    private static CheckState ToCheckState(bool value) => value ? CheckState.Checked : CheckState.UnChecked;
 
     private static Button CreateButton(string title, Action action)
     {
@@ -75,14 +85,20 @@ internal sealed class FindDialog : Dialog
     {
         _state.Text = _text.Value ?? "";
         _state.MatchCase = _matchCase.Value == CheckState.Checked;
+        _state.WholeWord = _wholeWord.Value == CheckState.Checked;
+        _state.Regex = _regex.Value == CheckState.Checked;
     }
 
     private void Search(bool forwards)
     {
         SyncState();
 
-        var found = FindRunner.Find(_editor, _state, forwards);
-        _status.Text = found ? "" : "Not found";
+        var outcome = FindRunner.Find(_editor, _state, forwards);
+
+        _status.Text = outcome.Found
+            ? (_state.Current is { } current ? $"Match {current}" : "")
+            : outcome.Error ?? "Not found";
+
         _text.SetFocus();
     }
 }

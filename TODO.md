@@ -212,7 +212,14 @@ System.CommandLine.
 - [ ] Syntax highlighting: look at the colours in a real terminal (the Editor maps its theme to the terminal's palette)
 - [ ] Large files: the whole file is read into memory (`Editor.LoadAsync` streams it in, and could be used to keep the UI responsive while it loads)
 - [ ] Verify by eye in a real terminal (Windows Terminal, conhost): colours, mouse wheel and scroll bar, resizing, the menu's check boxes
-- [ ] Choose the current match's highlight colour, and show "Match n of m" in the status bar
+- [x] Find: **Whole word** and **Regex** check boxes (with Match case), "Match 3 of 17" in the dialog and `[match 3 of 17]` in the status bar (while that match is still selected), and every match in view highlighted
+  - The editor does the work: setting `Editor.SearchStrategy` (from `SearchStrategyFactory.Create`) shows all hits in view (`SearchHitRenderer`) and drives `FindNext` / `FindPrevious`; `FindAll` over a snapshot counts them, up to `FindRunner.CountLimit` (10,000, shown as `10000+`)
+  - A regular expression is checked (`new Regex`) before the editor is given it, as an invalid one would throw every time the highlights are drawn
+  - The editor handles F3 / Shift+F3 itself (finding the right match, but not saying which), so the viewer takes them in the editor's `KeyDown` and goes through `FindRunner`
+  - The match count is taken when you search, and isn't updated as text arrives (piped in text, or a followed file)
+- [ ] Choose the current match's highlight colour (it is the editor's `Highlight` role now)
+- [ ] Find: counting a very large file for every F3 scans all of it (up to the limit of matches) - move it off the UI thread if it proves slow
+- [ ] Find: Alt+R / Alt+W / Alt+M move the focus to the check box, so what is typed next is lost - put it back in the text box (but that fights tabbing to a box and pressing Space)
 ### Toaster (see `apps/Toaster/Todo-Toaster.md` for detail)
 
 - [ ] Verify by eye: animations, text contrast, alignment, mixed-DPI monitors

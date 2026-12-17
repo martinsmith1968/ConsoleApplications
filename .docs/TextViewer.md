@@ -121,7 +121,9 @@ OPTIONS FILES:
 In the Go to Line dialog, type a line (`40`) or a line and column (`40:7`), both counting from 1, and press Enter. A position past the end goes to the end, and anything that isn't a position is refused with a message.
 
 In the Find dialog, Enter or **Next** finds the next match, **Previous** the one before, and Esc or **Close** closes it.
-The search wraps around the file, and ignores case unless **Match case** is ticked.
+The search wraps around the file, and ignores case unless **Match case** is ticked. **Whole word** leaves out matches inside other words (`cat` in `concatenate`), and **Regex** takes the text as a regular expression (.NET syntax; a pattern that isn't one is refused with a message). Alt+M / Alt+W / Alt+R tick them - the hotkey moves the focus to the check box, so type the text first. The options are remembered, and F3 / Shift+F3 use them.
+
+The dialog says which match it found - `Match 3 of 17` - and so does the status bar (`[match 3 of 17]`) for as long as that match is the one selected. Counting stops at 10,000 (`3 of 10000+`), so a huge file full of matches doesn't hold the viewer up. Every match in view is highlighted, not just the current one.
 
 ## Notes
 
@@ -132,5 +134,6 @@ The search wraps around the file, and ignores case unless **Match case** is tick
 - Syntax highlighting is on by default: `-s|--Syntax Auto` chooses the language from the file's extension (a file with no known language is shown plain), `None` switches it off, or give a language by name (`C#`, `Json`, `XML`, `HTML`, `CSS`, `JavaScript`, `Python`, `PowerShell`, `TSQL`, `VB`, `Java`, `Go`, `C++`, `MarkDown` and `XmlDoc` - case is ignored). The status bar shows the language in use, and the Options menu switches it on and off
 - The viewer needs a real terminal. When its input or output is redirected (to a file or a pipe) it writes the file out instead, with tabs expanded and (with `-n`) numbered lines, so it can be used like `type`
 - The whole file is read into memory, so it is meant for ordinary text files rather than very large logs
+- A selection is taken into the Find dialog as it is: with **Regex** on it is escaped, so `a.b` is searched for as `a\.b`
 - Built on the `Terminal.Gui.Editor` text control, which is still in alpha
 - Defaults can be set in an options file (see OPTIONS FILES in the usage above), and `-@` / `-$` skip them for a single run

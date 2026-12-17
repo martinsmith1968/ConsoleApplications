@@ -115,18 +115,22 @@ internal sealed class ViewerSession
 
     public string Screen => Screens[^1];
 
-    /// <summary>The colours of the first place <paramref name="text"/> appears on the screen as it was last captured (so call <see cref="Capture"/> first)</summary>
-    public Terminal.Gui.Drawing.Attribute? AttributeOf(string text)
+    /// <summary>
+    /// The colours of the place <paramref name="text"/> appears on the screen as it was last captured (so call <see cref="Capture"/> first) - the first
+    /// time it appears, or (counting the first on each row) the <paramref name="occurrence"/>th
+    /// </summary>
+    public Terminal.Gui.Drawing.Attribute? AttributeOf(string text, int occurrence = 1)
     {
         var rows = Screen.Split('\n');
+        var seen = 0;
         for (var row = 0; row < rows.Length; row++)
         {
             var column = rows[row].IndexOf(text, StringComparison.Ordinal);
-            if (column >= 0)
+            if (column >= 0 && ++seen == occurrence)
                 return _attributes[^1][row, column];
         }
 
-        throw new InvalidOperationException($"\"{text}\" is not on the screen:{Environment.NewLine}{Screen}");
+        throw new InvalidOperationException($"\"{text}\" (number {occurrence}) is not on the screen:{Environment.NewLine}{Screen}");
     }
 
     /// <summary>The status bar's line</summary>
