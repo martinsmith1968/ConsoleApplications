@@ -37,6 +37,8 @@ internal sealed class ViewerWindow : Window
     private bool _polling;
     private bool _appending;
     private bool _fileMissing;
+    private readonly Encoding? _streamEncoding;
+    private string _encodingSetting;
     private bool _drainScheduled;
     private bool _streamEnded;
 
@@ -52,6 +54,8 @@ internal sealed class ViewerWindow : Window
         _find.SearchFinished += UpdatePosition;
         _tail = source.Tail;
         _stream = source.Stream;
+        _streamEncoding = source.Encoding;
+        _encodingSetting = options.Encoding;
         _pollInterval = options.PollInterval;
         _following = options.Follow && CanFollow;
 
@@ -172,6 +176,10 @@ internal sealed class ViewerWindow : Window
 
         options.AddRange(tabItems);
 
+        // Only a file can be read again as something else - what has been piped in has been turned into text already
+        if (_tail is not null)
+            options.Add(new MenuItem("_Encoding...", "", ShowEncoding, null));
+
         return new MenuBar(
         [
             new MenuBarItem("_File",
@@ -211,7 +219,14 @@ internal sealed class ViewerWindow : Window
         UpdateLanguage();
     }
 
-    private void UpdateLanguage() => _language.Title = _editor.HighlightingDefinition?.Name ?? "Plain text";
+    /// <summary>The status bar's language - and how the text is being read, if that isn't UTF-8 (the usual case, and the status bar is short of room)</summary>
+    private void UpdateLanguage()
+    {
+        var language = _editor.HighlightingDefinition?.Name ?? "Plain text";
+        var encoding = _tail?.CurrentEncoding ?? _streamEncoding;
+
+        _language.Title = encoding is null || encoding.CodePage == Encoding.UTF8.CodePage ? language : $"{language}, {encoding.WebName}";
+    }
 
     private void SetTabWidth(int width)
     {
@@ -306,6 +321,9 @@ internal sealed class ViewerWindow : Window
             return;
 
         Apply(update.Text, update.Reset);
+
+        if (update.Reset)
+            UpdateLanguage();
     }
 
     /// <summary>
@@ -463,6 +481,41 @@ internal sealed class ViewerWindow : Window
     private void ShowGoTo()
     {
         RunDialog(() => new GoToDialog(_editor.Document?.LineCount ?? 1, (line, column) => GoTo(StartOffset(line, column))));
+    }
+
+    private void ShowEncoding() => RunDialog(() => new EncodingDialog(_encodingSetting, ChangeEncoding));
+
+    /// <summary>Reads the file again as <paramref name="setting"/> - keeping the line and column you are at. Returns why it can't, or null.</summary>
+    private string? ChangeEncoding(string setting)
+    {
+        if (_tail is null)
+            return "Only a file can be read again as another encoding";
+
+        if (!EncodingSelector.TryParse(setting, out var encoding))
+            return $"'{setting.Trim()}' is not an encoding";
+
+        var location = _editor.Document?.GetLocation(_editor.CaretOffset);
+
+        string text;
+        try
+        {
+            _tail.SetEncoding(encoding);
+            text = _tail.ReadAll();
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return $"The file can't be read: {e.Message}";
+        }
+
+        _encodingSetting = string.IsNullOrWhiteSpace(setting) ? EncodingSelector.Auto : setting.Trim();
+        Apply(text, reset: true);
+
+        if (!_following && location is { } where)
+            GoTo(StartOffset(where.Line, where.Column));
+
+        UpdateLanguage();
+
+        return null;
     }
 
     private void RunDialog(Func<Dialog> create)

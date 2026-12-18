@@ -206,6 +206,11 @@ System.CommandLine.
   - The pipe is opened before the keyboard is reattached (`StandardInput.Open`, then `ReattachKeyboard`) - the reader keeps its own handle
   - Found by the tests: inserting at the end carried the caret along with it (so a piped view started at the end) and dropped a find selection; `Apply` now puts both back unless following
   - Tests use `ControlledReader` (a pipe stand-in the test pushes into, ends, or breaks) and `ViewerSession.Wait()`. A real pipe was tried too: `ping -n 5 127.0.0.1 | TextViewer` is up while ping runs, and still up after it ends
+- [x] `-e|--Encoding Auto|<name>|<code page>`: how the text is read (`EncodingSelector`: Auto = byte order mark, else UTF-8, as before; the code pages provider is registered so `windows-1252` and the DOS pages work)
+  - `TailReader` takes the encoding (and `SetEncoding` + `ReadAll` reads the file again as another); text added to a followed file is decoded the same way. `StandardInput.Open` takes it too
+  - Options > Encoding... (`EncodingDialog`) reads the file again as another encoding, keeping the line and column - a file only, as piped in text is already text
+  - The status bar shows the encoding only when it isn't UTF-8 - showing "utf-8" always pushed the `[match n of m]` note off the end of a 100 column status bar
+  - Not done: choosing from a list (the dialog takes a name), and remembering a choice per file extension
 - [ ] Follow for redirected output (`TextViewer -f file > out`, like `tail -f`)
 - [ ] Verify by eye with real keys: piped text in Windows Terminal and conhost (the keyboard reattach), and follow with a busy log
 - [ ] Syntax highlighting for more languages (INI, TOML, YAML, batch, log files, ...): the Editor has no definitions for them, so they would need xshd files of our own, or the TextMate engine

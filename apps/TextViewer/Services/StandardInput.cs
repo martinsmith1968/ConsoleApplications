@@ -30,13 +30,14 @@ internal static class StandardInput
     /// Opens standard input. Open it <i>before</i> <see cref="ReattachKeyboard"/>: the reader keeps hold of the pipe, whatever the standard
     /// input handle is changed to afterwards.
     /// </summary>
-    public static Func<TextReader> Open { get; set; } = OpenConsoleInput;
+    /// <remarks>The encoding is what the bytes are read as - null for the console's input encoding (the byte order mark counts, if there is one)</remarks>
+    public static Func<Encoding?, TextReader> Open { get; set; } = OpenConsoleInput;
 
     /// <summary>Gives the keyboard back to the viewer (it is still reading standard input, so it can't wait for the end of it)</summary>
     public static Action ReattachKeyboard { get; set; } = ConsoleKeyboard.Reattach;
 
-    private static TextReader OpenConsoleInput() =>
-        new StreamReader(Console.OpenStandardInput(), Console.InputEncoding, detectEncodingFromByteOrderMarks: true);
+    private static TextReader OpenConsoleInput(Encoding? encoding) =>
+        new StreamReader(Console.OpenStandardInput(), encoding ?? Console.InputEncoding, detectEncodingFromByteOrderMarks: encoding is null);
 }
 
 /// <summary>

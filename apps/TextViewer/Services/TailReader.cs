@@ -19,16 +19,25 @@ internal readonly record struct TailUpdate(string Text, bool Reset, bool Missing
 internal sealed class TailReader
 {
     private readonly string _path;
+    private Encoding? _requested;
     private Decoder _decoder = Encoding.UTF8.GetDecoder();
     private long _position;
     private bool _missing;
 
-    public TailReader(string path)
+    /// <param name="encoding">How to read it - or null to go by the byte order mark (UTF-8 if there isn't one)</param>
+    public TailReader(string path, Encoding? encoding = null)
     {
         _path = path;
+        _requested = encoding;
     }
 
-    /// <summary>All of the file - detecting its encoding from the byte order mark, as <see cref="File.ReadAllText(string)"/> does (UTF-8 otherwise)</summary>
+    /// <summary>The encoding the text was read as - the one asked for, or what was found (UTF-8 before anything has been read)</summary>
+    public Encoding CurrentEncoding { get; private set; } = Encoding.UTF8;
+
+    /// <summary>Changes how the file is read from the next <see cref="ReadAll"/> (which the caller must do, as what was read already is as it was) - null for Auto</summary>
+    public void SetEncoding(Encoding? encoding) => _requested = encoding;
+
+    /// <summary>All of the file - in the encoding asked for, or else detecting it from the byte order mark, as <see cref="File.ReadAllText(string)"/> does (UTF-8 otherwise)</summary>
     public string ReadAll()
     {
         using var stream = Open();
@@ -36,11 +45,13 @@ internal sealed class TailReader
         stream.CopyTo(memory);
         var bytes = memory.ToArray();
 
-        using var reader = new StreamReader(new MemoryStream(bytes), Encoding.UTF8, detectEncodingFromByteOrderMarks: true);
+        // (An encoding asked for is used as it is - though its own byte order mark, if the file has one, is skipped)
+        using var reader = new StreamReader(new MemoryStream(bytes), _requested ?? Encoding.UTF8, detectEncodingFromByteOrderMarks: _requested is null);
         var text = reader.ReadToEnd();
 
         // A decoder remembers a character that is part way through, so one split between two reads comes out whole
-        _decoder = reader.CurrentEncoding.GetDecoder();
+        CurrentEncoding = reader.CurrentEncoding;
+        _decoder = CurrentEncoding.GetDecoder();
         _position = bytes.Length;
 
         return text;

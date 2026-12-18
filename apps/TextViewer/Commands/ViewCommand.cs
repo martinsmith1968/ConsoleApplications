@@ -45,6 +45,11 @@ public sealed class ViewCommand : Command<ViewCommand.Settings>
         [DefaultValue(SyntaxSelector.Auto)]
         public string Syntax { get; set; } = SyntaxSelector.Auto;
 
+        [Description("How the text is read: Auto (from the byte order mark - UTF-8 if there isn't one), or an encoding by name (utf-8, utf-16, windows-1252, iso-8859-1, ascii ...) or code page number")]
+        [CommandOption("-e|--Encoding", isRequired: false)]
+        [DefaultValue(EncodingSelector.Auto)]
+        public string EncodingName { get; set; } = EncodingSelector.Auto;
+
         [Description("Start at the end, and keep up with the file (or piped in text) as it grows (like tail -f) until you move away from the end")]
         [CommandOption("-f|--Follow", isRequired: false)]
         [DefaultValue(false)]
@@ -80,6 +85,9 @@ public sealed class ViewCommand : Command<ViewCommand.Settings>
             if (Column < 1)
                 return ValidationResult.Error($"{nameof(Column)} must be 1 or more (the first column is 1)");
 
+            if (!EncodingSelector.IsValid(EncodingName))
+                return ValidationResult.Error($"Encoding '{EncodingName}' is not known - use {EncodingSelector.Auto}, a name such as utf-8, utf-16, windows-1252, iso-8859-1 or ascii, or a code page number");
+
             if (!SyntaxSelector.IsValid(Syntax))
                 return ValidationResult.Error($"{nameof(Syntax)} must be {SyntaxSelector.Auto}, {SyntaxSelector.None} or one of: {string.Join(", ", SyntaxSelector.Languages)}");
 
@@ -90,6 +98,7 @@ public sealed class ViewCommand : Command<ViewCommand.Settings>
     public override int Execute(CommandContext context, Settings settings, CancellationToken cancellationToken)
     {
         var useStandardInput = settings.UseStandardInput;
+        EncodingSelector.TryParse(settings.EncodingName, out var encoding); // (already checked) - null is Auto
 
         // The full screen viewer needs a real terminal - when its output is redirected (or its input is, but not because that is the
         // text to view), behave like "type" and just write the (formatted) text
@@ -98,12 +107,13 @@ public sealed class ViewCommand : Command<ViewCommand.Settings>
             IEnumerable<string> lines;
             if (useStandardInput)
             {
-                using var reader = StandardInput.Open();
+                using var reader = StandardInput.Open(encoding);
                 lines = ReadLines(reader.ReadToEnd());
             }
             else
             {
-                lines = File.ReadLines(Path.GetFullPath(settings.FileName));
+                var path = Path.GetFullPath(settings.FileName);
+                lines = encoding is null ? File.ReadLines(path) : File.ReadLines(path, encoding);
             }
 
             PlainTextRenderer.Write(Console.Out, lines, settings.LineNumbers, settings.Tabs);
@@ -114,15 +124,15 @@ public sealed class ViewCommand : Command<ViewCommand.Settings>
         if (useStandardInput)
         {
             // Open it first: the viewer keeps reading the pipe while the keyboard is handed back to it
-            source = TextSource.FromStream(StandardInput.Name, StandardInput.Open());
+            source = TextSource.FromStream(StandardInput.Name, StandardInput.Open(encoding), encoding ?? Console.InputEncoding);
             StandardInput.ReattachKeyboard();
         }
         else
         {
-            source = TextSource.FromFile(Path.GetFullPath(settings.FileName));
+            source = TextSource.FromFile(Path.GetFullPath(settings.FileName), encoding);
         }
 
-        ViewerApp.Run(source, new ViewerOptions(settings.LineNumbers, settings.Tabs, settings.Syntax, settings.Line, settings.Column, settings.Follow));
+        ViewerApp.Run(source, new ViewerOptions(settings.LineNumbers, settings.Tabs, settings.Syntax, settings.Line, settings.Column, settings.Follow, settings.EncodingName));
 
         return 0;
     }

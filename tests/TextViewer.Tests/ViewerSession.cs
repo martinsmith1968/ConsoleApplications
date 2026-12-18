@@ -1,3 +1,4 @@
+using System.Text;
 using Terminal.Gui.App;
 using Terminal.Gui.Input;
 using Terminal.Gui.Testing;
@@ -22,6 +23,7 @@ internal sealed class ViewerSession
     private readonly int _line;
     private readonly int _column;
     private readonly bool _follow;
+    private readonly Encoding? _encoding;
     private readonly List<Action<ViewerSession>> _steps = [];
 
     private IApplication _app = null!;
@@ -31,10 +33,13 @@ internal sealed class ViewerSession
     /// <param name="extension">The file's extension - which is what "Auto" syntax highlighting goes by</param>
     /// <param name="follow">Start by following the file (the poll interval is short, so a test needn't wait long - or can call <see cref="ViewerWindow.Refresh"/>)</param>
     /// <param name="standardInput">Show the content as text piped in (see <see cref="Input"/>), rather than as a file</param>
+    /// <param name="fileEncoding">What the file is written as (UTF-8, without a byte order mark, if not given)</param>
+    /// <param name="encoding">What the viewer is asked to read it as - or null for Auto</param>
     /// <param name="endOfInput">Whether the piped in content is all of it - or more is to come (<see cref="Input"/>)</param>
-    public ViewerSession(string content, bool lineNumbers = false, int tabWidth = 4, string syntax = "None", string extension = ".txt", int line = 1, int column = 1, bool follow = false, bool standardInput = false, bool endOfInput = true)
+    public ViewerSession(string content, bool lineNumbers = false, int tabWidth = 4, string syntax = "None", string extension = ".txt", int line = 1, int column = 1, bool follow = false, bool standardInput = false, bool endOfInput = true, Encoding? fileEncoding = null, Encoding? encoding = null)
     {
         _follow = follow;
+        _encoding = encoding;
 
         if (standardInput)
         {
@@ -45,7 +50,7 @@ internal sealed class ViewerSession
                 Input.Complete();
         }
         _path = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N") + extension);
-        File.WriteAllText(_path, content);
+        File.WriteAllText(_path, content, fileEncoding ?? new UTF8Encoding(false));
         _lineNumbers = lineNumbers;
         _tabWidth = tabWidth;
         _syntax = syntax;
@@ -148,8 +153,8 @@ internal sealed class ViewerSession
             _app = app;
             _injector = app.GetInputInjector();
 
-            var source = Input is null ? TextSource.FromFile(_path) : TextSource.FromStream(StandardInput.Name, Input);
-            var options = new ViewerOptions(_lineNumbers, _tabWidth, _syntax, _line, _column, _follow) { PollInterval = TimeSpan.FromMilliseconds(50) };
+            var source = Input is null ? TextSource.FromFile(_path, _encoding) : TextSource.FromStream(StandardInput.Name, Input, _encoding);
+            var options = new ViewerOptions(_lineNumbers, _tabWidth, _syntax, _line, _column, _follow, EncodingSelector.Describe(_encoding)) { PollInterval = TimeSpan.FromMilliseconds(50) };
 
             using var window = new ViewerWindow(app, source, options);
             _window = window;

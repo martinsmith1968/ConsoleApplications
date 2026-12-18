@@ -1,3 +1,4 @@
+using System.Text;
 using Snapshooter.Xunit3;
 using TextViewer.Services;
 
@@ -14,13 +15,17 @@ public partial class OutputTests
         /// <summary>How many times standard input was opened</summary>
         public int Reads { get; private set; }
 
+        /// <summary>The encoding it was last opened with - null for Auto</summary>
+        public Encoding? OpenedAs { get; private set; }
+
         /// <param name="text">What is piped in - or null for nothing (the keyboard)</param>
         public FakeStandardInput(string? text)
         {
             StandardInput.IsRedirected = () => text is not null;
-            StandardInput.Open = () =>
+            StandardInput.Open = encoding =>
             {
                 Reads++;
+                OpenedAs = encoding;
                 return new StringReader(text ?? throw new InvalidOperationException("Standard input was read, but nothing was piped in"));
             };
         }
@@ -31,7 +36,7 @@ public partial class OutputTests
     private static void ResetStandardInput()
     {
         StandardInput.IsRedirected = () => false;
-        StandardInput.Open = () => throw new InvalidOperationException("Standard input was read");
+        StandardInput.Open = _ => throw new InvalidOperationException("Standard input was read");
     }
 
     [Fact]

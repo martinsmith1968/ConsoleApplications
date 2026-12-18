@@ -14,6 +14,8 @@ OPTIONS:
     -l, --Line                                 1          The line to start on (the first is 1) - or the last line, if the file is shorter
     -c, --Column                               1          The column to start at (the first is 1) - or the end of the line, if it is shorter
     -s, --Syntax                               Auto       Syntax highlighting: Auto (from the file's extension), None (switch it off) or the name of a language (e.g. C#, Json, XML)
+    -e, --Encoding                             Auto       How the text is read: Auto (from the byte order mark - UTF-8 if there isn't one), or an encoding by name (utf-8, utf-16, windows-1252,
+                                                          iso-8859-1, ascii ...) or code page number
     -f, --Follow +/-                                      Start at the end, and keep up with the file (or piped in text) as it grows (like tail -f) until you move away from the end
     -@, --ignore-default-arguments-file +/-               Control whether to read the Default arguments file (if present)
     -$, --ignore-local-arguments-file +/-                 Control whether to read the Local arguments file (if present)
