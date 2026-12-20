@@ -71,6 +71,8 @@ fill style, transition, indent, width, sound and font options. See that file or 
 - [x] **Stale examples (will fail).** Fixed: `-m` is a valid alias again (now `Monitor`, not the old Text
       alias), and `launchSettings.json` / `Toaster.args.json` now exercise every flag, including `-s` and
       `-fg` which neither one touched before. Added a `Toaster` entry to the root `README.md`.
+      (`*.args.json` files are now git-ignored as personal debug settings, so `Toaster.args.json` is no
+      longer in the repo - `launchSettings.json` carries the shared examples.)
 
 ## Protocol / design notes
 
