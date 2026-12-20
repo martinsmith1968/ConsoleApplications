@@ -1,4 +1,4 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 using Snapshooter;
 using Snapshooter.Xunit3;
 
@@ -212,7 +212,9 @@ public sealed partial class OutputTests
         var result = await Run("purge", "-d", "30", "-s", "Active", "-v");
 
         result.ShouldBe(0, ErrorText.ToString());
-        Snapshot.Match(NormalisedOutput.Replace(DataFile, "{DATAFILE}"));
+        // The data file is replaced before Normalise, which would otherwise have already replaced the user's
+        // profile folder within the path (the temp folder sits under it on some machines, including CI)
+        Snapshot.Match(Normalise(OutputText.ToString().Replace(DataFile, "{DATAFILE}")));
     }
 
     [Theory]

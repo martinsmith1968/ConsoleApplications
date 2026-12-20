@@ -81,6 +81,9 @@ System.CommandLine.
   - Spectre's profile enrichers spot the build server they're on (GitHub Actions sets `GITHUB_ACTIONS`) and turn ANSI back on over the top of the explicit `Ansi = AnsiSupport.No`, so every help snapshot failed in CI with escape codes in it (`IniFileHandler \u001b[4mremove\u001b[0m`)
   - The test console is now built by `TestConsole.CreatePlain` (in `ConsoleApplications.Tests.Common`) with `Enrichment = new ProfileEnrichment { UseDefaultEnrichers = false }`, shared by `BaseOutputTest` and the consoles the `ConsoleApplications.Common.Tests` command line tests create
   - Reproduce a CI run locally with `GITHUB_ACTIONS=true dotnet test ConsoleApplications.sln`
+- [x] `BackgroundTimer.Tests.OutputTests.Purge_verbose_says_what_it_ignores` passes in CI as well as locally
+  - It swapped its temp data file path for `{DATAFILE}` *after* `Normalise`, which had already replaced the user's profile folder within that path. CI's temp folder is under the profile (`C:\Users\runneradmin\AppData\Local\Temp`) and this machine's is not (`C:\Temp`), so it only failed in CI. It now replaces the path first, then normalises
+  - Reproduce that difference locally by pointing `TEMP` and `TMP` at `%USERPROFILE%\AppData\Local\Temp` for the test run (any snapshot holding a temp path is at risk of it)
 - [x] More output snapshots: SpecialFolders (every folder, with fixed paths in place of the machine's - `FolderPaths.Resolve` - so the sorting, `--HideEmptyLocation` and the Standard / Table / Grid writers are covered) and PauseN (a fake `Keyboard`: a key press, polling every `-s`, the timeout, and the text)
   - Found by it: `--HideEmptyLocation` with nothing left to show (e.g. `CommonStartup`, which is empty) crashed in the writers (`Max` of nothing) - it now prints nothing and exits 0
   - Toaster can't have output snapshots: it shows a window rather than writing anything (its argument handling is covered by `Toaster.Tests`)
