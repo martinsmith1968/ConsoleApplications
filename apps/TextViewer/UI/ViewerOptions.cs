@@ -1,3 +1,4 @@
+using Terminal.Gui.App;
 using TextViewer.Services;
 
 namespace TextViewer.UI;
@@ -17,6 +18,9 @@ internal sealed record ViewerOptions(
     bool Follow = false,
     string Encoding = EncodingSelector.Auto)
 {
+    /// <summary>Where copied text goes - the terminal's own clipboard, unless something else is given (the tests give a fake one)</summary>
+    public IClipboard? Clipboard { get; init; }
+
     /// <summary>How often a file that is being followed is checked for new text</summary>
     public TimeSpan PollInterval { get; init; } = TimeSpan.FromMilliseconds(500);
 }

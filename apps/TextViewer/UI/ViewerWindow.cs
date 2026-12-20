@@ -31,6 +31,7 @@ internal sealed class ViewerWindow : Window
     private readonly object _pendingLock = new();
     private readonly StringBuilder _pending = new();
     private readonly TimeSpan _pollInterval;
+    private readonly IClipboard? _clipboard;
     private readonly Dictionary<int, MenuItem> _tabItems = new();
     private bool _dialogOpen;
     private bool _following;
@@ -57,6 +58,7 @@ internal sealed class ViewerWindow : Window
         _streamEncoding = source.Encoding;
         _encodingSetting = options.Encoding;
         _pollInterval = options.PollInterval;
+        _clipboard = options.Clipboard;
         _following = options.Follow && CanFollow;
 
         Title = source.Name;
@@ -99,6 +101,8 @@ internal sealed class ViewerWindow : Window
                 ToggleFollow();
             else if (key == Key.G.WithCtrl)
                 ShowGoTo();
+            else if (key == Key.C.WithCtrl)
+                CopySelection();
             else if (key == Key.F3)
                 FindAgain(forwards: true); // the editor would find the next match itself, but not say which it is
             else if (key == Key.F3.WithShift)
@@ -186,6 +190,11 @@ internal sealed class ViewerWindow : Window
             [
                 new MenuItem("_Quit", Key.Q.WithCtrl, Quit)
             ]),
+            new MenuBarItem("_Edit",
+            [
+                new MenuItem("_Copy", Key.C.WithCtrl, CopySelection),
+                new MenuItem("Select _All", Key.A.WithCtrl, SelectAll)
+            ]),
             new MenuBarItem("_Search",
             [
                 new MenuItem("_Find...", Key.F.WithCtrl, ShowFind),
@@ -195,6 +204,41 @@ internal sealed class ViewerWindow : Window
             ]),
             new MenuBarItem("_Options", options.ToArray())
         ]);
+    }
+
+    /// <summary>Puts what is selected on the clipboard (as it is in the text, line endings and all), and says so - or says why not</summary>
+    private void CopySelection()
+    {
+        if (!_editor.HasSelection)
+        {
+            _position.Title = "Nothing selected to copy";
+            return;
+        }
+
+        var text = _editor.SelectedText;
+
+        _position.Title = TryCopy(text)
+            ? $"Copied {text.Length:N0} character{(text.Length == 1 ? "" : "s")}"
+            : "Couldn't copy to the clipboard";
+    }
+
+    private bool TryCopy(string text)
+    {
+        try
+        {
+            return (_clipboard ?? _app.Clipboard) is { } clipboard && clipboard.TrySetClipboardData(text);
+        }
+        catch (Exception)
+        {
+            // The clipboard can be held by another program (it throws, rather than saying no) - a failed copy mustn't end the viewer
+            return false;
+        }
+    }
+
+    private void SelectAll()
+    {
+        _editor.SelectAll();
+        _editor.SetFocus();
     }
 
     private void ToggleLineNumbers()

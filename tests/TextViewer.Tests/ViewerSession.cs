@@ -24,6 +24,7 @@ internal sealed class ViewerSession
     private readonly int _column;
     private readonly bool _follow;
     private readonly Encoding? _encoding;
+    private readonly IClipboard? _clipboard;
     private readonly List<Action<ViewerSession>> _steps = [];
 
     private IApplication _app = null!;
@@ -35,9 +36,11 @@ internal sealed class ViewerSession
     /// <param name="standardInput">Show the content as text piped in (see <see cref="Input"/>), rather than as a file</param>
     /// <param name="fileEncoding">What the file is written as (UTF-8, without a byte order mark, if not given)</param>
     /// <param name="encoding">What the viewer is asked to read it as - or null for Auto</param>
+    /// <param name="clipboard">Where copied text goes - the headless driver would use the real clipboard, so tests that copy give a fake one</param>
     /// <param name="endOfInput">Whether the piped in content is all of it - or more is to come (<see cref="Input"/>)</param>
-    public ViewerSession(string content, bool lineNumbers = false, int tabWidth = 4, string syntax = "None", string extension = ".txt", int line = 1, int column = 1, bool follow = false, bool standardInput = false, bool endOfInput = true, Encoding? fileEncoding = null, Encoding? encoding = null)
+    public ViewerSession(string content, bool lineNumbers = false, int tabWidth = 4, string syntax = "None", string extension = ".txt", int line = 1, int column = 1, bool follow = false, bool standardInput = false, bool endOfInput = true, Encoding? fileEncoding = null, Encoding? encoding = null, IClipboard? clipboard = null)
     {
+        _clipboard = clipboard;
         _follow = follow;
         _encoding = encoding;
 
@@ -154,7 +157,7 @@ internal sealed class ViewerSession
             _injector = app.GetInputInjector();
 
             var source = Input is null ? TextSource.FromFile(_path, _encoding) : TextSource.FromStream(StandardInput.Name, Input, _encoding);
-            var options = new ViewerOptions(_lineNumbers, _tabWidth, _syntax, _line, _column, _follow, EncodingSelector.Describe(_encoding)) { PollInterval = TimeSpan.FromMilliseconds(50) };
+            var options = new ViewerOptions(_lineNumbers, _tabWidth, _syntax, _line, _column, _follow, EncodingSelector.Describe(_encoding)) { Clipboard = _clipboard, PollInterval = TimeSpan.FromMilliseconds(50) };
 
             using var window = new ViewerWindow(app, source, options);
             _window = window;

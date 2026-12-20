@@ -211,6 +211,10 @@ System.CommandLine.
   - Options > Encoding... (`EncodingDialog`) reads the file again as another encoding, keeping the line and column - a file only, as piped in text is already text
   - The status bar shows the encoding only when it isn't UTF-8 - showing "utf-8" always pushed the `[match n of m]` note off the end of a 100 column status bar
   - Not done: choosing from a list (the dialog takes a name), and remembering a choice per file extension
+- [x] Copy to the clipboard: Ctrl+C (and Edit > Copy / Select All, Ctrl+A) puts the selection on the clipboard exactly as it is in the text; the status bar says how much was copied, or why not
+  - Handled by the viewer rather than the Editor's own Ctrl+C (also bound), so the behaviour and messages are the viewer's own, and the tests can give it a `FakeClipboard` - the headless driver's clipboard is the real Windows one, which a test must never write to
+  - A clipboard that throws (it is held by another program) is a message, not the end of the viewer
+  - **Not verified against the real clipboard**: the clipboard isn't reachable from the session this was built in (even reading it failed), so the real `WindowsClipboard` path has only been seen through the fake. Worth a Ctrl+C and a paste by hand
 - [ ] Follow for redirected output (`TextViewer -f file > out`, like `tail -f`)
 - [ ] Verify by eye with real keys: piped text in Windows Terminal and conhost (the keyboard reattach), and follow with a busy log
 - [ ] Syntax highlighting for more languages (INI, TOML, YAML, batch, log files, ...): the Editor has no definitions for them, so they would need xshd files of our own, or the TextMate engine
