@@ -93,6 +93,21 @@ System.CommandLine.
 
 - [X] `ci-build.yml` still has the "Copied from WinFormsApplications - needs adjusting" note - review it
 - [x] CI publishes every project under `apps\` - BackgroundTimer is no longer a stub
+- [x] Least-privilege token: workflow-level `contents: read`, with `contents: write` only on the tag and release jobs (the repo default is now read-only too)
+- Actions stay on their major-version tags (`@v4`), not pinned to commit SHAs - a deliberate choice for readability; Dependabot keeps them current
+- [ ] The Create Release step's `body: ${{ steps.build_changelog.outputs.changelog }}` is always empty: the Build Changelog step has no `id: build_changelog`
+- [ ] The required status check on `main` is the check named `Build -  10.x windows-latest` (two spaces, as `matrix.application` is empty). Renaming that job means updating the `NoDirectPushAllowed` ruleset, or PRs wait forever for a check that never comes
+
+### Repository security
+
+- [x] `NoDirectPushAllowed` ruleset: the Admin bypass is "pull requests only" (was "always"), so nothing reaches `main` without a PR, and an admin's own PR merges through the bypass - that is the admin approval
+- [x] `.github/CODEOWNERS` makes the admin the owner of every path, so the ruleset's "require code owner review" means any other author's PR needs the admin's approval
+- [x] CI build is a required status check on `main`
+- [x] CodeQL default setup (C#, Actions), so the ruleset's code scanning rule can be satisfied
+- [x] Secret scanning, push protection, Dependabot alerts and security updates, private vulnerability reporting all on
+- [x] Squash merge only (matches the ruleset), branches deleted on merge
+- [x] Fork PR workflows need approval for all outside contributors (was first-time only)
+- [x] `ProtectReleaseTags` ruleset: `v*` tags can't be moved or deleted (Admin can bypass, to tidy up old `-ci` / `-beta` tags)
 
 ### IniFileHandler
 

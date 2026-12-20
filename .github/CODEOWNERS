@@ -1,0 +1,4 @@
+# Every path is owned by the repository admin, so every PR needs the admin's approval
+# (or, for the admin's own PRs, the admin bypass at merge time).
+# This file is covered by the rule below, so changing it also needs that approval.
+*   @martinsmith1968

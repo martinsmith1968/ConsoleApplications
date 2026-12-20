@@ -29,6 +29,10 @@ on:
 
   workflow_dispatch:
 
+# Least privilege: every job gets a read-only token unless it asks for more below
+permissions:
+  contents: read
+
 jobs:
   ##########################################################
   ## Pipeline Configuration and Setup
@@ -235,6 +239,9 @@ jobs:
     name: Tag in GitHub
     if: needs.setup.outputs.should_tag == 'true'
 
+    permissions:
+      contents: write     # create the version tag
+
     needs:
       - setup
       - build-windows
@@ -257,6 +264,10 @@ jobs:
   release:
     name: Create GitHub Release
     if: needs.setup.outputs.should_release == 'true'
+
+    permissions:
+      contents: write       # create the release and upload its assets
+      pull-requests: read   # changelog builder reads PRs
 
     needs:
       - setup
