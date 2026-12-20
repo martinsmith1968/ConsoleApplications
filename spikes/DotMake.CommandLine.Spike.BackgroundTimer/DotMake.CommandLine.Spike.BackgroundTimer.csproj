@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    A port of apps/BackgroundTimer (a multi command app) from Spectre.Console.Cli to DotMake.CommandLine, to
+    compare the two - see notes.md. The app's own logic (Services, TimerOutput) is linked rather than copied,
+    so the only thing that differs from the real app is the command line layer.
+
+    AssemblyName is BackgroundTimer so that the help output is directly comparable with .docs/HelpText/BackgroundTimer*.About.txt.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <Platforms>AnyCPU;x64</Platforms>
+    <AssemblyName>BackgroundTimer</AssemblyName>
+    <RootNamespace>BackgroundTimer</RootNamespace>
+    <Title>Control named out-of-process timers</Title>
+    <Copyright>Copyright © 2018-{Now:yyyy} Martin Smith</Copyright>
+    <Authors>MartinSmith1968</Authors>
+    <Company>Martin Smith</Company>
+    <Description>Starts, pauses, resumes and stops named timers from separate commands - for timing the parts of a script</Description>
+    <Deterministic>false</Deterministic>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\DotMake.CommandLine.Spike.Common\DotMake.CommandLine.Spike.Common.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="DotMake.CommandLine" Version="3.8.0" />
+    <PackageReference Include="CsvHelper" Version="34.1.0" />
+  </ItemGroup>
+
+  <!-- The real app's logic, unchanged - none of it references Spectre.Console -->
+  <ItemGroup>
+    <Compile Include="..\..\apps\BackgroundTimer\Services\*.cs" LinkBase="Services" />
+    <Compile Include="..\..\apps\BackgroundTimer\Commands\TimerOutput.cs" Link="Commands\TimerOutput.cs" />
+    <Compile Include="..\..\libs\ConsoleApplications.Common\Services\Csv.cs" Link="Services\Csv.cs" />
+  </ItemGroup>
+
+</Project>

@@ -11,6 +11,25 @@
   - Remaining gaps against the original requirements are tracked under Fixes below
     (repeated array options in arguments files)
 
+- [x] DotMake.CommandLine re-evaluated by migrating a whole app of each shape (see
+  [CommandLineLibraries.md](CommandLineLibraries.md) for the verdict, and each spike's `notes.md` / `help-output.txt`)
+  - `spikes/DotMake.CommandLine.Spike.BannerText` - single command; `spikes/DotMake.CommandLine.Spike.BackgroundTimer` - eight commands
+  - Both link the real app's logic, so only the command line layer differs; both build clean and behave the same as the app
+  - It gives us most of what `CommonHelpProvider` was written for (all aliases, defaults, enum values), plus
+    required option groups and recursive options; it has no answer for a validation hook, the `.options`
+    files, `NOTES:`, or `{Now:yyyy}` in the copyright line
+  - `EXAMPLES` is no longer a gap: `spikes/DotMake.CommandLine.Spike.Common` (224 lines) adds the section by
+    overriding the virtual `CliHelpBuilder.GetLayout` and installing the builder through the help option's
+    public `CustomHelpAction.Builder`. Both spikes use it, and the output matches Spectre's example lines
+    exactly - `NOTES:` and the copyright line are reachable the same way
+- [ ] Decide whether to move off Spectre.Console.Cli to DotMake.CommandLine
+  - If yes: the help output changes shape (headings, indentation, defaults column, enum value order), so
+    every help snapshot and `.docs/HelpText/*` is regenerated, and `.scripts/PopulateHelpText.ps1` needs
+    changing (it looks for `USAGE:` and a 4-space indent under `COMMANDS:`)
+  - If yes: `ArgumentsFileExpander` carries over but `CommandArgumentSchema` must read `[CliOption]` instead
+    of Spectre's attributes, and `NOTES:` / the copyright line need the same treatment as `EXAMPLES` already
+    has in `spikes/DotMake.CommandLine.Spike.Common`
+
 #### Evaluation (historical)
 
 ##### Ookii.Commandline

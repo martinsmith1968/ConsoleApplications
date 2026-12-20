@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The piece of ConsoleApplications.Common that a move to DotMake.CommandLine would need: an EXAMPLES
+    section for the help output, which DotMake has no equivalent of (Spectre has config.AddExample).
+    Shared by the BannerText and BackgroundTimer spikes - see their notes.md.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <Platforms>AnyCPU;x64</Platforms>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="DotMake.CommandLine" Version="3.8.0" />
+  </ItemGroup>
+
+</Project>

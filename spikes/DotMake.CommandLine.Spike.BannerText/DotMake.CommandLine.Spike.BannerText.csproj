@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    A port of apps/BannerText (a single command app) from Spectre.Console.Cli to DotMake.CommandLine, to
+    compare the two - see notes.md. The app's own logic (Services, Configuration) is linked rather than
+    copied, so the only thing that differs from the real app is the command line layer.
+
+    AssemblyName is BannerText so that the help output is directly comparable with .docs/HelpText/BannerText.About.txt.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <Platforms>AnyCPU;x64</Platforms>
+    <AssemblyName>BannerText</AssemblyName>
+    <RootNamespace>BannerText</RootNamespace>
+    <Title>Print text banners in the console</Title>
+    <Copyright>Copyright © 2004-{Now:yyyy} Martin Smith</Copyright>
+    <Authors>MartinSmith1968</Authors>
+    <Company>Martin Smith</Company>
+    <Description>Print text banners in the console</Description>
+    <Deterministic>false</Deterministic>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\DotMake.CommandLine.Spike.Common\DotMake.CommandLine.Spike.Common.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="DotMake.CommandLine" Version="3.8.0" />
+  </ItemGroup>
+
+  <!-- The real app's logic, unchanged - none of it references Spectre.Console -->
+  <ItemGroup>
+    <Compile Include="..\..\apps\BannerText\Configuration\*.cs" LinkBase="Configuration" />
+    <Compile Include="..\..\apps\BannerText\Services\*.cs" LinkBase="Services" />
+  </ItemGroup>
+
+</Project>
