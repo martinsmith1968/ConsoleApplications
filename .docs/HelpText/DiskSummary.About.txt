@@ -1,0 +1,15 @@
+DiskSummary v4.0.0.0-dev - Summarises the disk space occupied by the top level folders under a base folder
+Copyright © 2004-2026 Martin Smith
+
+USAGE:
+    DiskSummary [OPTIONS] <COMMAND>
+
+COMMANDS:
+    space <folder>    Show the disk space occupied by each top level folder under a base folder
+
+OPTIONS:
+    -h, -?, --help    Prints help information
+    -!, --version     Prints version information
+
+EXAMPLES:
+    DiskSummary space C:\Dev -o TotalSize -d

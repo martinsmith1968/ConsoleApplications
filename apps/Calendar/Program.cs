@@ -21,11 +21,11 @@ internal class Program
                 }
             );
 
-            return await app.RunAsync(args);
+            return await app.RunAsync(CommonCommandApp.ExpandArguments(args));
         }
         catch (Exception e)
         {
-            CommonCommandApp.DisplayError(e.Message);
+            CommonCommandApp.DisplayError(CommonCommandApp.GetErrorMessage(e));
             return 1;
         }
     }

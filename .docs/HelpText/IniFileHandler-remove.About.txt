@@ -1,0 +1,21 @@
+IniFileHandler v4.0.0.0-dev - Reads or writes a key's value in a section of an INI file
+Copyright © 2004-2026 Martin Smith
+
+DESCRIPTION:
+Remove a whole section, and all its keys, from an INI file
+
+USAGE:
+    IniFileHandler remove [OPTIONS]
+
+OPTIONS:
+    -f, --FileName                             The INI file name to access. Required
+    -s, --SectionName                          The Section name to remove. Required
+    -m, --IgnoreMissing +/-                    Don't fail if the section isn't there - so the command can be repeated safely
+    -@, --ignore-default-arguments-file +/-    Control whether to read the Default arguments file (if present)
+    -$, --ignore-local-arguments-file +/-      Control whether to read the Local arguments file (if present)
+    -h, -?, --help                             Prints help information
+
+OPTIONS FILES:
+    Defaults can be set in IniFileHandler.remove.options, read from the application folder,
+    then your home folder, then the current folder. Later values override earlier ones,
+    and the command line overrides all. Use @filename to read arguments from a file (@@ for a literal @).

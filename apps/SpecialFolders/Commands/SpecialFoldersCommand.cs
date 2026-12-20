@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using ConsoleApplications.Common.Converters;
 using SpecialFolders.Configuration.Types;
 using SpecialFolders.Writers;
 using Spectre.Console.Cli;
@@ -12,6 +13,7 @@ public sealed class SpecialFoldersCommand : Command<SpecialFoldersCommand.Settin
     {
         [Description("The Special Folder to show")]
         [CommandArgument(0, "[name]")]
+        [TypeConverter(typeof(AlternateSpellingEnumConverter<Environment.SpecialFolder>))]
         public Environment.SpecialFolder? Name { get; set; }
 
         [Description("Collapse the Folder Names (Do not align)")]
@@ -47,7 +49,7 @@ public sealed class SpecialFoldersCommand : Command<SpecialFoldersCommand.Settin
             .Distinct()
             .ToDictionary(
                 sf => sf,
-                Environment.GetFolderPath
+                FolderPaths.Resolve
             );
 
         var specialFoldersList = specialFolders
@@ -64,6 +66,10 @@ public sealed class SpecialFoldersCommand : Command<SpecialFoldersCommand.Settin
             SortKey.Location => specialFoldersList.OrderBy(sf => sf.Value).ToList(),
             _ => specialFoldersList
         };
+
+        // Nothing to show (a folder with no location, when those are hidden) - the writers size their columns from the items
+        if (specialFoldersList.Count == 0)
+            return 0;
 
         var writer = WriterFactory.CreateWriter(settings.Writer);
 

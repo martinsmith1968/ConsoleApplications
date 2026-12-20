@@ -1,0 +1,4 @@
+﻿Section,Key,Value
+,top,global value
+Database,Server,localhost
+Database,Port,1433

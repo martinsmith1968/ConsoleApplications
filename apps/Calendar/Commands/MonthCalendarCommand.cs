@@ -13,6 +13,8 @@ public sealed class MonthCalendarCommand : Command<MonthCalendarCommand.Settings
 {
     public static string GetCommandName() => "month";
 
+    public static string[] GetAliases() => [ "mon" ];
+
     public sealed class Settings : CommonCommandSettings
     {
         [Description("The Year to generate a Month calendar for")]

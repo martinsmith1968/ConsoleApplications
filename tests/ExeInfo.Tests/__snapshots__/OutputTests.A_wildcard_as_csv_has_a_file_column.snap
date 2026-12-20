@@ -1,0 +1,7 @@
+﻿File,Table,DLL,Function,Hint
+a.dll,Imports,KERNEL32.dll,ExitProcess,0
+a.dll,Imports,USER32.dll,MessageBoxA,0
+a.dll,Imports,USER32.dll,#2000,2000
+b.dll,Imports,KERNEL32.dll,ExitProcess,0
+b.dll,Imports,USER32.dll,MessageBoxA,0
+b.dll,Imports,USER32.dll,#2000,2000

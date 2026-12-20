@@ -1,0 +1,17 @@
+DotMake.CommandLine.Spike.SingleCommand v4.0.0.0-dev
+
+A single command app
+
+Usage:
+  DotMake.CommandLine.Spike.SingleCommand <name>... [options]
+
+Arguments:
+  <name>  A required positional argument. [required]
+
+Options:
+  -d, --birth-date <birth-date>  An argument that can only be supplied by name.
+  -o, --switch-on                A switch argument, which doesn't require a value. [default: False]
+  -f, --switch-off               A switch argument, which doesn't require a value. [default: True]
+  -?, -h, --help                 Show help and usage information
+  -v, --version                  Show version information
+

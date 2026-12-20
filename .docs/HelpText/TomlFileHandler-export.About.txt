@@ -1,0 +1,22 @@
+TomlFileHandler v4.0.0.0-dev -
+
+DESCRIPTION:
+Export a TOML file in a different format
+
+USAGE:
+    TomlFileHandler export [OPTIONS]
+
+OPTIONS:
+                                               DEFAULT
+    -f, --FileName                                        The TOML file name to read. Required
+    -t, --FormatType                           JSON       The format to export to. Values: JSON, INI
+    -o, --OutputFileName                                  The file to write the export to (Default: write it to the console)
+    --overwrite +/-                                       Replace the output file if it already exists
+    -@, --ignore-default-arguments-file +/-               Control whether to read the Default arguments file (if present)
+    -$, --ignore-local-arguments-file +/-                 Control whether to read the Local arguments file (if present)
+    -h, -?, --help                                        Prints help information
+
+OPTIONS FILES:
+    Defaults can be set in TomlFileHandler.export.options, read from the application folder,
+    then your home folder, then the current folder. Later values override earlier ones,
+    and the command line overrides all. Use @filename to read arguments from a file (@@ for a literal @).

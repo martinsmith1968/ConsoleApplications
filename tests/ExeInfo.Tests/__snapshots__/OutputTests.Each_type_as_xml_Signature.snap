@@ -1,0 +1,14 @@
+﻿<files>
+  <file name="a.dll">
+    <table title="Signature">
+      <row>
+        <cell column="Property">Embedded signature</cell>
+        <cell column="Value">No</cell>
+      </row>
+      <row>
+        <cell column="Property">Catalog signed</cell>
+        <cell column="Value">No</cell>
+      </row>
+    </table>
+  </file>
+</files>

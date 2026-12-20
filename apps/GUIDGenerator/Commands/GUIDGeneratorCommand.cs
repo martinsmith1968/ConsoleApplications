@@ -1,7 +1,7 @@
 using System.ComponentModel;
 using System.Text;
-using DNX.Helpers.Linq;
-using DNX.Helpers.Strings;
+using DNX.Extensions.Linq;
+using DNX.Extensions.Strings;
 using GUIDGenerator.Services;
 using GUIDGenerator.Services.Converters;
 using GUIDGenerator.Services.Converters.Interfaces;
@@ -10,6 +10,7 @@ using GUIDGenerator.Services.Generators.Interfaces;
 using GUIDGenerator.Services.Types;
 using Microsoft.Extensions.DependencyInjection;
 using Spectre.Console.Cli;
+using TextCopy;
 
 namespace GUIDGenerator.Commands;
 
@@ -33,38 +34,49 @@ public sealed class GUIDGeneratorCommand : Command<GUIDGeneratorCommand.Settings
         [CommandOption("-t|--Text")]
         public string[] Text { get; set; } = [];
 
-        [Description("TODO")]
+        [Description("The GUID generation mode")]
         [CommandOption("-m|--Mode")]
         [DefaultValue(GUIDGenerationModeType.Standard)]
         public GUIDGenerationModeType Mode { get; set; }
 
-        [Description("TODO")]
+        [Description("Convert the case of the generated GUID text")]
         [CommandOption("-a|--CaseConversionType")]
         [DefaultValue(GUIDCaseConversionType.None)]
         public GUIDCaseConversionType CaseConversionType { get; set; }
 
-        [Description("TODO")]
+        [Description("A GUID format specifier: N (digits only), D (hyphens), B (braces), P (parentheses) or X (hex values). Defaults to D")]
         [CommandOption("-f|--fmt|--Format")]
         public string? Format { get; set; }
 
-        [Description("TODO")]
+        [Description("The text to show for each GUID. Use {GUID} for the GUID and {INDEX} for the item number. {GUID} is added at the end if omitted")]
         [CommandOption("-d|--display|--DisplayText")]
         [DefaultValue(FORMAT_PLACEHOLDER_GUID)]
         public string? DisplayText { get; set; } = FORMAT_PLACEHOLDER_GUID;
 
-        [Description("TODO")]
+        [Description("The delimiter written between each item. Defaults to a new line")]
         [CommandOption("-e|--Delimiter")]
         public string Delimiter { get; set; } = Environment.NewLine;
 
-        [Description("TODO")]
+        [Description("Show a header above the output, saying how many GUIDs were generated and how")]
         [CommandOption("--ShowHeader")]
-        [DefaultValue(true)]
+        [DefaultValue(false)]
         public bool ShowHeader { get; set; }
 
-        [Description("TODO")]
+        [Description("Copy the output to the clipboard as well as showing it")]
         [CommandOption("-b|--copy|--CopyToClipboard")]
         [DefaultValue(false)]
         public bool CopyToClipboard { get; set; }
+    }
+
+    private readonly IClipboard _clipboard;
+
+    public GUIDGeneratorCommand() : this(new Clipboard())
+    {
+    }
+
+    internal GUIDGeneratorCommand(IClipboard clipboard)
+    {
+        _clipboard = clipboard;
     }
 
     public override int Execute(CommandContext context, Settings settings, CancellationToken cancellationToken)
@@ -78,16 +90,20 @@ public sealed class GUIDGeneratorCommand : Command<GUIDGeneratorCommand.Settings
 
         var converter = serviceProvider.GetRequiredService<IGUIDConverter>();
 
-        var iterator = settings.Text.HasAny()
-            ? settings.Text.Select(t => converter.GenerateFrom(t))
-            : Enumerable.Range(1, settings.Count).Select(i => generator.Generate());
+        // Generated once, up front: a lazy sequence would run the generator again every time it was enumerated
+        var guids = settings.Text.HasAny()
+            ? settings.Text.Select(t => converter.GenerateFrom(t)).ToList()
+            : Enumerable.Range(1, settings.Count).Select(_ => generator.Generate()).ToList();
 
         var outputWriter = Console.Out;
 
-        var clipboardValue = new StringBuilder((40 + settings.Delimiter.Length) * iterator.Count());
+        if (settings.ShowHeader)
+            outputWriter.WriteLine(BuildHeader(guids.Count, settings));
+
+        var clipboardValue = new StringBuilder((40 + settings.Delimiter.Length) * guids.Count);
 
         var index = 0;
-        foreach (var guid in iterator)
+        foreach (var guid in guids)
         {
             ++index;
 
@@ -107,7 +123,19 @@ public sealed class GUIDGeneratorCommand : Command<GUIDGeneratorCommand.Settings
 
         outputWriter.WriteLine();
 
+        if (settings.CopyToClipboard)
+            _clipboard.SetText(clipboardValue.ToString());
+
         return 0;
+    }
+
+    private static string BuildHeader(int count, Settings settings)
+    {
+        var plural = count == 1 ? "GUID" : "GUIDs";
+
+        return settings.Text.HasAny()
+            ? $"Generated {count} {plural} from text"
+            : $"Generated {count} {plural} ({settings.Mode})";
     }
 
     private static IServiceProvider BuildServiceProvider()

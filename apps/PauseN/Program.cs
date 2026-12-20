@@ -20,7 +20,7 @@ internal class Program
                 config.AddExample("10", "-t", $"\"Pausing for {PauseNCommand.Settings.PlaceHolder_TimeoutSeconds} seconds...\"");
             });
 
-            return await app.RunAsync(args);
+            return await app.RunAsync(CommonCommandApp.ExpandArguments<PauseNCommand>(args));
         }
         catch (Exception e)
         {

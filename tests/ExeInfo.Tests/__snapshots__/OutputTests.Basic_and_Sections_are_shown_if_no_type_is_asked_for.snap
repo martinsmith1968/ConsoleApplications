@@ -1,0 +1,39 @@
+﻿                                                 Basic                                                  
+┌─────────────────────┬────────────────────────────────────────────────────────────────────────────────┐
+│ Property            │ Value                                                                          │
+├─────────────────────┼────────────────────────────────────────────────────────────────────────────────┤
+│ File                │ sample.dll                                                                     │
+│ Size                │ 3,072 bytes                                                                    │
+│ Type                │ DLL                                                                            │
+│ Format              │ PE32+ (64-bit)                                                                 │
+│ Machine             │ Amd64                                                                          │
+│ Subsystem           │ WindowsCui                                                                     │
+│ Compiled            │ 2020-09-13 12:26:40 UTC                                                        │
+│ Characteristics     │ ExecutableImage, LargeAddressAware, Dll                                        │
+│ DLL characteristics │ HighEntropyVirtualAddressSpace, DynamicBase, NxCompatible, TerminalServerAware │
+│ Entry point         │ 0x00001000                                                                     │
+│ Image base          │ 0x180000000                                                                    │
+│ Size of image       │ 16,384 bytes                                                                   │
+│ Linker version      │ 14.0                                                                           │
+│ OS version          │ 6.0                                                                            │
+│ Subsystem version   │ 6.0                                                                            │
+│ Checksum            │ 0x00000000                                                                     │
+│ .NET                │ No                                                                             │
+│ Reproducible build  │ No                                                                             │
+│ File version        │ 1.2.3.4                                                                        │
+│ Product version     │ 1.2.3.4                                                                        │
+│ Product name        │ ExeInfo test fixtures                                                          │
+│ Company             │ Example Co                                                                     │
+│ Description         │ Sample DLL for the ExeInfo tests                                               │
+│ Copyright           │ Copyright (c) Example Co                                                       │
+│ Original file name  │ sample.dll                                                                     │
+└─────────────────────┴────────────────────────────────────────────────────────────────────────────────┘
+
+                                         Sections                                         
+┌────────┬─────────────────┬──────────────┬──────────┬───────────────────────────────────┐
+│ Name   │ Virtual address │ Virtual size │ Raw size │ Characteristics                   │
+├────────┼─────────────────┼──────────────┼──────────┼───────────────────────────────────┤
+│ .text  │      0x00001000 │            6 │      512 │ ContainsCode, MemExecute, MemRead │
+│ .rdata │      0x00002000 │          314 │      512 │ ContainsInitializedData, MemRead  │
+│ .rsrc  │      0x00003000 │        1,147 │    1,536 │ ContainsInitializedData, MemRead  │
+└────────┴─────────────────┴──────────────┴──────────┴───────────────────────────────────┘

@@ -11,3 +11,8 @@ updates:
       interval: "weekly"
     commit-message:
       prefix: "gh-action"
+    # One PR a week for all action updates, rather than one per action
+    groups:
+      github-actions:
+        patterns:
+          - "*"

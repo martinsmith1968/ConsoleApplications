@@ -1,0 +1,25 @@
+TomlFileHandler v4.0.0.0-dev -
+
+USAGE:
+    TomlFileHandler [OPTIONS] <COMMAND>
+
+COMMANDS:
+    get              Get a value from a TOML file
+    set              Set a value in a TOML file (creating the file, if asked to)
+    delete           Delete a Section or Value from a TOML file
+    export           Export a TOML file in a different format
+    ValueExists      Check whether a key (or an element of an array) exists in a TOML file (exit code 0 if it does, 1 if not - nothing is printed)
+    SectionExists    Check whether a section exists in a TOML file (exit code 0 if it does, 1 if not - nothing is printed)
+
+OPTIONS:
+    -h, -?, --help    Prints help information
+    -!, --version     Prints version information
+
+EXAMPLES:
+    TomlFileHandler delete -f settings.toml -s database -n server
+    TomlFileHandler delete -f settings.toml -s database
+    TomlFileHandler export -f settings.toml
+    TomlFileHandler export -f settings.toml -t INI -o settings.ini
+    TomlFileHandler ValueExists -f settings.toml -s database -n server
+    TomlFileHandler ValueExists -f settings.toml -s database -n ports -i 2
+    TomlFileHandler SectionExists -f settings.toml -s database

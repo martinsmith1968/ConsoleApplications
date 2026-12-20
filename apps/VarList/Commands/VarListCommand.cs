@@ -1,5 +1,6 @@
 using System.Collections;
 using System.ComponentModel;
+using System.Text.RegularExpressions;
 using ConsoleApplications.Common.CommandLine;
 using ConsoleApplications.Common.Interfaces;
 using Spectre.Console;
@@ -24,76 +25,103 @@ public class VarListCommand : Command<VarListCommand.Settings>, ICustomCommand
 {
     public static string GetCommandName() => CommonCommandApp.DeriveCommandName<VarListCommand>();
 
-    public sealed class Settings : CommandSettings
+    public sealed class Settings : CommonCommandSettings
     {
+        [Description("Only show the variables whose name matches this - * matches any number of characters and ? a single one, and case is ignored")]
         [CommandOption("-s|--search")]
         public string SearchWildcard { get; set; }
 
+        [Description("The property to order the variables by")]
         [CommandOption("-o|--order")]
         [DefaultValue(SortOrder.Name)]
         public SortOrder Order { get; set; }
 
+        [Description("The set of variables to list")]
         [CommandOption("-t|--target")]
         [DefaultValue(EnvironmentVariableTarget.User)]
         public EnvironmentVariableTarget Target { get; set; }
 
+        [Description("How to show the variables: as a plain grid, or as a table with borders")]
         [CommandOption("-f|--format")]
         [DefaultValue(OutputFormat.Grid)]
         public OutputFormat Format { get; set; }
     }
 
-    private static IList<KeyValuePair<string, string>> GetVariables(EnvironmentVariableTarget target, SortOrder order)
+    public static IList<string[]> GetExamples()
+    {
+        return new List<string[]>
+        {
+            { [ "-s", "JAVA*" ] },
+            { [ "-t", "Machine", "-o", "Value", "-f", "Table" ] },
+        };
+    }
+
+    /// <summary>Whether a variable name matches the search: <c>*</c> and <c>?</c> are wildcards, and case is ignored. No search matches everything.</summary>
+    internal static bool Matches(string name, string wildcard)
+    {
+        if (string.IsNullOrEmpty(wildcard))
+            return true;
+
+        var pattern = "^" + Regex.Escape(wildcard).Replace(@"\*", ".*").Replace(@"\?", ".") + "$";
+
+        return Regex.IsMatch(name, pattern, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Singleline);
+    }
+
+    private static IList<KeyValuePair<string, string>> GetVariables(EnvironmentVariableTarget target, string search, SortOrder order)
     {
         var list = new List<KeyValuePair<string, string>>();
 
         var values = Environment.GetEnvironmentVariables(target);
         foreach (DictionaryEntry variable in values)
         {
-            list.Add(
-                new KeyValuePair<string, string>(Convert.ToString(variable.Key), Convert.ToString(variable.Value))
-                );
+            var name = Convert.ToString(variable.Key);
+            if (Matches(name, search))
+                list.Add(new KeyValuePair<string, string>(name, Convert.ToString(variable.Value)));
         }
 
         return order switch
         {
             SortOrder.None => list,
-            SortOrder.Name => list.OrderBy(x => x.Key).ToList(),
-            SortOrder.Value => list.OrderBy(x => x.Value).ToList(),
+            SortOrder.Name => list.OrderBy(x => x.Key, StringComparer.OrdinalIgnoreCase).ToList(),
+            SortOrder.Value => list.OrderBy(x => x.Value, StringComparer.OrdinalIgnoreCase).ThenBy(x => x.Key, StringComparer.OrdinalIgnoreCase).ToList(),
             _ => list
         };
     }
 
     public override int Execute(CommandContext context, Settings settings, CancellationToken cancellationToken)
     {
-        var variables = GetVariables(settings.Target, settings.Order);
+        var variables = GetVariables(settings.Target, settings.SearchWildcard, settings.Order);
 
-        var table = new Table();
-        table.AddColumn("Name");
-        table.AddColumn("Value");
+        if (variables.Count == 0)
+        {
+            CommonCommandApp.DisplayError($"No {settings.Target} variables match '{settings.SearchWildcard}'");
+            return 1;
+        }
 
-        var grid = new Grid();
-        grid.AddColumn();
-        grid.AddColumn();
-        grid.AddRow("Name", "Value");
+        if (settings.Format == OutputFormat.Table)
+        {
+            var table = new Table();
+            table.AddColumn("Name");
+            table.AddColumn("Value");
 
-        PopulateData(variables, table, grid);
+            foreach (var variable in variables)
+                table.AddRow($"[yellow]{Markup.Escape(variable.Key)}[/]", Markup.Escape(variable.Value ?? string.Empty));
 
-        AnsiConsole.Write(table);
-        AnsiConsole.Write(grid);
+            AnsiConsole.Write(table);
+        }
+        else
+        {
+            var grid = new Grid();
+            grid.AddColumn();
+            grid.AddColumn();
+            grid.AddRow("Name", "Value");
+
+            foreach (var variable in variables)
+                grid.AddRow(Markup.Escape(variable.Key), Markup.Escape(variable.Value ?? string.Empty));
+
+            AnsiConsole.Write(grid);
+        }
 
         return 0;
-    }
-
-    private static void PopulateData(IList<KeyValuePair<string, string>> variables, Table table, Grid grid)
-    {
-        foreach (var variable in variables)
-        {
-            //Console.Out.WriteLine($"{variable.Key}: {variable.Value}");
-            //AnsiConsole.MarkupLine($"[yellow]{variable.Key}[/]: {variable.Value}");
-
-            table.AddRow($"[yellow]{variable.Key}[/]", $"{variable.Value}");
-
-            grid.AddRow($"{variable.Key}", $"{variable.Value}");
-        }
     }
 }

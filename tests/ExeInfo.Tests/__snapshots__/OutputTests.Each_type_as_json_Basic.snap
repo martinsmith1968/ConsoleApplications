@@ -1,0 +1,116 @@
+﻿[
+  {
+    "file": "a.dll",
+    "tables": [
+      {
+        "title": "Basic",
+        "columns": [
+          "Property",
+          "Value"
+        ],
+        "rows": [
+          {
+            "Property": "File",
+            "Value": "a.dll"
+          },
+          {
+            "Property": "Size",
+            "Value": "3,072 bytes"
+          },
+          {
+            "Property": "Type",
+            "Value": "DLL"
+          },
+          {
+            "Property": "Format",
+            "Value": "PE32+ (64-bit)"
+          },
+          {
+            "Property": "Machine",
+            "Value": "Amd64"
+          },
+          {
+            "Property": "Subsystem",
+            "Value": "WindowsCui"
+          },
+          {
+            "Property": "Compiled",
+            "Value": "2020-09-13 12:26:40 UTC"
+          },
+          {
+            "Property": "Characteristics",
+            "Value": "ExecutableImage, LargeAddressAware, Dll"
+          },
+          {
+            "Property": "DLL characteristics",
+            "Value": "HighEntropyVirtualAddressSpace, DynamicBase, NxCompatible, TerminalServerAware"
+          },
+          {
+            "Property": "Entry point",
+            "Value": "0x00001000"
+          },
+          {
+            "Property": "Image base",
+            "Value": "0x180000000"
+          },
+          {
+            "Property": "Size of image",
+            "Value": "16,384 bytes"
+          },
+          {
+            "Property": "Linker version",
+            "Value": "14.0"
+          },
+          {
+            "Property": "OS version",
+            "Value": "6.0"
+          },
+          {
+            "Property": "Subsystem version",
+            "Value": "6.0"
+          },
+          {
+            "Property": "Checksum",
+            "Value": "0x00000000"
+          },
+          {
+            "Property": ".NET",
+            "Value": "No"
+          },
+          {
+            "Property": "Reproducible build",
+            "Value": "No"
+          },
+          {
+            "Property": "File version",
+            "Value": "1.2.3.4"
+          },
+          {
+            "Property": "Product version",
+            "Value": "1.2.3.4"
+          },
+          {
+            "Property": "Product name",
+            "Value": "ExeInfo test fixtures"
+          },
+          {
+            "Property": "Company",
+            "Value": "Example Co"
+          },
+          {
+            "Property": "Description",
+            "Value": "Sample DLL for the ExeInfo tests"
+          },
+          {
+            "Property": "Copyright",
+            "Value": "Copyright (c) Example Co"
+          },
+          {
+            "Property": "Original file name",
+            "Value": "sample.dll"
+          }
+        ]
+      }
+    ]
+  }
+]

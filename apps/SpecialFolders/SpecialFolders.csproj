@@ -17,15 +17,18 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="DNX.Extensions" Version="2.26326.2461" />
+    <PackageReference Include="DNX.Extensions" Version="2.26332.2501" />
     <PackageReference Include="Spectre.Console" Version="0.57.2" />
     <PackageReference Include="Spectre.Console.Cli" Version="0.57.2" />
-    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.15" />
-    <PackageReference Include="DNX.Helpers" Version="2.1.0" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.16" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\..\libs\ConsoleApplications.Common\ConsoleApplications.Common.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="SpecialFolders.Tests" />
   </ItemGroup>
 
 </Project>

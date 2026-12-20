@@ -1,6 +1,6 @@
 using ConsoleApplications.Common.CommandLine;
+using ConsoleApplications.Common.Extensions;
 using IniFileHandler.Commands;
-using Spectre.Console;
 using Spectre.Console.Cli;
 
 namespace IniFileHandler;
@@ -11,23 +11,26 @@ internal class Program
     {
         try
         {
-            var app = new CommandApp<IniFileHandlerCommand>();
+            var app = new CommandApp();
             app.Configure(config =>
             {
+                config.AddCustomCommandWithExtensions<ReadCommand>();
+                config.AddCustomCommandWithExtensions<WriteCommand>();
+                config.AddCustomCommandWithExtensions<DeleteCommand>();
+                config.AddCustomCommandWithExtensions<RemoveCommand>();
+                config.AddCustomCommandWithExtensions<ExportCommand>();
+                config.AddCustomCommandWithExtensions<ValueExistsCommand>();
+                config.AddCustomCommandWithExtensions<SectionExistsCommand>();
+
                 CommonCommandApp.Configure(config);
             });
 
-            return await app.RunAsync(args);
+            return await app.RunAsync(CommonCommandApp.ExpandArguments(args));
         }
-        catch (CommandRuntimeException ex)
+        catch (Exception e)
         {
-            AnsiConsole.MarkupLine($"[red]ERROR:[/] {ex.Message}");
+            CommonCommandApp.DisplayError(CommonCommandApp.GetErrorMessage(e));
             return 1;
-        }
-        catch (Exception ex)
-        {
-            AnsiConsole.WriteException(ex, ExceptionFormats.ShortenEverything);
-            return 2;
         }
     }
 }

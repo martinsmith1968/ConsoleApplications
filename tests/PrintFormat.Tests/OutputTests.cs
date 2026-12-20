@@ -3,8 +3,12 @@ using Snapshooter.Xunit3;
 
 namespace PrintFormat.Tests;
 
-public class OutputTests : BaseOutputTest
+public partial class OutputTests : BaseOutputTest
 {
+    public OutputTests() : base(typeof(Program))
+    {
+    }
+
     [Fact]
     public async Task Simple_text_with_single_argument()
     {

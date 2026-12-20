@@ -35,6 +35,8 @@ internal class SequentialGUIDGenerator : IGUIDGenerator
             }
         }
 
-        return new Guid(bytes);
+        _previous = new Guid(bytes);
+
+        return _previous.Value;
     }
 }

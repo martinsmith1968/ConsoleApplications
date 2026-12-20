@@ -17,11 +17,11 @@ internal class Program
                 CommonCommandApp.Configure(config);
             });
 
-            return await app.RunAsync(args);
+            return await app.RunAsync(CommonCommandApp.ExpandArguments<SpecialFoldersCommand>(args));
         }
         catch (CommandRuntimeException ex)
         {
-            AnsiConsole.MarkupLine($"[red]ERROR:[/] {ex.Message}");
+            CommonCommandApp.DisplayError(CommonCommandApp.GetErrorMessage(ex));
             return 1;
         }
         catch (Exception ex)

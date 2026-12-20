@@ -1,0 +1,7 @@
+﻿File,Table,Ordinal,Name,Address,Forwarded to
+a.dll,Exports,1,Alpha,0x00001000,
+a.dll,Exports,2,Beta,0x00001002,
+a.dll,Exports,3,Gamma,0x00002108,NTDLL.RtlGetVersion
+b.dll,Exports,1,Alpha,0x00001000,
+b.dll,Exports,2,Beta,0x00001002,
+b.dll,Exports,3,Gamma,0x00002108,NTDLL.RtlGetVersion

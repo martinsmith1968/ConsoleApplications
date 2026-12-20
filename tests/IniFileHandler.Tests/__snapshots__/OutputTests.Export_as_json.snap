@@ -1,0 +1,9 @@
+﻿{
+  "": {
+    "top": "global value"
+  },
+  "Database": {
+    "Server": "localhost",
+    "Port": "1433"
+  }
+}

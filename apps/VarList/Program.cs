@@ -7,7 +7,7 @@ namespace VarList;
 
 internal class Program
 {
-    private static async Task<int> Main(string[] args)
+    public static async Task<int> Main(string[] args)
     {
         try
         {
@@ -17,7 +17,7 @@ internal class Program
                 CommonCommandApp.Configure(config);
             });
 
-            return await app.RunAsync(args);
+            return await app.RunAsync(CommonCommandApp.ExpandArguments<VarListCommand>(args));
         }
         catch (CommandRuntimeException ex)
         {

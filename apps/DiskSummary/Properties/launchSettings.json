@@ -1,0 +1,8 @@
+{
+  "profiles": {
+    "DiskSummary": {
+      "commandName": "Project",
+      "commandLineArgs": "space C:\\Dev"
+    }
+  }
+}

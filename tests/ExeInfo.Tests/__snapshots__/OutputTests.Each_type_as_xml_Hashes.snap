@@ -1,0 +1,22 @@
+﻿<files>
+  <file name="a.dll">
+    <table title="Hashes">
+      <row>
+        <cell column="Algorithm">MD5</cell>
+        <cell column="Value">4f7c6fff76c4946b759c5d30633ce362</cell>
+      </row>
+      <row>
+        <cell column="Algorithm">SHA-1</cell>
+        <cell column="Value">553565bdfb567230c4e335f17617606d1b109917</cell>
+      </row>
+      <row>
+        <cell column="Algorithm">SHA-256</cell>
+        <cell column="Value">167064bd5eb1aceb5fc1c13c87c0f90eca9a2851da1866756c06f428e8f620b4</cell>
+      </row>
+      <row>
+        <cell column="Algorithm">Import hash (ImpHash)</cell>
+        <cell column="Value">0e8e6e166c4ad0f18fc6e798c90d3e7f</cell>
+      </row>
+    </table>
+  </file>
+</files>

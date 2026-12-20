@@ -1,0 +1,91 @@
+﻿                                                 Basic                                                  
+┌─────────────────────┬────────────────────────────────────────────────────────────────────────────────┐
+│ Property            │ Value                                                                          │
+├─────────────────────┼────────────────────────────────────────────────────────────────────────────────┤
+│ File                │ sample.dll                                                                     │
+│ Size                │ 3,072 bytes                                                                    │
+│ Type                │ DLL                                                                            │
+│ Format              │ PE32+ (64-bit)                                                                 │
+│ Machine             │ Amd64                                                                          │
+│ Subsystem           │ WindowsCui                                                                     │
+│ Compiled            │ 2020-09-13 12:26:40 UTC                                                        │
+│ Characteristics     │ ExecutableImage, LargeAddressAware, Dll                                        │
+│ DLL characteristics │ HighEntropyVirtualAddressSpace, DynamicBase, NxCompatible, TerminalServerAware │
+│ Entry point         │ 0x00001000                                                                     │
+│ Image base          │ 0x180000000                                                                    │
+│ Size of image       │ 16,384 bytes                                                                   │
+│ Linker version      │ 14.0                                                                           │
+│ OS version          │ 6.0                                                                            │
+│ Subsystem version   │ 6.0                                                                            │
+│ Checksum            │ 0x00000000                                                                     │
+│ .NET                │ No                                                                             │
+│ Reproducible build  │ No                                                                             │
+│ File version        │ 1.2.3.4                                                                        │
+│ Product version     │ 1.2.3.4                                                                        │
+│ Product name        │ ExeInfo test fixtures                                                          │
+│ Company             │ Example Co                                                                     │
+│ Description         │ Sample DLL for the ExeInfo tests                                               │
+│ Copyright           │ Copyright (c) Example Co                                                       │
+│ Original file name  │ sample.dll                                                                     │
+└─────────────────────┴────────────────────────────────────────────────────────────────────────────────┘
+
+                                         Sections                                         
+┌────────┬─────────────────┬──────────────┬──────────┬───────────────────────────────────┐
+│ Name   │ Virtual address │ Virtual size │ Raw size │ Characteristics                   │
+├────────┼─────────────────┼──────────────┼──────────┼───────────────────────────────────┤
+│ .text  │      0x00001000 │            6 │      512 │ ContainsCode, MemExecute, MemRead │
+│ .rdata │      0x00002000 │          314 │      512 │ ContainsInitializedData, MemRead  │
+│ .rsrc  │      0x00003000 │        1,147 │    1,536 │ ContainsInitializedData, MemRead  │
+└────────┴─────────────────┴──────────────┴──────────┴───────────────────────────────────┘
+
+               Imports               
+┌──────────────┬─────────────┬──────┐
+│ DLL          │ Function    │ Hint │
+├──────────────┼─────────────┼──────┤
+│ KERNEL32.dll │ ExitProcess │    0 │
+│ USER32.dll   │ MessageBoxA │    0 │
+│ USER32.dll   │ #2000       │ 2000 │
+└──────────────┴─────────────┴──────┘
+
+                       Exports                        
+┌─────────┬───────┬────────────┬─────────────────────┐
+│ Ordinal │ Name  │ Address    │ Forwarded to        │
+├─────────┼───────┼────────────┼─────────────────────┤
+│       1 │ Alpha │ 0x00001000 │                     │
+│       2 │ Beta  │ 0x00001002 │                     │
+│       3 │ Gamma │ 0x00002108 │ NTDLL.RtlGetVersion │
+└─────────┴───────┴────────────┴─────────────────────┘
+
+                                           Hashes                                           
+┌───────────────────────┬──────────────────────────────────────────────────────────────────┐
+│ Algorithm             │ Value                                                            │
+├───────────────────────┼──────────────────────────────────────────────────────────────────┤
+│ MD5                   │ 4f7c6fff76c4946b759c5d30633ce362                                 │
+│ SHA-1                 │ 553565bdfb567230c4e335f17617606d1b109917                         │
+│ SHA-256               │ 167064bd5eb1aceb5fc1c13c87c0f90eca9a2851da1866756c06f428e8f620b4 │
+│ Import hash (ImpHash) │ 0e8e6e166c4ad0f18fc6e798c90d3e7f                                 │
+└───────────────────────┴──────────────────────────────────────────────────────────────────┘
+
+                     Version information                      
+┌─────────────────────────┬──────────────────────────────────┐
+│ Property                │ Value                            │
+├─────────────────────────┼──────────────────────────────────┤
+│ File version (fixed)    │ 1.2.3.4                          │
+│ Product version (fixed) │ 1.2.3.4                          │
+│ CompanyName             │ Example Co                       │
+│ FileDescription         │ Sample DLL for the ExeInfo tests │
+│ FileVersion             │ 1.2.3.4                          │
+│ InternalName            │ sample                           │
+│ LegalCopyright          │ Copyright (c) Example Co         │
+│ OriginalFilename        │ sample.dll                       │
+│ ProductName             │ ExeInfo test fixtures            │
+│ ProductVersion          │ 1.2.3.4                          │
+└─────────────────────────┴──────────────────────────────────┘
+
+                    Resources                    
+┌──────────┬──────┬──────────┬──────┬───────────┐
+│ Type     │ Name │ Language │ Size │ Code page │
+├──────────┼──────┼──────────┼──────┼───────────┤
+│ Version  │ 1    │ 0x0409   │  760 │      1252 │
+│ Manifest │ 1    │ 0x0409   │  227 │      1252 │
+└──────────┴──────┴──────────┴──────┴───────────┘

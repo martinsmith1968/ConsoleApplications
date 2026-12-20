@@ -1,0 +1,21 @@
+TomlFileHandler v4.0.0.0-dev -
+
+DESCRIPTION:
+Delete a Section or Value from a TOML file
+
+USAGE:
+    TomlFileHandler delete [OPTIONS]
+
+OPTIONS:
+    -f, --FileName                             The TOML file name to read. Required
+    -s, --SectionName                          The TOML section to access
+    -n, --KeyName                              The TOML Key name to delete (Default: delete the whole section)
+    -m, --IgnoreMissing +/-                    Don't fail if the key or section isn't there - so the command can be repeated safely
+    -@, --ignore-default-arguments-file +/-    Control whether to read the Default arguments file (if present)
+    -$, --ignore-local-arguments-file +/-      Control whether to read the Local arguments file (if present)
+    -h, -?, --help                             Prints help information
+
+OPTIONS FILES:
+    Defaults can be set in TomlFileHandler.delete.options, read from the application folder,
+    then your home folder, then the current folder. Later values override earlier ones,
+    and the command line overrides all. Use @filename to read arguments from a file (@@ for a literal @).

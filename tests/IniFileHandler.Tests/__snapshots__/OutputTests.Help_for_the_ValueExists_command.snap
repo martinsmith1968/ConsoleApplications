@@ -1,0 +1,24 @@
+﻿IniFileHandler v{VERSION} - Reads or writes a key's value in a section of an INI file
+Copyright © 2004-{YEAR} Martin Smith
+
+DESCRIPTION:
+Check whether a key exists in a section of an INI file (exit code 0 if it does, 1 if not - nothing is printed)
+
+USAGE:
+    IniFileHandler ValueExists [OPTIONS]
+
+OPTIONS:
+    -f, --FileName                             The INI file name to access. Required
+    -s, --SectionName                          The Section name to access (Default: the global section, i.e. keys before any section)
+    -k, --KeyName                              The Key name to access. Required
+    -@, --ignore-default-arguments-file +/-    Control whether to read the Default arguments file (if present)
+    -$, --ignore-local-arguments-file +/-      Control whether to read the Local arguments file (if present)
+    -h, -?, --help                             Prints help information
+
+NOTES:
+    The exit code is 0 if the key exists and 1 if it doesn't, so it can be used in a script's if / ||. Nothing is printed.
+
+OPTIONS FILES:
+    Defaults can be set in IniFileHandler.ValueExists.options, read from the application folder,
+    then your home folder, then the current folder. Later values override earlier ones,
+    and the command line overrides all. Use @filename to read arguments from a file (@@ for a literal @).

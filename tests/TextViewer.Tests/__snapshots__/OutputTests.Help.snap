@@ -1,0 +1,33 @@
+﻿TextViewer v{VERSION} - A full screen, scrollable text file viewer with optional line numbers, tab expansion and find
+Copyright © 2004-{YEAR} Martin Smith
+
+USAGE:
+    TextViewer [filename] [OPTIONS]
+
+ARGUMENTS:
+    [filename]    The text file to view, or - to view text that is piped in (which is also what happens if there is no filename, and text is piped in)
+
+OPTIONS:
+                                               DEFAULT
+    -n, --LineNumbers +/-                                 Show line numbers
+    -t, --Tabs                                 4          The width of a tab stop, in characters
+    -l, --Line                                 1          The line to start on (the first is 1) - or the last line, if the file is shorter
+    -c, --Column                               1          The column to start at (the first is 1) - or the end of the line, if it is shorter
+    -s, --Syntax                               Auto       Syntax highlighting: Auto (from the file's extension), None (switch it off) or the name of a language (e.g. C#, Json, XML)
+    -e, --Encoding                             Auto       How the text is read: Auto (from the byte order mark - UTF-8 if there isn't one), or an encoding by name (utf-8, utf-16, windows-1252,
+                                                          iso-8859-1, ascii ...) or code page number
+    -f, --Follow +/-                                      Start at the end, and keep up with the file (or piped in text) as it grows (like tail -f) until you move away from the end
+    -@, --ignore-default-arguments-file +/-               Control whether to read the Default arguments file (if present)
+    -$, --ignore-local-arguments-file +/-                 Control whether to read the Local arguments file (if present)
+    -h, -?, --help                                        Prints help information
+    -!, --version                                         Prints version information
+
+EXAMPLES:
+    TextViewer readme.md
+    TextViewer readme.md --LineNumbers
+    TextViewer Program.cs -n --Tabs 2
+
+OPTIONS FILES:
+    Defaults can be set in TextViewer.options, read from the application folder,
+    then your home folder, then the current folder. Later values override earlier ones,
+    and the command line overrides all. Use @filename to read arguments from a file (@@ for a literal @).

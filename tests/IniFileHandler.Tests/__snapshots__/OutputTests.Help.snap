@@ -1,0 +1,30 @@
+﻿IniFileHandler v{VERSION} - Reads or writes a key's value in a section of an INI file
+Copyright © 2004-{YEAR} Martin Smith
+
+USAGE:
+    IniFileHandler [OPTIONS] <COMMAND>
+
+COMMANDS:
+    read             Read a key's value from a section of an INI file
+    write            Write a key's value to a section of an INI file (adding the key or section, or the file, if needed)
+    delete           Delete a key from a section of an INI file
+    remove           Remove a whole section, and all its keys, from an INI file
+    export           Export the whole contents of an INI file to another format - CSV (Section, Key, Value) or JSON (an object for each section)
+    ValueExists      Check whether a key exists in a section of an INI file (exit code 0 if it does, 1 if not - nothing is printed)
+    SectionExists    Check whether a section exists in an INI file (exit code 0 if it does, 1 if not - nothing is printed)
+
+OPTIONS:
+    -h, -?, --help    Prints help information
+    -!, --version     Prints version information
+
+EXAMPLES:
+    IniFileHandler read -f settings.ini -s Database -k Server
+    IniFileHandler write -f settings.ini -s Database -k Server -v localhost
+    IniFileHandler write -f new.ini -s Database -k Server -v localhost -c
+    IniFileHandler delete -f settings.ini -s Database -k Server
+    IniFileHandler remove -f settings.ini -s Database
+    IniFileHandler export -f settings.ini
+    IniFileHandler export -f settings.ini -t Csv -o settings.csv
+    IniFileHandler export -f settings.ini -t Json
+    IniFileHandler ValueExists -f settings.ini -s Database -k Server
+    IniFileHandler SectionExists -f settings.ini -s Database

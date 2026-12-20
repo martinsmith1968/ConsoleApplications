@@ -4,7 +4,7 @@ using ConsoleApplications.Common.Interfaces;
 using Spectre.Console;
 using Spectre.Console.Cli;
 using Toaster.Configuration;
-using Toaster.Converters;
+using ConsoleApplications.Common.Converters;
 using Toaster.Requests;
 using Toaster.Services;
 using Toaster.Services.Parsers;

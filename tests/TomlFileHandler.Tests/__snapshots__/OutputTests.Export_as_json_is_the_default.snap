@@ -1,0 +1,9 @@
+﻿{
+  "title": "Example",
+  "database": {
+    "server": "192.168.1.1",
+    "port": 8080,
+    "enabled": true,
+    "ratio": 1.5
+  }
+}

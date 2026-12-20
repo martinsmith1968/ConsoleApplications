@@ -15,6 +15,43 @@ public class TommyTOMLFileServiceTests
     private const string TestData1_ResourceName = "Data.TestData1.toml";
 
     [Fact]
+    public void GetTomlNode_is_null_for_an_element_that_is_not_there()
+    {
+        var table = TommyTOMLFileService.ReadText("ports = [80, 443]");
+
+        TommyTOMLFileService.GetTomlNode(table, "", "ports", 1).ShouldNotBeNull();
+        TommyTOMLFileService.GetTomlNode(table, "", "ports", -1).ShouldNotBeNull();
+        TommyTOMLFileService.GetTomlNode(table, "", "ports", 2).ShouldBeNull();
+        TommyTOMLFileService.GetTomlNode(table, "", "ports", -3).ShouldBeNull();
+    }
+
+    [Fact]
+    public void ValueExists_and_SectionExists_look_in_the_right_place()
+    {
+        var table = TommyTOMLFileService.ReadText("title = \"x\"\nports = [80]\n[db]\nhost = \"h\"");
+
+        TommyTOMLFileService.ValueExists(table, "db", "host").ShouldBeTrue();
+        TommyTOMLFileService.ValueExists(table, "", "title").ShouldBeTrue();
+        TommyTOMLFileService.ValueExists(table, "", "host").ShouldBeFalse();
+        TommyTOMLFileService.ValueExists(table, "", "ports", 0).ShouldBeTrue();
+        TommyTOMLFileService.ValueExists(table, "", "ports", 1).ShouldBeFalse();
+        TommyTOMLFileService.ValueExists(table, "", "title", 0).ShouldBeFalse();
+
+        TommyTOMLFileService.SectionExists(table, "db").ShouldBeTrue();
+        TommyTOMLFileService.SectionExists(table, "nope").ShouldBeFalse();
+        TommyTOMLFileService.SectionExists(table, "title").ShouldBeFalse();
+        TommyTOMLFileService.SectionExists(table, "").ShouldBeFalse();
+    }
+
+    [Fact]
+    public void KeyNotFoundMessage_includes_the_index()
+    {
+        TommyTOMLFileService.KeyNotFoundMessage("", "ports", 3).ShouldBe("Key: ports[3] not found");
+        TommyTOMLFileService.KeyNotFoundMessage("db", "ports", 3).ShouldBe("Key: ports[3] not found in section db");
+        TommyTOMLFileService.KeyNotFoundMessage("db", "ports").ShouldBe("Key: ports not found in section db");
+    }
+
+    [Fact]
     public void ReadText_can_read_and_parse_valid_toml()
     {
         var text = Assembly.GetExecutingAssembly().GetEmbeddedResourceText(TestData1_ResourceName);

@@ -1,6 +1,7 @@
 using SpecialFolders.Commands;
 using SpecialFolders.Writers.Interfaces;
 using Spectre.Console;
+using Spectre.Console.Rendering;
 
 namespace SpecialFolders.Writers;
 
@@ -28,12 +29,21 @@ internal class GridWriter : IWriter
         grid.AddColumn();
         grid.AddColumn();
 
-        grid.AddRow(
-            new Text("#", new Style(Color.Green)),
-            new Text("Id", new Style(Color.Green)),
-            new Text("Name", new Style(Color.Green)),
-            new Text("Location", new Style(Color.Green))
-        );
+        // The header row has a cell for each of the columns above - and no more
+        var headerStyle = new Style(Color.Green);
+        var header = new List<IRenderable>();
+        if (settings.ShowLineNumbers)
+        {
+            header.Add(new Text("#", headerStyle));
+        }
+        if (settings.ShowFolderId)
+        {
+            header.Add(new Text("Id", headerStyle));
+        }
+        header.Add(new Text("Name", headerStyle));
+        header.Add(new Text("Location", headerStyle));
+
+        grid.AddRow(header.ToArray());
 
         var lineNumber = 0;
         foreach (var sf in items)

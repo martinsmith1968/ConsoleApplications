@@ -1,0 +1,21 @@
+﻿<files>
+  <file name="a.dll">
+    <table title="Imports">
+      <row>
+        <cell column="DLL">KERNEL32.dll</cell>
+        <cell column="Function">ExitProcess</cell>
+        <cell column="Hint">0</cell>
+      </row>
+      <row>
+        <cell column="DLL">USER32.dll</cell>
+        <cell column="Function">MessageBoxA</cell>
+        <cell column="Hint">0</cell>
+      </row>
+      <row>
+        <cell column="DLL">USER32.dll</cell>
+        <cell column="Function">#2000</cell>
+        <cell column="Hint">2000</cell>
+      </row>
+    </table>
+  </file>
+</files>

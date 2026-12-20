@@ -2,7 +2,7 @@ using System.ComponentModel;
 using ConsoleApplications.Common.CommandLine;
 using ConsoleApplications.Common.Interfaces;
 using FigLetText.Configuration;
-using FigLetText.Converters;
+using ConsoleApplications.Common.Converters;
 using FigLetText.Services;
 using Spectre.Console;
 using Spectre.Console.Cli;
@@ -31,7 +31,7 @@ public class FigletCommand : Command<FigletCommand.Settings>, ICustomCommand
         [Description("The alignment of the rendered text within the console")]
         [CommandOption($"--ta|--{nameof(Alignment)}", isRequired: false)]
         [DefaultValue(TextAlignmentType.Left)]
-        [TypeConverter(typeof(AlternateSpellingTextAlignmentConverter))]
+        [TypeConverter(typeof(AlternateSpellingEnumConverter<TextAlignmentType>))]
         public TextAlignmentType Alignment { get; set; }
 
         public void CustomValidate()

@@ -28,7 +28,7 @@ internal class EntityFrameworkGUIDGenerator : IGUIDGenerator
 
         Array.Reverse(ticksBytes);
 
-        var myGuid = new Guid();
+        var myGuid = Guid.NewGuid();
         var guidBytes = myGuid.ToByteArray();
 
         Array.Copy(ticksBytes, 0, guidBytes, 10, 6);

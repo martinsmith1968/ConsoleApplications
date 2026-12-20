@@ -1,0 +1,36 @@
+﻿[
+  {
+    "file": "a.dll",
+    "tables": [
+      {
+        "title": "Exports",
+        "columns": [
+          "Ordinal",
+          "Name",
+          "Address",
+          "Forwarded to"
+        ],
+        "rows": [
+          {
+            "Ordinal": "1",
+            "Name": "Alpha",
+            "Address": "0x00001000",
+            "Forwarded to": ""
+          },
+          {
+            "Ordinal": "2",
+            "Name": "Beta",
+            "Address": "0x00001002",
+            "Forwarded to": ""
+          },
+          {
+            "Ordinal": "3",
+            "Name": "Gamma",
+            "Address": "0x00002108",
+            "Forwarded to": "NTDLL.RtlGetVersion"
+          }
+        ]
+      }
+    ]
+  }
+]

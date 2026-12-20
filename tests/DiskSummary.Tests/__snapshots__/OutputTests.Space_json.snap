@@ -1,0 +1,26 @@
+﻿[
+  {
+    "name": "beta",
+    "totalBytes": 5242880,
+    "created": "2023-10-15T12:30:00",
+    "latestFileModified": "2023-12-01T09:15:00"
+  },
+  {
+    "name": "alpha",
+    "totalBytes": 3072,
+    "created": "2023-11-01T10:00:00",
+    "latestFileModified": "2024-03-05T14:00:00"
+  },
+  {
+    "name": "(files)",
+    "totalBytes": 512,
+    "created": null,
+    "latestFileModified": "2024-02-02T10:00:00"
+  },
+  {
+    "name": "gamma",
+    "totalBytes": 0,
+    "created": "2024-04-01T00:00:00",
+    "latestFileModified": null
+  }
+]

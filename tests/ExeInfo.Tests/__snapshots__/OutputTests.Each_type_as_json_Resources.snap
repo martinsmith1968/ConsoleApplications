@@ -1,0 +1,82 @@
+﻿[
+  {
+    "file": "a.dll",
+    "tables": [
+      {
+        "title": "Version information",
+        "columns": [
+          "Property",
+          "Value"
+        ],
+        "rows": [
+          {
+            "Property": "File version (fixed)",
+            "Value": "1.2.3.4"
+          },
+          {
+            "Property": "Product version (fixed)",
+            "Value": "1.2.3.4"
+          },
+          {
+            "Property": "CompanyName",
+            "Value": "Example Co"
+          },
+          {
+            "Property": "FileDescription",
+            "Value": "Sample DLL for the ExeInfo tests"
+          },
+          {
+            "Property": "FileVersion",
+            "Value": "1.2.3.4"
+          },
+          {
+            "Property": "InternalName",
+            "Value": "sample"
+          },
+          {
+            "Property": "LegalCopyright",
+            "Value": "Copyright (c) Example Co"
+          },
+          {
+            "Property": "OriginalFilename",
+            "Value": "sample.dll"
+          },
+          {
+            "Property": "ProductName",
+            "Value": "ExeInfo test fixtures"
+          },
+          {
+            "Property": "ProductVersion",
+            "Value": "1.2.3.4"
+          }
+        ]
+      },
+      {
+        "title": "Resources",
+        "columns": [
+          "Type",
+          "Name",
+          "Language",
+          "Size",
+          "Code page"
+        ],
+        "rows": [
+          {
+            "Type": "Version",
+            "Name": "1",
+            "Language": "0x0409",
+            "Size": "760",
+            "Code page": "1252"
+          },
+          {
+            "Type": "Manifest",
+            "Name": "1",
+            "Language": "0x0409",
+            "Size": "227",
+            "Code page": "1252"
+          }
+        ]
+      }
+    ]
+  }
+]

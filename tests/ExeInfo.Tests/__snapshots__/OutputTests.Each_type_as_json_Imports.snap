@@ -1,0 +1,32 @@
+﻿[
+  {
+    "file": "a.dll",
+    "tables": [
+      {
+        "title": "Imports",
+        "columns": [
+          "DLL",
+          "Function",
+          "Hint"
+        ],
+        "rows": [
+          {
+            "DLL": "KERNEL32.dll",
+            "Function": "ExitProcess",
+            "Hint": "0"
+          },
+          {
+            "DLL": "USER32.dll",
+            "Function": "MessageBoxA",
+            "Hint": "0"
+          },
+          {
+            "DLL": "USER32.dll",
+            "Function": "#2000",
+            "Hint": "2000"
+          }
+        ]
+      }
+    ]
+  }
+]

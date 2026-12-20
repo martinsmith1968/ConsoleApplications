@@ -1,0 +1,15 @@
+﻿Table,Property,Value
+Version information,File version (fixed),1.2.3.4
+Version information,Product version (fixed),1.2.3.4
+Version information,CompanyName,Example Co
+Version information,FileDescription,Sample DLL for the ExeInfo tests
+Version information,FileVersion,1.2.3.4
+Version information,InternalName,sample
+Version information,LegalCopyright,Copyright (c) Example Co
+Version information,OriginalFilename,sample.dll
+Version information,ProductName,ExeInfo test fixtures
+Version information,ProductVersion,1.2.3.4
+
+Table,Type,Name,Language,Size,Code page
+Resources,Version,1,0x0409,760,1252
+Resources,Manifest,1,0x0409,227,1252

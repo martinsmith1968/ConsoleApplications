@@ -7,7 +7,7 @@ namespace FigLetText;
 
 internal class Program
 {
-    public static int Main(string[] args)
+    public static async Task<int> Main(string[] args)
     {
         try
         {
@@ -19,11 +19,11 @@ internal class Program
                 CommonCommandApp.Configure(config);
             });
 
-            return app.Run(args);
+            return await app.RunAsync(CommonCommandApp.ExpandArguments<FigletCommand>(args));
         }
         catch (CommandRuntimeException ex)
         {
-            AnsiConsole.MarkupLine($"[red]ERROR:[/] {ex.Message}");
+            CommonCommandApp.DisplayError(CommonCommandApp.GetErrorMessage(ex));
             return 1;
         }
         catch (Exception ex)

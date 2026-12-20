@@ -1,0 +1,23 @@
+<Project>
+
+  <!--
+    VERSIONING - THIS FILE IS THE SINGLE SOURCE OF TRUTH FOR THE PRODUCT VERSION.
+
+    To change the major or minor version, change VersionMajor / VersionMinor below, and nothing else :
+      - Every project in the repo picks them up from here (so every app has the same version)
+      - The CI build (.github/workflows/ci-build.yml) reads them from this file in its "setup" job,
+        and builds its own version from them: <major>.<minor>.<yyddd>.<run><attempt>[-ci|-alpha|-beta]
+
+    Version (below) is the "at rest" version, used for local builds. The CI build overrides it by passing
+    -p:Version=..., as a command line property always wins over one set here.
+    Version also sets AssemblyVersion, FileVersion and InformationalVersion, so projects must not set those.
+
+    Keep VersionMajor and VersionMinor as plain numbers on their own lines - the CI build reads them as text.
+  -->
+  <PropertyGroup>
+    <VersionMajor>4</VersionMajor>
+    <VersionMinor>0</VersionMinor>
+    <Version Condition="'$(Version)' == ''">$(VersionMajor).$(VersionMinor).0.0-dev</Version>
+  </PropertyGroup>
+
+</Project>

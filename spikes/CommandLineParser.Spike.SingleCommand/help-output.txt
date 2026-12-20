@@ -1,0 +1,15 @@
+CommandLineParser.Spike.SingleCommand 4.0.0.0-dev+346f1dc4a90054c84dc63c1715b1ddeb6c354c5d
+Copyright (C) 2026 CommandLineParser.Spike.SingleCommand
+
+  -n           Required.
+
+  -d           
+
+  -o           (Default: false)
+
+  -f           (Default: true)
+
+  --help       Display this help screen.
+
+  --version    Display version information.
+

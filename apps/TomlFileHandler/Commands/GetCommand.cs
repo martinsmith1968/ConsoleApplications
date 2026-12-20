@@ -1,6 +1,6 @@
 using System.ComponentModel;
-using Ookii.CommandLine;
-using Ookii.CommandLine.Commands;
+using ConsoleApplications.Common.Interfaces;
+using Spectre.Console.Cli;
 using TomlFileHandler.Exceptions;
 using TomlFileHandler.Services;
 using TomlFileHandler.Types;
@@ -8,50 +8,60 @@ using Tommy;
 
 namespace TomlFileHandler.Commands;
 
-[GeneratedParser]
-[Command("GET")]
 [Description("Get a value from a TOML file")]
-internal partial class GetCommand : BaseTOMLValueCommand
+public sealed class GetCommand : Command<GetCommand.Settings>, ICustomCommand
 {
-    [CommandLineArgument(IsRequired = false)]
-    [Description("The specific Data Type to expect (Default: String)")]
-    [Alias("type")]
-    public TOMLDataType DataType { get; set; } = TOMLDataType.String;
+    public static string GetCommandName() => "get";
 
-    [CommandLineArgument(IsRequired = false)]
-    [Description("How to format the value before output")]
-    [Alias("fmt")]
-    public string Format { get; set; } = null!;
-
-    public override void Execute()
+    public sealed class Settings : TomlValueSettings
     {
-        var table = TommyTOMLFileService.ReadFile(FileNameInfo.FullName);
+        [Description("The specific Data Type to expect (Default: String)")]
+        [CommandOption("-t|--type", isRequired: false)]
+        [DefaultValue(TOMLDataType.String)]
+        public TOMLDataType DataType { get; set; } = TOMLDataType.String;
 
-        var value = ConvertAndFormatNodeValue(table);
-
-        Console.Out.WriteLine(value);
+        [Description("How to format the value before output")]
+        [CommandOption("--fmt|--Format", isRequired: false)]
+        public string? Format { get; set; }
     }
 
-    private string ConvertAndFormatNodeValue(TomlTable table)
+    public override int Execute(CommandContext context, Settings settings, CancellationToken cancellationToken)
     {
-        var node = TommyTOMLFileService.GetTomlNode(table, SectionName, KeyName, ValueIndex);
-        if (node == null)
-            throw new ReturnCodeException(1, $"Key: {KeyName} not found");
+        var table = TommyTOMLFileService.ReadFile(settings.FileNameInfo.FullName);
 
-        object value = DataType switch
+        try
         {
-            TOMLDataType.Int => TommyTOMLFileService.GetTomlValueAsInt(table, SectionName, KeyName, ValueIndex),
-            TOMLDataType.Long => TommyTOMLFileService.GetTomlValueAsLong(table, SectionName, KeyName, ValueIndex),
-            TOMLDataType.Bool => TommyTOMLFileService.GetTomlValueAsBool(table, SectionName, KeyName, ValueIndex),
-            TOMLDataType.Float => TommyTOMLFileService.GetTomlValueAsFloat(table, SectionName, KeyName, ValueIndex),
-            TOMLDataType.DateTime => TommyTOMLFileService.GetTomlValueAsDateTime(table, SectionName, KeyName, ValueIndex),
-            TOMLDataType.DateTimeOffset => TommyTOMLFileService.GetTomlValueAsDateTimeOffset(table, SectionName, KeyName, ValueIndex),
-            _ => TommyTOMLFileService.GetTomlValue(table, SectionName, KeyName, ValueIndex)
+            Console.Out.WriteLine(ConvertAndFormatNodeValue(table, settings));
+        }
+        catch (ArgumentOutOfRangeException) when (settings.HasValueIndex)
+        {
+            throw new ReturnCodeException(1, $"Cannot access Index: {settings.ValueIndex} - '{settings.KeyName}' is not an array");
+        }
+
+        return 0;
+    }
+
+    private static string ConvertAndFormatNodeValue(TomlTable table, Settings s)
+    {
+        var node = TommyTOMLFileService.GetTomlNode(table, s.SectionName, s.KeyName, s.ValueIndex);
+        if (node == null)
+            throw new ReturnCodeException(1, TommyTOMLFileService.KeyNotFoundMessage(s.SectionName, s.KeyName, s.ValueIndex));
+
+        // Only the string case is nullable - a node that exists can still format itself as null
+        object? value = s.DataType switch
+        {
+            TOMLDataType.Int => TommyTOMLFileService.GetTomlValueAsInt(table, s.SectionName, s.KeyName, s.ValueIndex),
+            TOMLDataType.Long => TommyTOMLFileService.GetTomlValueAsLong(table, s.SectionName, s.KeyName, s.ValueIndex),
+            TOMLDataType.Bool => TommyTOMLFileService.GetTomlValueAsBool(table, s.SectionName, s.KeyName, s.ValueIndex),
+            TOMLDataType.Float => TommyTOMLFileService.GetTomlValueAsFloat(table, s.SectionName, s.KeyName, s.ValueIndex),
+            TOMLDataType.DateTime => TommyTOMLFileService.GetTomlValueAsDateTime(table, s.SectionName, s.KeyName, s.ValueIndex),
+            TOMLDataType.DateTimeOffset => TommyTOMLFileService.GetTomlValueAsDateTimeOffset(table, s.SectionName, s.KeyName, s.ValueIndex),
+            _ => TommyTOMLFileService.GetTomlValue(table, s.SectionName, s.KeyName, s.ValueIndex)
         };
 
-        var result = string.IsNullOrWhiteSpace(Format)
+        var result = string.IsNullOrWhiteSpace(s.Format)
             ? value?.ToString()
-            : string.Format("{0:" + Format + "}", value);
+            : string.Format("{0:" + s.Format + "}", value);
 
         return result ?? string.Empty;
     }

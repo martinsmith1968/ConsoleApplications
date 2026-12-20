@@ -400,3 +400,6 @@ FodyWeavers.xsd
 # Build Output
 Publish/
 Output/
+
+# Smart Command Line Arguments (VS extension) - personal debug arguments
+*.args.json
