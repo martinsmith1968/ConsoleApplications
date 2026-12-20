@@ -94,7 +94,12 @@ System.CommandLine.
 - [X] `ci-build.yml` still has the "Copied from WinFormsApplications - needs adjusting" note - review it
 - [x] CI publishes every project under `apps\` - BackgroundTimer is no longer a stub
 - [x] Least-privilege token: workflow-level `contents: read`, with `contents: write` only on the tag and release jobs (the repo default is now read-only too)
-- Actions stay on their major-version tags (`@v4`), not pinned to commit SHAs - a deliberate choice for readability; Dependabot keeps them current
+- Actions stay on their major-version tags (`@v7`), not pinned to commit SHAs - a deliberate choice for readability; Dependabot keeps them current
+- [x] Actions moved to their Node 24 majors (Dependabot PRs #6-#11): checkout v7, setup-dotnet v6, upload-artifact v7, download-artifact v8, release-changelog-builder v6, create-zip-package v4 - none of their breaking changes touch how `ci-build.yml` uses them
+  - Once this is on `main`, check Dependabot has closed PRs #6-#11 as already up to date (close any it leaves open)
+- [x] Create GitHub Release is skipped for Dependabot runs (the setup job sets `should_release=false`) - they only ever get a read-only token, so it always failed with a 403
+- [x] Checkouts use `persist-credentials: false`; nothing pushes with git
+- [x] Dependabot groups all action updates into one weekly PR (each PR now needs the admin bypass to merge)
 - [ ] The Create Release step's `body: ${{ steps.build_changelog.outputs.changelog }}` is always empty: the Build Changelog step has no `id: build_changelog`
 - [ ] The required status check on `main` is the check named `Build -  10.x windows-latest` (two spaces, as `matrix.application` is empty). Renaming that job means updating the `NoDirectPushAllowed` ruleset, or PRs wait forever for a check that never comes
 
