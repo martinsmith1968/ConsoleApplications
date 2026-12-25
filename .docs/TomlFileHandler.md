@@ -53,6 +53,10 @@ OPTIONS:
     -!, --version     Prints version information
 
 EXAMPLES:
+    TomlFileHandler get -f settings.toml -s database -n server
+    TomlFileHandler get -f settings.toml -s database -n ports -i 2
+    TomlFileHandler set -f settings.toml -s database -n server -v localhost
+    TomlFileHandler set -f new.toml -s database -n server -v localhost -c
     TomlFileHandler delete -f settings.toml -s database -n server
     TomlFileHandler delete -f settings.toml -s database
     TomlFileHandler export -f settings.toml

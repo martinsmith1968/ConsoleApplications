@@ -14,6 +14,8 @@ internal class Program
             var app = new CommandApp<SpecialFoldersCommand>();
             app.Configure(config =>
             {
+                SpecialFoldersCommand.GetExamples().ToList().ForEach(e => config.AddExample(e));
+
                 CommonCommandApp.Configure(config);
             });
 

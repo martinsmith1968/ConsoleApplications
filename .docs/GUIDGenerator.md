@@ -43,6 +43,11 @@ OPTIONS:
     -h, -?, --help                                   Prints help information
     -!, --version                                    Prints version information
 
+EXAMPLES:
+    GUIDGenerator -c 5
+    GUIDGenerator -f N -a Upper
+    GUIDGenerator -c 3 -m Sequential -d "{INDEX}: {GUID}"
+
 OPTIONS FILES:
     Defaults can be set in GUIDGenerator.options, read from the application folder,
     then your home folder, then the current folder. Later values override earlier ones,

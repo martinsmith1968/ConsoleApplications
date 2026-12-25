@@ -62,6 +62,13 @@ System.CommandLine.
 - [x] Every `.docs\<App>.md` now has Examples (real output where it is the same on every machine, the command alone where it varies or is interactive) and Notes sections, after the generated Usage; `PopulateHelpText` leaves them alone
   - The example output was captured by running the built apps against scratch files, so re-check it if an app's output changes
 - [x] `CommonHelpProvider.GetParameterType` no longer uses reflection: Spectre 0.57 exposes `ICommandParameterInfo.ParameterType`, which the help model's parameters also implement (the enum `Values:` in every help snapshot would change if that stopped being so)
+- [x] Every app shows `EXAMPLES:` in its help, declared the same way: `ICustomCommand.GetExamples()` on the command, registered by `AddCustomCommandWithExtensions` (multi-command apps) or one `GetExamples().ToList().ForEach(e => config.AddExample(e))` line in `Program.cs` (single-command apps)
+  - VarList declared examples that `Program.cs` never registered, so its help showed none at all
+  - PauseN and TextViewer had theirs written inline in `Program.cs`; moved onto the command, leaving the output identical (their help snapshots regenerated unchanged)
+  - TomlFileHandler's `get` and `set` had none, while its other four commands and all seven of IniFileHandler's did
+  - GUIDGenerator, SpecialFolders and PrintFormat had none at all
+  - PrintFormat's examples carry the placeholder syntax (`{index,alignment:format}`), which its `<format>` description only has room to name
+  - Each new example was run against the built app to check it does what it says - `ValidateExamples` (on for every app) only proves they parse
 
 ### Versioning
 
