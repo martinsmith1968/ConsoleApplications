@@ -13,11 +13,9 @@ internal class Program
             var app = new CommandApp<PauseNCommand>();
             app.Configure(config =>
             {
-                CommonCommandApp.Configure(config);
+                PauseNCommand.GetExamples().ToList().ForEach(e => config.AddExample(e));
 
-                config.AddExample("");
-                config.AddExample("5");
-                config.AddExample("10", "-t", $"\"Pausing for {PauseNCommand.Settings.PlaceHolder_TimeoutSeconds} seconds...\"");
+                CommonCommandApp.Configure(config);
             });
 
             return await app.RunAsync(CommonCommandApp.ExpandArguments<PauseNCommand>(args));

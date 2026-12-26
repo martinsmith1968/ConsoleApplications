@@ -44,6 +44,28 @@ public partial class OutputTests : BaseOutputTest
         Snapshot.Match(OutputText.ToString());
     }
 
+    /// <summary>
+    /// Alignment is the part before the colon, after a comma (<c>{0,20}</c> right, <c>{0,-20}</c> left) - a
+    /// width after the colon (<c>{0:20}</c>) is a format string, which a string argument ignores entirely.
+    /// </summary>
+    [Fact]
+    public async Task Format_with_alignment_pads_the_values()
+    {
+        var args = new[]
+        {
+            "[{0,20}][{1,-20}]",
+            "right",
+            "left"
+        };
+
+        // Act
+        var result = await Program.Main(args);
+
+        // Assert
+        result.ShouldBe(0, ErrorText.ToString());
+        Snapshot.Match(OutputText.ToString());
+    }
+
     [Fact]
     public async Task Format_with_multiple_arguments_including_a_formatted_integer()
     {

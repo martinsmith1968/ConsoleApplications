@@ -14,6 +14,8 @@ internal class Program
             var app = new CommandApp<GUIDGeneratorCommand>();
             app.Configure(config =>
             {
+                GUIDGeneratorCommand.GetExamples().ToList().ForEach(e => config.AddExample(e));
+
                 CommonCommandApp.Configure(config);
             });
 

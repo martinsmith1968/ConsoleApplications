@@ -14,6 +14,8 @@ public class Program
             var app = new CommandApp<PrintFormatCommand>();
             app.Configure(config =>
             {
+                PrintFormatCommand.GetExamples().ToList().ForEach(e => config.AddExample(e));
+
                 CommonCommandApp.Configure(config);
             });
 
