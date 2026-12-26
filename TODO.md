@@ -115,6 +115,8 @@ System.CommandLine.
   - Verified clean before turning it on - `dotnet list package --vulnerable --include-transitive` reports nothing across the solution
 - [x] `dependency-report.yml`: weekly (Mondays, 07:00 UTC) `dotnet list package --deprecated` / `--vulnerable` / `--outdated` to the run summary
   - Covers what audit cannot: merely-outdated packages, and packages abandoned upstream
+- [x] Package bumps: PeNet 6.1.2 -> 6.1.3, Tomlyn 2.11.2 -> 2.11.6 (both patches, no code changes), TextCopy 6.2.1 -> 8.0.0 (needed the new `IClipboard` members on the test fake)
+- [ ] `Microsoft.Extensions.DependencyInjection` is on `10.0.16`, with `11.0.1` available - left alone deliberately while every project targets `net10.0`, as the `Microsoft.Extensions.*` majors track the runtime. Bump it when the TFM moves to `net11.0`
 - Dependabot is deliberately *not* configured for the `nuget` ecosystem - only `github-actions`. A NuGet bump nearly always needs analysis and code changes of its own, so the auto-generated PR gets abandoned. Audit (at restore) and the weekly report give the same signal without the PRs; Dependabot security updates still cover NuGet through the dependency graph, which needs no config
 - [ ] The required status check on `main` is the check named `Build -  10.x windows-latest` (two spaces, as `matrix.application` is empty). Renaming that job means updating the `NoDirectPushAllowed` ruleset, or PRs wait forever for a check that never comes
 
@@ -178,12 +180,14 @@ System.CommandLine.
   - `-m NHibernate` does the same job correctly, and is worth comparing against
 - [x] `--ShowHeader` shows a line above the output (`Generated 3 GUIDs (Sequential)`, or `... from text`); it now defaults to off, as a header in piped output would break scripts that read the GUIDs
 - [x] `--CopyToClipboard` copies the output (without the header) via TextCopy (its `IClipboard`, so tests use a fake)
+  - TextCopy 8 widened `IClipboard` with images (`byte[]` png) and file lists; the app only copies text, so `FakeClipboard` throws `NotSupportedException` for those eight members rather than pretending to support them
 - [x] The GUIDs are generated once, up front (the lazy sequence used to be enumerated twice, so the ones printed weren't the first ones generated)
 
 ### ExeInfo
 
 - [x] `ExeInfo <file> [-t Basic|Imports|Exports|Hashes|Resources]...` - tables of the Portable Executable details of an .exe or .dll; `-t` can be given more than once (shown in the order given), and Basic is the default
-  - `Basic` uses `PEReader` / `FileVersionInfo`; the rest use PeNet (with `System.Security.Cryptography.Pkcs` pinned to a newer version, as PeNet's has known vulnerabilities)
+  - `Basic` uses `PEReader` / `FileVersionInfo`; the rest use PeNet
+  - [x] The explicit `System.Security.Cryptography.Pkcs` reference is gone: PeNet 6.1.3 depends on 11.0.1 itself, which fixes the vulnerabilities that made 6.1.2 need the override. Keeping the old pin at `10.0.16` became an NU1605 downgrade
   - Tests read `Fixtures\sample.dll`, a small PE file built by `Fixtures\make_sample_pe.py` (so the contents, and the snapshots, are the same on every machine) - 82 tests
 - [x] `DisplayError` now escapes its message - one containing `[` (e.g. a list of valid values) crashed the app with an unhandled markup exception
 - [x] Help lists the valid values of an option that can be given more than once (an enum array), not just a single enum

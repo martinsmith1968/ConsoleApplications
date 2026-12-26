@@ -22,6 +22,24 @@ public partial class OutputTests
             SetText(text);
             return Task.CompletedTask;
         }
+
+        // TextCopy 8 added images and files to IClipboard. GUIDGenerator only ever copies text, so these
+        // throw rather than pretending to work - a test that reaches one has found a real change in the app.
+        public byte[]? GetImage() => throw new NotSupportedException();
+
+        public Task<byte[]?> GetImageAsync(CancellationToken cancellation = default) => throw new NotSupportedException();
+
+        public void SetImage(byte[] png) => throw new NotSupportedException();
+
+        public Task SetImageAsync(byte[] png, CancellationToken cancellation = default) => throw new NotSupportedException();
+
+        public IReadOnlyList<string>? GetFiles() => throw new NotSupportedException();
+
+        public Task<IReadOnlyList<string>?> GetFilesAsync(CancellationToken cancellation = default) => throw new NotSupportedException();
+
+        public void SetFiles(IEnumerable<string> paths) => throw new NotSupportedException();
+
+        public Task SetFilesAsync(IEnumerable<string> paths, CancellationToken cancellation = default) => throw new NotSupportedException();
     }
 
     [Fact]
