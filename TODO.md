@@ -106,7 +106,7 @@ System.CommandLine.
   - [x] Dependabot closed PRs #6-#11 itself once this was on `main` - none left open
 - [x] Create GitHub Release is skipped for Dependabot runs (the setup job sets `should_release=false`) - they only ever get a read-only token, so it always failed with a 403
 - [x] Checkouts use `persist-credentials: false`; nothing pushes with git
-- [x] Dependabot groups all action updates into one weekly PR (each PR now needs the admin bypass to merge)
+- [x] Dependabot groups all action updates into one weekly PR
 - [x] The Create Release step's `body: ${{ steps.build_changelog.outputs.changelog }}` was always empty: the Build Changelog step had no `id: build_changelog` (DNX.Extensions has it - lost in the copy). Every release so far has shipped with an empty body
 - [x] Only `main` and `rc/**` release, matching DNX.Extensions' `ci-build.yml` (main publishes, `rc/**` pushes draft, `rc/**` PRs prerelease)
   - `should_release` had defaulted to `true` since the first commit here *and* in WinFormsApplications, so every `feature` / `task` / `spike` push left a draft release behind it and every PR a `-beta` prerelease - and each of those created a `v*` tag as a side effect of `ncipollo/release-action`
@@ -124,8 +124,12 @@ System.CommandLine.
 
 ### Repository security
 
-- [x] `NoDirectPushAllowed` ruleset: the Admin bypass is "pull requests only" (was "always"), so nothing reaches `main` without a PR, and an admin's own PR merges through the bypass - that is the admin approval
-- [x] `.github/CODEOWNERS` makes the admin the owner of every path, so the ruleset's "require code owner review" means any other author's PR needs the admin's approval
+- [x] `NoDirectPushAllowed` ruleset: nothing reaches `main` without a PR that passed the build and CodeQL. The Admin bypass is "pull requests only" (was "always"), which is what blocks direct pushes
+- [x] The approval requirements are off (2026-12-26): `required_approving_review_count` is `0`, with no code owner review, no last-push approval and no extra approval for unattributed changes
+  - This entry previously claimed "an admin's own PR merges through the bypass - that is the admin approval". That was wrong. "Pull requests only" bypasses the *other* rules when a change arrives through a PR; it does not bypass the `pull_request` rule's own review requirements
+  - With CODEOWNERS making the admin the sole owner of every path, and GitHub forbidding self-approval, the requirement was unsatisfiable: PR #13 had no merge option at all, in the UI or the API, until the approval rules were removed
+  - Removing them weakens nothing. An approval rule only restricts accounts that can merge, and `martinsmith1968` is the only collaborator with write access - an outside contributor cannot merge whatever the rules say
+- [x] `.github/CODEOWNERS` is advisory now rather than enforced: it auto-requests the admin's review on anyone else's PR, but no longer gates the merge
 - [x] CI build is a required status check on `main`
 - [x] CodeQL default setup (C#, Actions, Python - weekly, `remote` threat model), so the ruleset's code scanning rule can be satisfied; no open alerts
 - [x] Secret scanning, push protection, Dependabot alerts and security updates, private vulnerability reporting all on
