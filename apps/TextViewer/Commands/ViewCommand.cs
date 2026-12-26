@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using ConsoleApplications.Common.CommandLine;
+using ConsoleApplications.Common.Interfaces;
 using Spectre.Console;
 using Spectre.Console.Cli;
 using TextViewer.Services;
@@ -9,8 +10,10 @@ using TextViewer.UI;
 
 namespace TextViewer.Commands;
 
-public sealed class ViewCommand : Command<ViewCommand.Settings>
+public sealed class ViewCommand : Command<ViewCommand.Settings>, ICustomCommand
 {
+    public static string GetCommandName() => CommonCommandApp.DeriveCommandName<ViewCommand>();
+
     public const int DefaultTabWidth = 4;
     public const int MaxTabWidth = 16;
 
@@ -93,6 +96,16 @@ public sealed class ViewCommand : Command<ViewCommand.Settings>
 
             return ValidationResult.Success();
         }
+    }
+
+    public static IList<string[]> GetExamples()
+    {
+        return new List<string[]>
+        {
+            { [ "readme.md" ] },
+            { [ "readme.md", "--LineNumbers" ] },
+            { [ "Program.cs", "-n", "--Tabs", "2" ] },
+        };
     }
 
     public override int Execute(CommandContext context, Settings settings, CancellationToken cancellationToken)

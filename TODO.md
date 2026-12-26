@@ -81,6 +81,13 @@ System.CommandLine.
 - [x] Every `.docs\<App>.md` now has Examples (real output where it is the same on every machine, the command alone where it varies or is interactive) and Notes sections, after the generated Usage; `PopulateHelpText` leaves them alone
   - The example output was captured by running the built apps against scratch files, so re-check it if an app's output changes
 - [x] `CommonHelpProvider.GetParameterType` no longer uses reflection: Spectre 0.57 exposes `ICommandParameterInfo.ParameterType`, which the help model's parameters also implement (the enum `Values:` in every help snapshot would change if that stopped being so)
+- [x] Every app shows `EXAMPLES:` in its help, declared the same way: `ICustomCommand.GetExamples()` on the command, registered by `AddCustomCommandWithExtensions` (multi-command apps) or one `GetExamples().ToList().ForEach(e => config.AddExample(e))` line in `Program.cs` (single-command apps)
+  - VarList declared examples that `Program.cs` never registered, so its help showed none at all
+  - PauseN and TextViewer had theirs written inline in `Program.cs`; moved onto the command, leaving the output identical (their help snapshots regenerated unchanged)
+  - TomlFileHandler's `get` and `set` had none, while its other four commands and all seven of IniFileHandler's did
+  - GUIDGenerator, SpecialFolders and PrintFormat had none at all
+  - PrintFormat's examples carry the placeholder syntax (`{index,alignment:format}`), which its `<format>` description only has room to name
+  - Each new example was run against the built app to check it does what it says - `ValidateExamples` (on for every app) only proves they parse
 
 ### Versioning
 
@@ -115,23 +122,45 @@ System.CommandLine.
 - [x] Least-privilege token: workflow-level `contents: read`, with `contents: write` only on the tag and release jobs (the repo default is now read-only too)
 - Actions stay on their major-version tags (`@v7`), not pinned to commit SHAs - a deliberate choice for readability; Dependabot keeps them current
 - [x] Actions moved to their Node 24 majors (Dependabot PRs #6-#11): checkout v7, setup-dotnet v6, upload-artifact v7, download-artifact v8, release-changelog-builder v6, create-zip-package v4 - none of their breaking changes touch how `ci-build.yml` uses them
-  - Once this is on `main`, check Dependabot has closed PRs #6-#11 as already up to date (close any it leaves open)
+  - [x] Dependabot closed PRs #6-#11 itself once this was on `main` - none left open
 - [x] Create GitHub Release is skipped for Dependabot runs (the setup job sets `should_release=false`) - they only ever get a read-only token, so it always failed with a 403
 - [x] Checkouts use `persist-credentials: false`; nothing pushes with git
-- [x] Dependabot groups all action updates into one weekly PR (each PR now needs the admin bypass to merge)
-- [ ] The Create Release step's `body: ${{ steps.build_changelog.outputs.changelog }}` is always empty: the Build Changelog step has no `id: build_changelog`
-- [ ] The required status check on `main` is the check named `Build -  10.x windows-latest` (two spaces, as `matrix.application` is empty). Renaming that job means updating the `NoDirectPushAllowed` ruleset, or PRs wait forever for a check that never comes
+- [x] Dependabot groups all action updates into one weekly PR
+- [x] The Create Release step's `body: ${{ steps.build_changelog.outputs.changelog }}` was always empty: the Build Changelog step had no `id: build_changelog` (DNX.Extensions has it - lost in the copy). Every release so far has shipped with an empty body
+- [x] Only `main` and `rc/**` release, matching DNX.Extensions' `ci-build.yml` (main publishes, `rc/**` pushes draft, `rc/**` PRs prerelease)
+  - `should_release` had defaulted to `true` since the first commit here *and* in WinFormsApplications, so every `feature` / `task` / `spike` push left a draft release behind it and every PR a `-beta` prerelease - and each of those created a `v*` tag as a side effect of `ncipollo/release-action`
+- [x] NuGet audit findings fail the CI build: `dotnet restore -warnaserror:NU1902,NU1903,NU1904`
+  - Audit only warns, so a newly disclosed advisory used to sit in a green build's restore log unread. Local builds keep them as warnings
+  - Verified clean before turning it on - `dotnet list package --vulnerable --include-transitive` reports nothing across the solution
+- [x] `dependency-report.yml`: weekly (Mondays, 07:00 UTC) `dotnet list package --deprecated` / `--vulnerable` / `--outdated` to the run summary
+  - Covers what audit cannot: merely-outdated packages, and packages abandoned upstream
+- [x] Package bumps: PeNet 6.1.2 -> 6.1.3, Tomlyn 2.11.2 -> 2.11.6 (both patches, no code changes), TextCopy 6.2.1 -> 8.0.0 (needed the new `IClipboard` members on the test fake)
+- [ ] `Microsoft.Extensions.DependencyInjection` is on `10.0.16`, with `11.0.1` available - left alone deliberately while every project targets `net10.0`, as the `Microsoft.Extensions.*` majors track the runtime. Bump it when the TFM moves to `net11.0`
+- Dependabot is deliberately *not* configured for the `nuget` ecosystem - only `github-actions`. A NuGet bump nearly always needs analysis and code changes of its own, so the auto-generated PR gets abandoned. Audit (at restore) and the weekly report give the same signal without the PRs; Dependabot security updates still cover NuGet through the dependency graph, which needs no config
+- [x] The phantom `${{ matrix.application }}` is gone from the build job's name, so the required status check on `main` is now `Build - 10.x windows-latest` (one space). The `NoDirectPushAllowed` ruleset was updated to match in the same change
+  - A comment above the job name says it is the required check, so the next rename updates the ruleset too rather than leaving PRs waiting for a check that never arrives
+- [x] `Publish Apps` logged `Found: $($project_files.count) projects` against a variable that does not exist (`$project_filenames` is the real one), so it always printed a blank count - now `Found: 15 projects`
 
 ### Repository security
 
-- [x] `NoDirectPushAllowed` ruleset: the Admin bypass is "pull requests only" (was "always"), so nothing reaches `main` without a PR, and an admin's own PR merges through the bypass - that is the admin approval
-- [x] `.github/CODEOWNERS` makes the admin the owner of every path, so the ruleset's "require code owner review" means any other author's PR needs the admin's approval
+- [x] `NoDirectPushAllowed` ruleset: nothing reaches `main` without a PR that passed the build and CodeQL. The Admin bypass is "pull requests only" (was "always"), which is what blocks direct pushes
+- [x] The approval requirements are off (2026-12-26): `required_approving_review_count` is `0`, with no code owner review, no last-push approval and no extra approval for unattributed changes
+  - This entry previously claimed "an admin's own PR merges through the bypass - that is the admin approval". That was wrong. "Pull requests only" bypasses the *other* rules when a change arrives through a PR; it does not bypass the `pull_request` rule's own review requirements
+  - With CODEOWNERS making the admin the sole owner of every path, and GitHub forbidding self-approval, the requirement was unsatisfiable: PR #13 had no merge option at all, in the UI or the API, until the approval rules were removed
+  - Removing them weakens nothing. An approval rule only restricts accounts that can merge, and `martinsmith1968` is the only collaborator with write access - an outside contributor cannot merge whatever the rules say
+- [x] `.github/CODEOWNERS` is advisory now rather than enforced: it auto-requests the admin's review on anyone else's PR, but no longer gates the merge
 - [x] CI build is a required status check on `main`
-- [x] CodeQL default setup (C#, Actions), so the ruleset's code scanning rule can be satisfied
+- [x] CodeQL default setup (C#, Actions, Python - weekly, `remote` threat model), so the ruleset's code scanning rule can be satisfied; no open alerts
 - [x] Secret scanning, push protection, Dependabot alerts and security updates, private vulnerability reporting all on
 - [x] Squash merge only (matches the ruleset), branches deleted on merge
 - [x] Fork PR workflows need approval for all outside contributors (was first-time only)
 - [x] `ProtectReleaseTags` ruleset: `v*` tags can't be moved or deleted (Admin can bypass, to tidy up old `-ci` / `-beta` tags)
+  - Gating releases to `main` / `rc/**` stops new `-ci` / `-beta` tags appearing, so this bypass is now only needed for the backlog of old ones
+- [x] `ProtectReleaseCandidateBranches` ruleset: `rc/**` can't be force-pushed or deleted (deletion + non-fast-forward only, so it doesn't demand PRs there). `NoDirectPushAllowed` covers the default branch alone
+- [x] Auto-merge and the "Update branch" button are both on - squash auto-merge lands a PR once the Windows build goes green, and a stale branch can be brought up to date without a local rebase
+- [x] `.github/SECURITY.md` points at private vulnerability reporting (which was already on, but nothing advertised it) and says what is worth reporting for local console apps
+- [x] Topics set (`dotnet`, `csharp`, `console-application`, `cli`, `spectre-console`, `dotnet-10`); the empty wiki is switched off, as docs live in `README.md` and `.docs/`
+- [ ] Secret scanning's non-provider patterns and validity checks are still off - the API accepts the PATCH but leaves both `disabled`, so they appear to need GitHub Secret Protection rather than the free secret scanning. Check in the UI whether it can be enabled on a public repo
 
 ### IniFileHandler
 
@@ -176,12 +205,14 @@ System.CommandLine.
   - `-m NHibernate` does the same job correctly, and is worth comparing against
 - [x] `--ShowHeader` shows a line above the output (`Generated 3 GUIDs (Sequential)`, or `... from text`); it now defaults to off, as a header in piped output would break scripts that read the GUIDs
 - [x] `--CopyToClipboard` copies the output (without the header) via TextCopy (its `IClipboard`, so tests use a fake)
+  - TextCopy 8 widened `IClipboard` with images (`byte[]` png) and file lists; the app only copies text, so `FakeClipboard` throws `NotSupportedException` for those eight members rather than pretending to support them
 - [x] The GUIDs are generated once, up front (the lazy sequence used to be enumerated twice, so the ones printed weren't the first ones generated)
 
 ### ExeInfo
 
 - [x] `ExeInfo <file> [-t Basic|Imports|Exports|Hashes|Resources]...` - tables of the Portable Executable details of an .exe or .dll; `-t` can be given more than once (shown in the order given), and Basic is the default
-  - `Basic` uses `PEReader` / `FileVersionInfo`; the rest use PeNet (with `System.Security.Cryptography.Pkcs` pinned to a newer version, as PeNet's has known vulnerabilities)
+  - `Basic` uses `PEReader` / `FileVersionInfo`; the rest use PeNet
+  - [x] The explicit `System.Security.Cryptography.Pkcs` reference is gone: PeNet 6.1.3 depends on 11.0.1 itself, which fixes the vulnerabilities that made 6.1.2 need the override. Keeping the old pin at `10.0.16` became an NU1605 downgrade
   - Tests read `Fixtures\sample.dll`, a small PE file built by `Fixtures\make_sample_pe.py` (so the contents, and the snapshots, are the same on every machine) - 82 tests
 - [x] `DisplayError` now escapes its message - one containing `[` (e.g. a list of valid values) crashed the app with an unhandled markup exception
 - [x] Help lists the valid values of an option that can be given more than once (an enum array), not just a single enum

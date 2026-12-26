@@ -14,11 +14,9 @@ internal class Program
             var app = new CommandApp<ViewCommand>();
             app.Configure(config =>
             {
-                CommonCommandApp.Configure(config);
+                ViewCommand.GetExamples().ToList().ForEach(e => config.AddExample(e));
 
-                config.AddExample("readme.md");
-                config.AddExample("readme.md", "--LineNumbers");
-                config.AddExample("Program.cs", "-n", "--Tabs", "2");
+                CommonCommandApp.Configure(config);
             });
 
             return await app.RunAsync(CommonCommandApp.ExpandArguments<ViewCommand>(StandardInput.Translate(args)));

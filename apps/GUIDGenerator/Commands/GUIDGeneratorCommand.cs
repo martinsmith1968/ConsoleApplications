@@ -1,5 +1,7 @@
 using System.ComponentModel;
 using System.Text;
+using ConsoleApplications.Common.CommandLine;
+using ConsoleApplications.Common.Interfaces;
 using DNX.Extensions.Linq;
 using DNX.Extensions.Strings;
 using GUIDGenerator.Services;
@@ -15,8 +17,10 @@ using TextCopy;
 namespace GUIDGenerator.Commands;
 
 [Description("Generates one or more GUID values")]
-public sealed class GUIDGeneratorCommand : Command<GUIDGeneratorCommand.Settings>
+public sealed class GUIDGeneratorCommand : Command<GUIDGeneratorCommand.Settings>, ICustomCommand
 {
+    public static string GetCommandName() => CommonCommandApp.DeriveCommandName<GUIDGeneratorCommand>();
+
     public const string FORMAT_PLACEHOLDER_GUID_PREFIX = "{GUID";
     public const string FORMAT_PLACEHOLDER_INDEX_PREFIX = "{INDEX";
 
@@ -77,6 +81,16 @@ public sealed class GUIDGeneratorCommand : Command<GUIDGeneratorCommand.Settings
     internal GUIDGeneratorCommand(IClipboard clipboard)
     {
         _clipboard = clipboard;
+    }
+
+    public static IList<string[]> GetExamples()
+    {
+        return new List<string[]>
+        {
+            { [ "-c", "5" ] },
+            { [ "-f", "N", "-a", "Upper" ] },
+            { [ "-c", "3", "-m", "Sequential", "-d", "\"{INDEX}: {GUID}\"" ] },
+        };
     }
 
     public override int Execute(CommandContext context, Settings settings, CancellationToken cancellationToken)

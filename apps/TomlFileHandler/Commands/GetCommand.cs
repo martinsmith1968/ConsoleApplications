@@ -25,6 +25,15 @@ public sealed class GetCommand : Command<GetCommand.Settings>, ICustomCommand
         public string? Format { get; set; }
     }
 
+    public static IList<string[]> GetExamples()
+    {
+        return new List<string[]>
+        {
+            { [ GetCommandName(), "-f", "settings.toml", "-s", "database", "-n", "server" ] },
+            { [ GetCommandName(), "-f", "settings.toml", "-s", "database", "-n", "ports", "-i", "2" ] },
+        };
+    }
+
     public override int Execute(CommandContext context, Settings settings, CancellationToken cancellationToken)
     {
         var table = TommyTOMLFileService.ReadFile(settings.FileNameInfo.FullName);

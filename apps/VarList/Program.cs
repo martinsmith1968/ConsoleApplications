@@ -14,6 +14,8 @@ internal class Program
             var app = new CommandApp<VarListCommand>();
             app.Configure(config =>
             {
+                VarListCommand.GetExamples().ToList().ForEach(e => config.AddExample(e));
+
                 CommonCommandApp.Configure(config);
             });
 

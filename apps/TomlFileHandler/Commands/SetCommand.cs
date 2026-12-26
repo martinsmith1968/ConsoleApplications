@@ -33,6 +33,15 @@ public sealed class SetCommand : Command<SetCommand.Settings>, ICustomCommand
         }
     }
 
+    public static IList<string[]> GetExamples()
+    {
+        return new List<string[]>
+        {
+            { [ GetCommandName(), "-f", "settings.toml", "-s", "database", "-n", "server", "-v", "localhost" ] },
+            { [ GetCommandName(), "-f", "new.toml", "-s", "database", "-n", "server", "-v", "localhost", "-c" ] },
+        };
+    }
+
     public override int Execute(CommandContext context, Settings settings, CancellationToken cancellationToken)
     {
         var table = settings.FileNameInfo.Exists

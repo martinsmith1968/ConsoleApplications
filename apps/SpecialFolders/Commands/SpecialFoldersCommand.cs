@@ -1,5 +1,7 @@
 using System.ComponentModel;
+using ConsoleApplications.Common.CommandLine;
 using ConsoleApplications.Common.Converters;
+using ConsoleApplications.Common.Interfaces;
 using SpecialFolders.Configuration.Types;
 using SpecialFolders.Writers;
 using Spectre.Console.Cli;
@@ -7,8 +9,10 @@ using Spectre.Console.Cli;
 namespace SpecialFolders.Commands;
 
 [Description("Lists Windows special folder names and their resolved paths")]
-public sealed class SpecialFoldersCommand : Command<SpecialFoldersCommand.Settings>
+public sealed class SpecialFoldersCommand : Command<SpecialFoldersCommand.Settings>, ICustomCommand
 {
+    public static string GetCommandName() => CommonCommandApp.DeriveCommandName<SpecialFoldersCommand>();
+
     public sealed class Settings : CommandSettings
     {
         [Description("The Special Folder to show")]
@@ -41,6 +45,16 @@ public sealed class SpecialFoldersCommand : Command<SpecialFoldersCommand.Settin
         [Description("Show the internal Special Folder Id in the output ?")]
         [CommandOption("-i|--ShowFolderId")]
         public bool ShowFolderId { get; set; }
+    }
+
+    public static IList<string[]> GetExamples()
+    {
+        return new List<string[]>
+        {
+            { [ "" ] },
+            { [ "UserProfile" ] },
+            { [ "-s", "Name", "-w", "Table", "--HideEmptyLocation" ] },
+        };
     }
 
     public override int Execute(CommandContext context, Settings settings, CancellationToken cancellationToken)

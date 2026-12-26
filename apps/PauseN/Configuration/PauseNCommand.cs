@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using ConsoleApplications.Common.CommandLine;
+using ConsoleApplications.Common.Interfaces;
 using Spectre.Console;
 using Spectre.Console.Cli;
 
@@ -7,8 +8,10 @@ using Spectre.Console.Cli;
 
 namespace PauseN.Configuration;
 
-public sealed class PauseNCommand : Command<PauseNCommand.Settings>
+public sealed class PauseNCommand : Command<PauseNCommand.Settings>, ICustomCommand
 {
+    public static string GetCommandName() => CommonCommandApp.DeriveCommandName<PauseNCommand>();
+
     public sealed class Settings : CommonCommandSettings
     {
         public const string PlaceHolder_TimeoutSeconds = "[#TimeoutSeconds#]";
@@ -38,6 +41,16 @@ public sealed class PauseNCommand : Command<PauseNCommand.Settings>
 
         public string DisplayText => Text
             .Replace(PlaceHolder_TimeoutSeconds, TimeoutSeconds.ToString());
+    }
+
+    public static IList<string[]> GetExamples()
+    {
+        return new List<string[]>
+        {
+            { [ "" ] },
+            { [ "5" ] },
+            { [ "10", "-t", $"\"Pausing for {Settings.PlaceHolder_TimeoutSeconds} seconds...\"" ] },
+        };
     }
 
     public override int Execute(CommandContext context, Settings settings, CancellationToken cancellationToken)
