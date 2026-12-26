@@ -177,7 +177,9 @@ jobs:
         dotnet-version: [ '10.x' ]
         os: [ 'windows-latest' ]
 
-    name: Build - ${{ matrix.application }} ${{ matrix.dotnet-version }} ${{ matrix.os }}
+    # NOTE: this is the required status check on main (NoDirectPushAllowed ruleset) - renaming it
+    # means updating that ruleset too, or PRs wait forever for a check that never arrives
+    name: Build - ${{ matrix.dotnet-version }} ${{ matrix.os }}
 
     needs: setup
 
@@ -212,7 +214,7 @@ jobs:
         $output_folder = New-Item -Name "${{ env.BUILD_OUTPUTFOLDER }}" -ItemType Directory -Force
 
         $project_filenames = Get-ChildItem "apps" -Recurse -Filter *.csproj
-        Write-Host "Found: $($project_files.count) projects"
+        Write-Host "Found: $($project_filenames.Count) projects"
 
         foreach ($project_filename in $project_filenames) {
           Write-Host "----------------------------------------------------------------------------------------------------"
@@ -305,6 +307,7 @@ jobs:
         path: build
 
     - name: Build Changelog
+      id: build_changelog      # Create Release reads steps.build_changelog.outputs.changelog
       uses: mikepenz/release-changelog-builder-action@v6
       with:
         mode: ${{ needs.setup.outputs.changelog_mode }}

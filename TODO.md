@@ -107,7 +107,7 @@ System.CommandLine.
 - [x] Create GitHub Release is skipped for Dependabot runs (the setup job sets `should_release=false`) - they only ever get a read-only token, so it always failed with a 403
 - [x] Checkouts use `persist-credentials: false`; nothing pushes with git
 - [x] Dependabot groups all action updates into one weekly PR (each PR now needs the admin bypass to merge)
-- [ ] The Create Release step's `body: ${{ steps.build_changelog.outputs.changelog }}` is always empty: the Build Changelog step has no `id: build_changelog`
+- [x] The Create Release step's `body: ${{ steps.build_changelog.outputs.changelog }}` was always empty: the Build Changelog step had no `id: build_changelog` (DNX.Extensions has it - lost in the copy). Every release so far has shipped with an empty body
 - [x] Only `main` and `rc/**` release, matching DNX.Extensions' `ci-build.yml` (main publishes, `rc/**` pushes draft, `rc/**` PRs prerelease)
   - `should_release` had defaulted to `true` since the first commit here *and* in WinFormsApplications, so every `feature` / `task` / `spike` push left a draft release behind it and every PR a `-beta` prerelease - and each of those created a `v*` tag as a side effect of `ncipollo/release-action`
 - [x] NuGet audit findings fail the CI build: `dotnet restore -warnaserror:NU1902,NU1903,NU1904`
@@ -118,7 +118,9 @@ System.CommandLine.
 - [x] Package bumps: PeNet 6.1.2 -> 6.1.3, Tomlyn 2.11.2 -> 2.11.6 (both patches, no code changes), TextCopy 6.2.1 -> 8.0.0 (needed the new `IClipboard` members on the test fake)
 - [ ] `Microsoft.Extensions.DependencyInjection` is on `10.0.16`, with `11.0.1` available - left alone deliberately while every project targets `net10.0`, as the `Microsoft.Extensions.*` majors track the runtime. Bump it when the TFM moves to `net11.0`
 - Dependabot is deliberately *not* configured for the `nuget` ecosystem - only `github-actions`. A NuGet bump nearly always needs analysis and code changes of its own, so the auto-generated PR gets abandoned. Audit (at restore) and the weekly report give the same signal without the PRs; Dependabot security updates still cover NuGet through the dependency graph, which needs no config
-- [ ] The required status check on `main` is the check named `Build -  10.x windows-latest` (two spaces, as `matrix.application` is empty). Renaming that job means updating the `NoDirectPushAllowed` ruleset, or PRs wait forever for a check that never comes
+- [x] The phantom `${{ matrix.application }}` is gone from the build job's name, so the required status check on `main` is now `Build - 10.x windows-latest` (one space). The `NoDirectPushAllowed` ruleset was updated to match in the same change
+  - A comment above the job name says it is the required check, so the next rename updates the ruleset too rather than leaving PRs waiting for a check that never arrives
+- [x] `Publish Apps` logged `Found: $($project_files.count) projects` against a variable that does not exist (`$project_filenames` is the real one), so it always printed a blank count - now `Found: 15 projects`
 
 ### Repository security
 
