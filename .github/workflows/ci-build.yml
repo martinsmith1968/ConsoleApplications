@@ -108,26 +108,31 @@ jobs:
 
     - name: Determine GitHub Releasing
       run: |
-        should_release=true
-        release_is_draft=true
+        # Only main and release candidates release - the same shape as DNX.Extensions. Previously
+        # should_release defaulted to true, so every feature/task/spike push left a draft release
+        # behind it and every PR a -beta prerelease; that is what the tag ruleset bypass was for.
+        should_release=false
+        release_is_draft=false
         release_is_prerelease=false
         release_modifier='-ci'
         changelog_mode='commit'
 
         if $is_primary_branch
         then
-            release_is_draft=false
-            release_is_prerelease=false
+            should_release=true
             release_modifier=''
-        fi
-        if $is_release_candidate_branch
+        elif $is_release_candidate_branch
         then
+            should_release=true
+            release_is_draft=true
             release_modifier='-alpha'
+
+            if $is_pull_request_build; then
+              release_is_draft=false
+              release_is_prerelease=true
+            fi
         fi
         if $is_pull_request_build; then
-            release_is_draft=false
-            release_is_prerelease=true
-            release_modifier='-beta'
             changelog_mode='pr'
         fi
         # Dependabot runs only ever get a read-only token, so a release can't be created from them
@@ -190,7 +195,10 @@ jobs:
         dotnet-version: ${{ matrix.dotnet-version }}
 
     - name: Restore nuget packages
-      run: dotnet restore ${{ env.PROJECT_NAME }}.sln
+      # NuGet audit runs at restore and only warns; CI turns its vulnerability findings into
+      # errors so a newly disclosed advisory stops the build instead of scrolling past in the log.
+      # Local builds keep them as warnings.
+      run: dotnet restore ${{ env.PROJECT_NAME }}.sln -warnaserror:NU1902,NU1903,NU1904
 
     - name: Build (${{ env.BUILD_CONFIG }})
       run: dotnet build ${{ env.PROJECT_NAME }}.sln --no-restore -c "${{ env.BUILD_CONFIG }}" -p:"Platform=${{ env.BUILD_PLATFORM }}" -p:"Version=${{ needs.setup.outputs.executable_version }}"

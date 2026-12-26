@@ -103,11 +103,19 @@ System.CommandLine.
 - [x] Least-privilege token: workflow-level `contents: read`, with `contents: write` only on the tag and release jobs (the repo default is now read-only too)
 - Actions stay on their major-version tags (`@v7`), not pinned to commit SHAs - a deliberate choice for readability; Dependabot keeps them current
 - [x] Actions moved to their Node 24 majors (Dependabot PRs #6-#11): checkout v7, setup-dotnet v6, upload-artifact v7, download-artifact v8, release-changelog-builder v6, create-zip-package v4 - none of their breaking changes touch how `ci-build.yml` uses them
-  - Once this is on `main`, check Dependabot has closed PRs #6-#11 as already up to date (close any it leaves open)
+  - [x] Dependabot closed PRs #6-#11 itself once this was on `main` - none left open
 - [x] Create GitHub Release is skipped for Dependabot runs (the setup job sets `should_release=false`) - they only ever get a read-only token, so it always failed with a 403
 - [x] Checkouts use `persist-credentials: false`; nothing pushes with git
 - [x] Dependabot groups all action updates into one weekly PR (each PR now needs the admin bypass to merge)
 - [ ] The Create Release step's `body: ${{ steps.build_changelog.outputs.changelog }}` is always empty: the Build Changelog step has no `id: build_changelog`
+- [x] Only `main` and `rc/**` release, matching DNX.Extensions' `ci-build.yml` (main publishes, `rc/**` pushes draft, `rc/**` PRs prerelease)
+  - `should_release` had defaulted to `true` since the first commit here *and* in WinFormsApplications, so every `feature` / `task` / `spike` push left a draft release behind it and every PR a `-beta` prerelease - and each of those created a `v*` tag as a side effect of `ncipollo/release-action`
+- [x] NuGet audit findings fail the CI build: `dotnet restore -warnaserror:NU1902,NU1903,NU1904`
+  - Audit only warns, so a newly disclosed advisory used to sit in a green build's restore log unread. Local builds keep them as warnings
+  - Verified clean before turning it on - `dotnet list package --vulnerable --include-transitive` reports nothing across the solution
+- [x] `dependency-report.yml`: weekly (Mondays, 07:00 UTC) `dotnet list package --deprecated` / `--vulnerable` / `--outdated` to the run summary
+  - Covers what audit cannot: merely-outdated packages, and packages abandoned upstream
+- Dependabot is deliberately *not* configured for the `nuget` ecosystem - only `github-actions`. A NuGet bump nearly always needs analysis and code changes of its own, so the auto-generated PR gets abandoned. Audit (at restore) and the weekly report give the same signal without the PRs; Dependabot security updates still cover NuGet through the dependency graph, which needs no config
 - [ ] The required status check on `main` is the check named `Build -  10.x windows-latest` (two spaces, as `matrix.application` is empty). Renaming that job means updating the `NoDirectPushAllowed` ruleset, or PRs wait forever for a check that never comes
 
 ### Repository security
@@ -115,11 +123,17 @@ System.CommandLine.
 - [x] `NoDirectPushAllowed` ruleset: the Admin bypass is "pull requests only" (was "always"), so nothing reaches `main` without a PR, and an admin's own PR merges through the bypass - that is the admin approval
 - [x] `.github/CODEOWNERS` makes the admin the owner of every path, so the ruleset's "require code owner review" means any other author's PR needs the admin's approval
 - [x] CI build is a required status check on `main`
-- [x] CodeQL default setup (C#, Actions), so the ruleset's code scanning rule can be satisfied
+- [x] CodeQL default setup (C#, Actions, Python - weekly, `remote` threat model), so the ruleset's code scanning rule can be satisfied; no open alerts
 - [x] Secret scanning, push protection, Dependabot alerts and security updates, private vulnerability reporting all on
 - [x] Squash merge only (matches the ruleset), branches deleted on merge
 - [x] Fork PR workflows need approval for all outside contributors (was first-time only)
 - [x] `ProtectReleaseTags` ruleset: `v*` tags can't be moved or deleted (Admin can bypass, to tidy up old `-ci` / `-beta` tags)
+  - Gating releases to `main` / `rc/**` stops new `-ci` / `-beta` tags appearing, so this bypass is now only needed for the backlog of old ones
+- [x] `ProtectReleaseCandidateBranches` ruleset: `rc/**` can't be force-pushed or deleted (deletion + non-fast-forward only, so it doesn't demand PRs there). `NoDirectPushAllowed` covers the default branch alone
+- [x] Auto-merge and the "Update branch" button are both on - squash auto-merge lands a PR once the Windows build goes green, and a stale branch can be brought up to date without a local rebase
+- [x] `.github/SECURITY.md` points at private vulnerability reporting (which was already on, but nothing advertised it) and says what is worth reporting for local console apps
+- [x] Topics set (`dotnet`, `csharp`, `console-application`, `cli`, `spectre-console`, `dotnet-10`); the empty wiki is switched off, as docs live in `README.md` and `.docs/`
+- [ ] Secret scanning's non-provider patterns and validity checks are still off - the API accepts the PATCH but leaves both `disabled`, so they appear to need GitHub Secret Protection rather than the free secret scanning. Check in the UI whether it can be enabled on a public repo
 
 ### IniFileHandler
 
