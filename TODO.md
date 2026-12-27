@@ -22,11 +22,12 @@
     overriding the virtual `CliHelpBuilder.GetLayout` and installing the builder through the help option's
     public `CustomHelpAction.Builder`. Both spikes use it, and the output matches Spectre's example lines
     exactly - `NOTES:` and the copyright line are reachable the same way
-- [ ] Decide whether to move off Spectre.Console.Cli to DotMake.CommandLine
-  - If yes: the help output changes shape (headings, indentation, defaults column, enum value order), so
-    every help snapshot and `.docs/HelpText/*` is regenerated, and `.scripts/PopulateHelpText.ps1` needs
-    changing (it looks for `USAGE:` and a 4-space indent under `COMMANDS:`)
-  - If yes: `ArgumentsFileExpander` carries over but `CommandArgumentSchema` must read `[CliOption]` instead
+- [x] Decided (2026-12-27): **staying with Spectre.Console.Cli for now.** The spikes stay in `spikes/` as the
+  record of what a move would involve, rather than being acted on
+  - What a move would cost, if it is ever revisited: the help output changes shape (headings, indentation,
+    defaults column, enum value order), so every help snapshot and `.docs/HelpText/*` is regenerated, and
+    `.scripts/PopulateHelpText.ps1` needs changing (it looks for `USAGE:` and a 4-space indent under `COMMANDS:`)
+  - And: `ArgumentsFileExpander` carries over but `CommandArgumentSchema` must read `[CliOption]` instead
     of Spectre's attributes, and `NOTES:` / the copyright line need the same treatment as `EXAMPLES` already
     has in `spikes/DotMake.CommandLine.Spike.Common`
 

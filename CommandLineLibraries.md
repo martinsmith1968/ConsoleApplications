@@ -21,6 +21,12 @@ Every app is now on Spectre.Console.Cli.
 
 ## DotMake.CommandLine
 
+> **Decision (2026-12-27): staying with Spectre.Console.Cli for now.**
+> What follows is the technical comparison, and on those grounds DotMake does come out ahead - but the move
+> was not taken. The spikes under `spikes/` are the record of what it would involve, not work in progress.
+> `TODO.md` carries the cost of revisiting it.
+
+
 Evaluated by porting one app of each shape, in full, under `spikes\` - the app logic is linked from the real
 app, so only the command line layer differs:
 
