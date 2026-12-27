@@ -11,7 +11,7 @@ Lists Windows special folder names and their resolved paths.
 > SpecialFolders -!
 
 ```text
-4.0.0.0-dev
+4.1.0.0-dev
 ```
 
 ## Usage
@@ -21,43 +21,43 @@ Lists Windows special folder names and their resolved paths.
 > SpecialFolders -?
 
 ```text
-SpecialFolders v4.0.0.0-dev -
+SpecialFolders v4.1.0.0-dev -
 
 DESCRIPTION:
 Lists Windows special folder names and their resolved paths
 
 USAGE:
-    SpecialFolders [name] [OPTIONS]
+  SpecialFolders [name] [OPTIONS]
 
 ARGUMENTS:
-    [name]    The Special Folder to show
+  [name]    The Special Folder to show
 
 OPTIONS:
-                                 DEFAULT
-    -c, --CollapseNames +/-                  Collapse the Folder Names (Do not align)
-    --HideEmptyLocation +/-                  Hide the Item with an empty folder location
-    -s, --SortBy                 Id          Sort the results. Values: Id, Name, Location
-    -w, --Writer                 Standard    The output writer to use. Values: Standard, Grid, Table
-    -l, --ShowLineNumbers +/-                Show line numbers in the output ?
-    -i, --ShowFolderId +/-                   Show the internal Special Folder Id in the output ?
-    -h, -?, --help                           Prints help information
-    -!, --version                            Prints version information
+                               DEFAULT
+  -c, --CollapseNames +/-                  Collapse the Folder Names (Do not align)
+  --HideEmptyLocation +/-                  Hide the Item with an empty folder location
+  -s, --SortBy                 Id          Sort the results. Values: Id, Name, Location
+  -w, --Writer                 Standard    The output writer to use. Values: Standard, Grid, Table
+  -l, --ShowLineNumbers +/-                Show line numbers in the output ?
+  -i, --ShowFolderId +/-                   Show the internal Special Folder Id in the output ?
+  -h, -?, --help                           Prints help information
+  -!, --version                            Prints version information
 
 VALUES:
-    [name]    Desktop, Programs, MyDocuments, Personal, Favorites, Startup, Recent, SendTo, StartMenu, MyMusic, MyVideos, DesktopDirectory, MyComputer, NetworkShortcuts, Fonts, Templates,
-              CommonStartMenu, CommonPrograms, CommonStartup, CommonDesktopDirectory, ApplicationData, PrinterShortcuts, LocalApplicationData, InternetCache, Cookies, History, CommonApplicationData,
-              Windows, System, ProgramFiles, MyPictures, UserProfile, SystemX86, ProgramFilesX86, CommonProgramFiles, CommonProgramFilesX86, CommonTemplates, CommonDocuments, CommonAdminTools,
-              AdminTools, CommonMusic, CommonPictures, CommonVideos, Resources, LocalizedResources, CommonOemLinks, CDBurning
+  [name]    Desktop, Programs, MyDocuments, Personal, Favorites, Startup, Recent, SendTo, StartMenu, MyMusic, MyVideos, DesktopDirectory, MyComputer, NetworkShortcuts, Fonts, Templates,
+            CommonStartMenu, CommonPrograms, CommonStartup, CommonDesktopDirectory, ApplicationData, PrinterShortcuts, LocalApplicationData, InternetCache, Cookies, History, CommonApplicationData,
+            Windows, System, ProgramFiles, MyPictures, UserProfile, SystemX86, ProgramFilesX86, CommonProgramFiles, CommonProgramFilesX86, CommonTemplates, CommonDocuments, CommonAdminTools,
+            AdminTools, CommonMusic, CommonPictures, CommonVideos, Resources, LocalizedResources, CommonOemLinks, CDBurning
 
 EXAMPLES:
-    SpecialFolders
-    SpecialFolders UserProfile
-    SpecialFolders -s Name -w Table --HideEmptyLocation
+  SpecialFolders
+  SpecialFolders UserProfile
+  SpecialFolders -s Name -w Table --HideEmptyLocation
 
 OPTIONS FILES:
-    Defaults can be set in SpecialFolders.options, read from the application folder,
-    then your home folder, then the current folder. Later values override earlier ones,
-    and the command line overrides all. Use @filename to read arguments from a file (@@ for a literal @).
+  Defaults can be set in SpecialFolders.options, read from the application folder,
+  then your home folder, then the current folder. Later values override earlier ones,
+  and the command line overrides all. Use @filename to read arguments from a file (@@ for a literal @).
 ```
 
 ## Examples

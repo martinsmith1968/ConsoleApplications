@@ -1,7 +1,6 @@
 using GUIDGenerator.Commands;
-using TextCopy;
-using Snapshooter;
 using Snapshooter.Xunit3;
+using TextCopy;
 
 namespace GUIDGenerator.Tests;
 
@@ -75,7 +74,7 @@ public partial class OutputTests
         var clipboard = new FakeClipboard();
         var command = new GUIDGeneratorCommand(clipboard);
 
-        var result = command.Execute(null!, new GUIDGeneratorCommand.Settings { Mode = GUIDGenerator.Services.Types.GUIDGenerationModeType.Standard, Text = ["one", "two"], Delimiter = " | ", CopyToClipboard = true }, default);
+        var result = command.Execute(null!, new GUIDGeneratorCommand.Settings { Mode = GUIDGenerator.Services.Types.GUIDGenerationModeType.Standard, Text = ["one", "two"], Delimiter = " | ", CopyToClipboard = true }, TestContext.Current.CancellationToken);
 
         result.ShouldBe(0);
         clipboard.Text.ShouldNotBeNull();
@@ -89,7 +88,7 @@ public partial class OutputTests
         var clipboard = new FakeClipboard();
         var command = new GUIDGeneratorCommand(clipboard);
 
-        command.Execute(null!, new GUIDGeneratorCommand.Settings { Mode = GUIDGenerator.Services.Types.GUIDGenerationModeType.Standard, Text = ["one"] }, default);
+        command.Execute(null!, new GUIDGeneratorCommand.Settings { Mode = GUIDGenerator.Services.Types.GUIDGenerationModeType.Standard, Text = ["one"] }, TestContext.Current.CancellationToken);
 
         clipboard.Text.ShouldBeNull();
     }
@@ -99,7 +98,7 @@ public partial class OutputTests
     {
         var command = new GUIDGeneratorCommand(new FakeClipboard());
 
-        command.Execute(null!, new GUIDGeneratorCommand.Settings { Mode = GUIDGenerator.Services.Types.GUIDGenerationModeType.Sequential, Count = 3, Delimiter = "\n" }, default);
+        command.Execute(null!, new GUIDGeneratorCommand.Settings { Mode = GUIDGenerator.Services.Types.GUIDGenerationModeType.Sequential, Count = 3, Delimiter = "\n" }, TestContext.Current.CancellationToken);
 
         var guids = OutputText.ToString().Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries).Select(Guid.Parse).ToList();
         guids.Distinct().Count().ShouldBe(3);

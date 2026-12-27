@@ -24,12 +24,38 @@
     exactly - `NOTES:` and the copyright line are reachable the same way
 - [x] Decided (2026-12-27): **staying with Spectre.Console.Cli for now.** The spikes stay in `spikes/` as the
   record of what a move would involve, rather than being acted on
-  - What a move would cost, if it is ever revisited: the help output changes shape (headings, indentation,
-    defaults column, enum value order), so every help snapshot and `.docs/HelpText/*` is regenerated, and
-    `.scripts/PopulateHelpText.ps1` needs changing (it looks for `USAGE:` and a 4-space indent under `COMMANDS:`)
+  - What a move would cost, if it is ever revisited: the help output changes shape (headings, defaults column,
+    enum value order), so every help snapshot and `.docs/HelpText/*` is regenerated, and
+    `.scripts/PopulateHelpText.ps1` needs changing (it looks for `USAGE:`)
   - And: `ArgumentsFileExpander` carries over but `CommandArgumentSchema` must read `[CliOption]` instead
     of Spectre's attributes, and `NOTES:` / the copyright line need the same treatment as `EXAMPLES` already
     has in `spikes/DotMake.CommandLine.Spike.Common`
+
+- [x] System.CommandLine evaluated the same way, by migrating a whole app of each shape (see
+  [CommandLineLibraries.md](CommandLineLibraries.md) for the comparison against Spectre, and each spike's
+  `notes.md` / `help-output.txt`)
+  - `spikes/System.CommandLine.Spike.BannerText` - single command; `spikes/System.CommandLine.Spike.BackgroundTimer` - eight commands
+  - Both link the real app's logic, so only the command line layer differs; both build clean and behave the same as the app
+  - It is the better **parser**: `Settings.Validate()` ports straight into `Command.Validators` (and collects
+    every failure, not just the first), `Option<T>.CustomParser` answers `AlternateSpellingEnumConverter`,
+    `@file` is built in, options can be recursive, and the command list shows each command's argument and
+    aliases - four of the things `CommonHelpProvider` was written to add back
+  - It is the worse **library to build an app with**: no model binding at all (every option is declared as an
+    `Option<T>` field and read back from the `ParseResult`, so BannerText's command goes 152 -> 215 lines), no
+    required option groups, and no header, copyright or examples in the help
+  - **The help API is internal** in every released version (2.0.0 onwards - only the 2.0.0-rc.1 preview made it
+    public). `HelpAction` is sealed and its `Builder` is an internal type, so the only seam is to wrap
+    `HelpAction.Invoke` and write sections around it. `USAGE:`, the `DEFAULT` column and a `VALUES:` section
+    are all unreachable without replacing the help wholesale
+  - `spikes/System.CommandLine.Spike.Common` is 417 lines (DotMake's equivalent is 224) and still does not
+    close those gaps
+- [x] `feature/system-commandline-library` is superseded and can be deleted
+  - It was an attempt to move `apps/PauseN` to DotMake.CommandLine 2.8.0 in place, not to System.CommandLine,
+    and that ground is covered by the DotMake spikes
+  - The one thing on it worth keeping was `CustomHelpWriterAction` (21 lines) - wrapping the built-in
+    `HelpAction` to write a header before delegating to it. That is the seam, and it now lives in
+    `spikes/System.CommandLine.Spike.Common/AppHelpAction.cs`, credited there and in
+    [CommandLineLibraries.md](CommandLineLibraries.md)
 
 #### Evaluation (historical)
 
@@ -43,8 +69,7 @@
 - Rating: **10%**
 - [Notes](spikes/CommandLineParser.Spike.SingleCommand/notes.md)
 
-Not evaluated (superseded by the Spectre.Console.Cli decision): CommandLineUtils, CliFx, CommandDotNet,
-System.CommandLine.
+Not evaluated (superseded by the Spectre.Console.Cli decision): CommandLineUtils, CliFx, CommandDotNet.
 
 ### Fixes
 
@@ -52,6 +77,26 @@ System.CommandLine.
   - Command's own options first, then `--ignore-default / local-arguments-file`, then `-h|--help` / `--version` last
   - `-?` is shown as a help alias (Spectre already accepted it); `-@` / `-$` are the ignore-file aliases
 - [x] Help grid is padded to full width (`TrimTrailingWhitespaceRenderable` strips trailing padding)
+- [x] Help sections are indented by 2 spaces, not 4 (`CommonHelpProvider.IndentSize`)
+  - The four grids `CommonHelpProvider` builds (`COMMANDS:`, `ARGUMENTS:`, `OPTIONS:`, `VALUES:`) take it from
+    `IndentedColumn()`; the `NOTES:` / `OPTIONS FILES:` footer lines take it from `Indent`
+  - `USAGE:` and `EXAMPLES:` come from Spectre's own help provider, which hard codes 4 through its internal
+    `Composer.Tab()` and exposes no setting - so `GetUsage` / `GetExamples` now wrap what it writes in
+    `ReindentRenderable`, which rewrites the leading whitespace of each rendered line. Cloning both methods was
+    the alternative, and would have meant reproducing how a usage line is assembled
+  - `.scripts/PopulateHelpText.ps1` found each command under `COMMANDS:` by a hard-coded 4-space indent, so it
+    silently found no commands and deleted every `<App>-<command>.About.txt`; it now takes the indent from the
+    first line of the section, so it no longer cares what the indent is
+  - Every help snapshot and `.docs/HelpText/*` regenerated. Three descriptions that used to wrap
+    (ExeInfo `<files>`, Toaster, DiskSummary `space`) now fit on one line, the indent having freed 2 columns
+  - `DESCRIPTION:` is still written flush left by Spectre's `GetDescription`, as it always was - the only
+    section not indented. Worth settling one way or the other
+- [x] `apps/BackgroundTimer/BackgroundTimer.csproj` was saved as ISO-8859-1, not UTF-8
+  - Its `©` was a lone `0xA9` byte, which MSBuild (reading the file as UTF-8) could not decode, so
+    `AssemblyCopyright` held a replacement character and all nine `BackgroundTimer*.About.txt` files read
+    `Copyright ? 2018-2026` instead of `Copyright ©`
+  - `.editorconfig` already says `charset = utf-8` under `[*]`, so the file was simply in violation; it was the
+    only csproj in the repo that was
 - [x] Arguments files implemented (`ArgumentsFileExpander`): `<app>[.<command>].options` from exe folder, home folder, current folder, then the command line (`@file` supported); `-@` / `--ignore-default-arguments-file` skips exe+home, `-$` / `--ignore-local-arguments-file` skips current folder
   - `@@value` escapes a literal `@value` argument
   - Nested `@file` includes (a line starting with `@` inside any arguments file) are an error; use `@@` for a literal `@`

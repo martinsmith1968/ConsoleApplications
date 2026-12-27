@@ -1,0 +1,263 @@
+> BackgroundTimer -?
+
+BackgroundTimer v4.1.0.0-dev - Starts, pauses, resumes and stops named timers from separate commands - for timing the parts of a script
+Copyright © 2018-2026 Martin Smith
+
+Description:
+  Starts, pauses, resumes and stops named timers from separate commands - for timing the parts of a script
+
+Usage:
+  BackgroundTimer [command] [options]
+
+Options:
+  -?, -h, --help  Show help and usage information
+  -!, --version   Show version information
+
+Commands:
+  list            List all the Stopwatches
+  start <name>    Start a named Stopwatch
+  stop <name>     Stop a Stopwatch, showing how long it ran, and forget it
+  cancel <name>   Cancel a Stopwatch - stop it without showing the elapsed time, and forget it
+  elapsed <name>  Show how long a Stopwatch has run so far, without interrupting it
+  pause <name>    Pause a running Stopwatch (its time so far is kept)
+  resume <name>   Resume a paused Stopwatch
+  purge           Purge old Stopwatches - those left behind by scripts that never stopped them
+
+Examples:
+  BackgroundTimer list
+  BackgroundTimer list -s Elapsed -r
+  BackgroundTimer list -o Csv
+  BackgroundTimer list -o Custom --fmt {name} started %H:%M
+  BackgroundTimer start build
+  BackgroundTimer start build -f -q
+  BackgroundTimer stop build
+  BackgroundTimer stop build -a Done
+  BackgroundTimer cancel build
+  BackgroundTimer elapsed build
+  BackgroundTimer elapsed build -a Compiled
+  BackgroundTimer pause build
+  BackgroundTimer pause build -i
+  BackgroundTimer resume build
+  BackgroundTimer resume build -s
+  BackgroundTimer purge -d 30
+  BackgroundTimer purge -H 12 -s Inactive
+
+
+> BackgroundTimer list -?
+
+BackgroundTimer v4.1.0.0-dev - Starts, pauses, resumes and stops named timers from separate commands - for timing the parts of a script
+Copyright © 2018-2026 Martin Smith
+
+Description:
+  List all the Stopwatches
+
+Usage:
+  BackgroundTimer list [options]
+
+Options:
+  --DataFileName, --df <df>                   The file to keep the timers in (Default: BackgroundTimer.json, in the user's local application data)
+  -v, --VerboseOutput                         Show more of what is being done
+  -o, --OutputType <Csv|Custom|Display|Json>  How to show the list: for reading, as CSV or JSON for other tools, or with your own format [default: Display]
+  --CustomFormat, --fmt <fmt>                 The format for each Stopwatch, for -o Custom - with {name}, {state}, {days}, {hours}, {minutes}, {seconds} and the start time as %Y-%m-%d %H:%M:%S style 
+                                              codes
+  -s, --SortBy <Elapsed|Name|Start|State>     The field to put the Stopwatches in order by [default: Name]
+  -r, --SortReverse                           Put them in reverse order
+  -?, -h, --help                              Show help and usage information
+
+Examples:
+  BackgroundTimer list
+  BackgroundTimer list -s Elapsed -r
+  BackgroundTimer list -o Csv
+  BackgroundTimer list -o Custom --fmt {name} started %H:%M
+
+
+> BackgroundTimer start -?
+
+BackgroundTimer v4.1.0.0-dev - Starts, pauses, resumes and stops named timers from separate commands - for timing the parts of a script
+Copyright © 2018-2026 Martin Smith
+
+Description:
+  Start a named Stopwatch
+
+Usage:
+  BackgroundTimer start <name> [options]
+
+Arguments:
+  <name>  The name of the Stopwatch - anything that makes sense in the output (not case sensitive)
+
+Options:
+  --DataFileName, --df <df>  The file to keep the timers in (Default: BackgroundTimer.json, in the user's local application data)
+  -v, --VerboseOutput        Show more of what is being done
+  -f, --Force                Start it again, even if there is one with that name already (which is lost)
+  -q, --Quiet                Don't say that it has started
+  -?, -h, --help             Show help and usage information
+
+Examples:
+  BackgroundTimer start build
+  BackgroundTimer start build -f -q
+
+
+> BackgroundTimer stop -?
+
+BackgroundTimer v4.1.0.0-dev - Starts, pauses, resumes and stops named timers from separate commands - for timing the parts of a script
+Copyright © 2018-2026 Martin Smith
+
+Description:
+  Stop a Stopwatch, showing how long it ran, and forget it
+
+Usage:
+  BackgroundTimer stop <name> [options]
+
+Arguments:
+  <name>  The name of the Stopwatch - anything that makes sense in the output (not case sensitive)
+
+Options:
+  --DataFileName, --df <df>    The file to keep the timers in (Default: BackgroundTimer.json, in the user's local application data)
+  -v, --VerboseOutput          Show more of what is being done
+  -s, --ShowElapsedTime        Show the elapsed time [default: true]
+  -e, --ElapsedTimeFormat <e>  The format to show the elapsed time in - with {name}, {action}, {state}, {days}, {hours}, {minutes}, {seconds} and the start time as %Y-%m-%d %H:%M:%S style codes 
+                               [default: {name}: {action} - {days} days, {hours} hours, {minutes} minutes, {seconds} seconds]
+  -a, --AdditionalText <a>     Text to add to the end of the output
+  -?, -h, --help               Show help and usage information
+
+Examples:
+  BackgroundTimer stop build
+  BackgroundTimer stop build -a Done
+
+
+> BackgroundTimer cancel -?
+
+BackgroundTimer v4.1.0.0-dev - Starts, pauses, resumes and stops named timers from separate commands - for timing the parts of a script
+Copyright © 2018-2026 Martin Smith
+
+Description:
+  Cancel a Stopwatch - stop it without showing the elapsed time, and forget it
+
+Usage:
+  BackgroundTimer cancel <name> [options]
+
+Arguments:
+  <name>  The name of the Stopwatch - anything that makes sense in the output (not case sensitive)
+
+Options:
+  --DataFileName, --df <df>  The file to keep the timers in (Default: BackgroundTimer.json, in the user's local application data)
+  -v, --VerboseOutput        Show more of what is being done
+  -?, -h, --help             Show help and usage information
+
+Examples:
+  BackgroundTimer cancel build
+
+
+> BackgroundTimer elapsed -?
+
+BackgroundTimer v4.1.0.0-dev - Starts, pauses, resumes and stops named timers from separate commands - for timing the parts of a script
+Copyright © 2018-2026 Martin Smith
+
+Description:
+  Show how long a Stopwatch has run so far, without interrupting it
+
+Usage:
+  BackgroundTimer elapsed <name> [options]
+
+Arguments:
+  <name>  The name of the Stopwatch - anything that makes sense in the output (not case sensitive)
+
+Options:
+  --DataFileName, --df <df>    The file to keep the timers in (Default: BackgroundTimer.json, in the user's local application data)
+  -v, --VerboseOutput          Show more of what is being done
+  -e, --ElapsedTimeFormat <e>  The format to show the elapsed time in - with {name}, {action}, {state}, {days}, {hours}, {minutes}, {seconds} and the start time as %Y-%m-%d %H:%M:%S style codes 
+                               [default: {name}: {state} - {days} days, {hours} hours, {minutes} minutes, {seconds} seconds]
+  -a, --AdditionalText <a>     Text to add to the end of the output
+  -?, -h, --help               Show help and usage information
+
+Examples:
+  BackgroundTimer elapsed build
+  BackgroundTimer elapsed build -a Compiled
+
+
+> BackgroundTimer pause -?
+
+BackgroundTimer v4.1.0.0-dev - Starts, pauses, resumes and stops named timers from separate commands - for timing the parts of a script
+Copyright © 2018-2026 Martin Smith
+
+Description:
+  Pause a running Stopwatch (its time so far is kept)
+
+Usage:
+  BackgroundTimer pause <name> [options]
+
+Arguments:
+  <name>  The name of the Stopwatch - anything that makes sense in the output (not case sensitive)
+
+Options:
+  --DataFileName, --df <df>    The file to keep the timers in (Default: BackgroundTimer.json, in the user's local application data)
+  -v, --VerboseOutput          Show more of what is being done
+  -s, --ShowElapsedTime        Show the elapsed time [default: true]
+  -e, --ElapsedTimeFormat <e>  The format to show the elapsed time in - with {name}, {action}, {state}, {days}, {hours}, {minutes}, {seconds} and the start time as %Y-%m-%d %H:%M:%S style codes 
+                               [default: {name}: {action} - {days} days, {hours} hours, {minutes} minutes, {seconds} seconds]
+  -a, --AdditionalText <a>     Text to add to the end of the output
+  -i, --IgnoreInvalidState     Don't fail if the Stopwatch is in the wrong state for this - just carry on
+  -?, -h, --help               Show help and usage information
+
+Examples:
+  BackgroundTimer pause build
+  BackgroundTimer pause build -i
+
+
+> BackgroundTimer resume -?
+
+BackgroundTimer v4.1.0.0-dev - Starts, pauses, resumes and stops named timers from separate commands - for timing the parts of a script
+Copyright © 2018-2026 Martin Smith
+
+Description:
+  Resume a paused Stopwatch
+
+Usage:
+  BackgroundTimer resume <name> [options]
+
+Arguments:
+  <name>  The name of the Stopwatch - anything that makes sense in the output (not case sensitive)
+
+Options:
+  --DataFileName, --df <df>    The file to keep the timers in (Default: BackgroundTimer.json, in the user's local application data)
+  -v, --VerboseOutput          Show more of what is being done
+  -s, --ShowElapsedTime        Show the elapsed time
+  -e, --ElapsedTimeFormat <e>  The format to show the elapsed time in - with {name}, {action}, {state}, {days}, {hours}, {minutes}, {seconds} and the start time as %Y-%m-%d %H:%M:%S style codes 
+                               [default: {name}: {state} - {days} days, {hours} hours, {minutes} minutes, {seconds} seconds]
+  -a, --AdditionalText <a>     Text to add to the end of the output
+  -i, --IgnoreInvalidState     Don't fail if the Stopwatch is in the wrong state for this - just carry on
+  -?, -h, --help               Show help and usage information
+
+Examples:
+  BackgroundTimer resume build
+  BackgroundTimer resume build -s
+
+
+> BackgroundTimer purge -?
+
+BackgroundTimer v4.1.0.0-dev - Starts, pauses, resumes and stops named timers from separate commands - for timing the parts of a script
+Copyright © 2018-2026 Martin Smith
+
+Description:
+  Purge old Stopwatches - those left behind by scripts that never stopped them
+
+Usage:
+  BackgroundTimer purge [options]
+
+Options:
+  --DataFileName, --df <df>      The file to keep the timers in (Default: BackgroundTimer.json, in the user's local application data)
+  -v, --VerboseOutput            Show more of what is being done
+  -d, --Days <d>                 Remove Stopwatches started before this many days ago (counting from the start of today)
+  -H, --Hours <H>                Remove Stopwatches started before this many hours ago
+  -s, --State <Active|Inactive>  Only remove Stopwatches in this state
+  -?, -h, --help                 Show help and usage information
+
+Examples:
+  BackgroundTimer purge -d 30
+  BackgroundTimer purge -H 12 -s Inactive
+
+
+> BackgroundTimer -!
+
+4.1.0.0-dev
+

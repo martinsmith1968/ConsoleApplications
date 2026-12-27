@@ -127,6 +127,7 @@ try {
         # Multi-command apps : each command listed under COMMANDS: has its own help
         $commands = @()
         $in_commands_section = $false
+        $command_indent = -1
         foreach ( $line in $about_text ) {
             if ( $line.Trim() -eq "COMMANDS:" ) {
                 $in_commands_section = $true
@@ -134,9 +135,13 @@ try {
             }
             if ( $in_commands_section ) {
                 if ( $line.Trim() -eq "" ) { break }
-                # Only lines indented by exactly 4 spaces start a command, deeper lines are wrapped descriptions
+                # The first line of the section sets the indent a command starts at (whatever
+                # CommonHelpProvider.IndentSize is); lines indented deeper are wrapped descriptions
                 # (the first name is the command, any aliases follow it: "month, mon")
-                if ( $line -match '^ {4}([^\s,]+)' ) { $commands += $Matches[1] }
+                if ( $line -match '^(\s+)([^\s,]+)' ) {
+                    if ( $command_indent -lt 0 ) { $command_indent = $Matches[1].Length }
+                    if ( $Matches[1].Length -eq $command_indent ) { $commands += $Matches[2] }
+                }
             }
         }
 

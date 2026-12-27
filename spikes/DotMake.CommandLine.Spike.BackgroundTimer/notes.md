@@ -105,4 +105,5 @@ Found here, beyond the single-command spike:
   `Required = false` adding.
 - **The docs script would need work.** `.scripts/PopulateHelpText.ps1` decides it has found help text by
   looking for `USAGE:` (DotMake writes `USAGE`, or `Usage:` untouched) and finds each command under
-  `COMMANDS:` by its 4-space indent (DotMake uses 2).
+  `COMMANDS:` by its indent. (The indent half of that has since been fixed - the script now takes it from the
+  first line of the section - leaving only `USAGE:`.)

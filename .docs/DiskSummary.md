@@ -11,7 +11,7 @@ Summarises the disk space occupied by the top level folders under a base folder,
 > DiskSummary -!
 
 ```text
-4.0.0.0-dev
+4.1.0.0-dev
 ```
 
 ## Usage
@@ -21,21 +21,21 @@ Summarises the disk space occupied by the top level folders under a base folder,
 > DiskSummary -?
 
 ```text
-DiskSummary v4.0.0.0-dev - Summarises the disk space occupied by the top level folders under a base folder
+DiskSummary v4.1.0.0-dev - Summarises the disk space occupied by the top level folders under a base folder
 Copyright © 2004-2026 Martin Smith
 
 USAGE:
-    DiskSummary [OPTIONS] <COMMAND>
+  DiskSummary [OPTIONS] <COMMAND>
 
 COMMANDS:
-    space <folder>    Show the disk space occupied by each top level folder under a base folder
+  space <folder>    Show the disk space occupied by each top level folder under a base folder
 
 OPTIONS:
-    -h, -?, --help    Prints help information
-    -!, --version     Prints version information
+  -h, -?, --help    Prints help information
+  -!, --version     Prints version information
 
 EXAMPLES:
-    DiskSummary space C:\Dev -o TotalSize -d
+  DiskSummary space C:\Dev -o TotalSize -d
 ```
 
 ### space
@@ -45,37 +45,37 @@ EXAMPLES:
 > DiskSummary space -?
 
 ```text
-DiskSummary v4.0.0.0-dev - Summarises the disk space occupied by the top level folders under a base folder
+DiskSummary v4.1.0.0-dev - Summarises the disk space occupied by the top level folders under a base folder
 Copyright © 2004-2026 Martin Smith
 
 DESCRIPTION:
 Show the disk space occupied by each top level folder under a base folder
 
 USAGE:
-    DiskSummary space <folder> [OPTIONS]
+  DiskSummary space <folder> [OPTIONS]
 
 ARGUMENTS:
-    <folder>    The base folder to scan
+  <folder>    The base folder to scan
 
 OPTIONS:
-                                               DEFAULT
-    -s, --Style                                Table      The output style. Values: Table, Breakdown, Barchart
-    -t, --OutputType                           Display    How to show the results: the table or chart given by the style, or as CSV, JSON or XML to use in other tools (sizes in bytes, no totals row, and
-                                                          the style is ignored). Values: Display, Csv, Json, Xml
-    -o, --OrderBy                              Name       The property to order the results by. Values: Name, TotalSize, SizeOnDisk
-    -d, --OrderByDescending +/-                           Order the results descending
-    --size-on-disk +/-                                    Also show the size on disk: each file's length rounded up to whole clusters, as Explorer's Size on disk does. The charts show it instead of
-                                                          the file length
-    -n, --HighlightCount                       3          How many of the largest folders to highlight in red in the Table style. 0 for none
-    --totals-row +/-                           True       Show a totals row
-    -@, --ignore-default-arguments-file +/-               Control whether to read the Default arguments file (if present)
-    -$, --ignore-local-arguments-file +/-                 Control whether to read the Local arguments file (if present)
-    -h, -?, --help                                        Prints help information
+                                             DEFAULT
+  -s, --Style                                Table      The output style. Values: Table, Breakdown, Barchart
+  -t, --OutputType                           Display    How to show the results: the table or chart given by the style, or as CSV, JSON or XML to use in other tools (sizes in bytes, no totals row, and
+                                                        the style is ignored). Values: Display, Csv, Json, Xml
+  -o, --OrderBy                              Name       The property to order the results by. Values: Name, TotalSize, SizeOnDisk
+  -d, --OrderByDescending +/-                           Order the results descending
+  --size-on-disk +/-                                    Also show the size on disk: each file's length rounded up to whole clusters, as Explorer's Size on disk does. The charts show it instead of the
+                                                        file length
+  -n, --HighlightCount                       3          How many of the largest folders to highlight in red in the Table style. 0 for none
+  --totals-row +/-                           True       Show a totals row
+  -@, --ignore-default-arguments-file +/-               Control whether to read the Default arguments file (if present)
+  -$, --ignore-local-arguments-file +/-                 Control whether to read the Local arguments file (if present)
+  -h, -?, --help                                        Prints help information
 
 OPTIONS FILES:
-    Defaults can be set in DiskSummary.space.options, read from the application folder,
-    then your home folder, then the current folder. Later values override earlier ones,
-    and the command line overrides all. Use @filename to read arguments from a file (@@ for a literal @).
+  Defaults can be set in DiskSummary.space.options, read from the application folder,
+  then your home folder, then the current folder. Later values override earlier ones,
+  and the command line overrides all. Use @filename to read arguments from a file (@@ for a literal @).
 ```
 
 ## Examples

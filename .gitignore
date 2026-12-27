@@ -403,3 +403,6 @@ Output/
 
 # Smart Command Line Arguments (VS extension) - personal debug arguments
 *.args.json
+
+# Snapshooter - the actual output of a failing snapshot test, written next to the expected one
+__mismatch__/

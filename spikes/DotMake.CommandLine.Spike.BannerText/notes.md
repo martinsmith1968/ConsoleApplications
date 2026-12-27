@@ -81,7 +81,9 @@ Different:
 - **No `OPTIONS FILES` footer**, because there are no `.options` files (see below).
 - **`{Now:yyyy}` in the copyright is not expanded** - the Spectre help provider does that, DotMake prints the
   assembly attribute as it stands.
-- **Indentation** is 2 spaces, not 4, and nothing is wrapped when the output is redirected (Spectre wraps at
+- **Indentation** is 2 spaces, which Spectre's was later reduced to as well
+  (`CommonHelpProvider.IndentSize`), so this is no longer a difference. Nothing is wrapped when the output is
+  redirected, though (Spectre wraps at
   80 unless told otherwise, which is why `CommonCommandApp.RedirectedOutputWidth` exists). A help line here
   reached 304 characters. `CliHelpBuilder` takes a max width, so this is settable.
 - **`-!`/`--version` prints `4.0.0.0-dev+d0b27cd7...`** - the full informational version. The Spectre apps

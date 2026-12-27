@@ -56,7 +56,7 @@ It keeps the timers in a JSON file, rather than a delimited text one.
 > BackgroundTimer -!
 
 ```text
-4.0.0.0-dev
+4.1.0.0-dev
 ```
 
 ## Usage
@@ -66,44 +66,44 @@ It keeps the timers in a JSON file, rather than a delimited text one.
 > BackgroundTimer -?
 
 ```text
-BackgroundTimer v4.0.0.0-dev - Starts, pauses, resumes and stops named timers from separate commands - for timing the parts of a script
-Copyright ? 2018-2026 Martin Smith
+BackgroundTimer v4.1.0.0-dev - Starts, pauses, resumes and stops named timers from separate commands - for timing the parts of a script
+Copyright © 2018-2026 Martin Smith
 
 USAGE:
-    BackgroundTimer [OPTIONS] <COMMAND>
+  BackgroundTimer [OPTIONS] <COMMAND>
 
 COMMANDS:
-    list              List all the Stopwatches
-    start <name>      Start a named Stopwatch
-    stop <name>       Stop a Stopwatch, showing how long it ran, and forget it
-    cancel <name>     Cancel a Stopwatch - stop it without showing the elapsed time, and forget it
-    elapsed <name>    Show how long a Stopwatch has run so far, without interrupting it
-    pause <name>      Pause a running Stopwatch (its time so far is kept)
-    resume <name>     Resume a paused Stopwatch
-    purge             Purge old Stopwatches - those left behind by scripts that never stopped them
+  list              List all the Stopwatches
+  start <name>      Start a named Stopwatch
+  stop <name>       Stop a Stopwatch, showing how long it ran, and forget it
+  cancel <name>     Cancel a Stopwatch - stop it without showing the elapsed time, and forget it
+  elapsed <name>    Show how long a Stopwatch has run so far, without interrupting it
+  pause <name>      Pause a running Stopwatch (its time so far is kept)
+  resume <name>     Resume a paused Stopwatch
+  purge             Purge old Stopwatches - those left behind by scripts that never stopped them
 
 OPTIONS:
-    -h, -?, --help    Prints help information
-    -!, --version     Prints version information
+  -h, -?, --help    Prints help information
+  -!, --version     Prints version information
 
 EXAMPLES:
-    BackgroundTimer list
-    BackgroundTimer list -s Elapsed -r
-    BackgroundTimer list -o Csv
-    BackgroundTimer list -o Custom --fmt {name} started %H:%M
-    BackgroundTimer start build
-    BackgroundTimer start build -f -q
-    BackgroundTimer stop build
-    BackgroundTimer stop build -a Done
-    BackgroundTimer cancel build
-    BackgroundTimer elapsed build
-    BackgroundTimer elapsed build -a Compiled
-    BackgroundTimer pause build
-    BackgroundTimer pause build -i
-    BackgroundTimer resume build
-    BackgroundTimer resume build -s
-    BackgroundTimer purge -d 30
-    BackgroundTimer purge -H 12 -s Inactive
+  BackgroundTimer list
+  BackgroundTimer list -s Elapsed -r
+  BackgroundTimer list -o Csv
+  BackgroundTimer list -o Custom --fmt {name} started %H:%M
+  BackgroundTimer start build
+  BackgroundTimer start build -f -q
+  BackgroundTimer stop build
+  BackgroundTimer stop build -a Done
+  BackgroundTimer cancel build
+  BackgroundTimer elapsed build
+  BackgroundTimer elapsed build -a Compiled
+  BackgroundTimer pause build
+  BackgroundTimer pause build -i
+  BackgroundTimer resume build
+  BackgroundTimer resume build -s
+  BackgroundTimer purge -d 30
+  BackgroundTimer purge -H 12 -s Inactive
 ```
 
 ### list
@@ -113,32 +113,32 @@ EXAMPLES:
 > BackgroundTimer list -?
 
 ```text
-BackgroundTimer v4.0.0.0-dev - Starts, pauses, resumes and stops named timers from separate commands - for timing the parts of a script
-Copyright ? 2018-2026 Martin Smith
+BackgroundTimer v4.1.0.0-dev - Starts, pauses, resumes and stops named timers from separate commands - for timing the parts of a script
+Copyright © 2018-2026 Martin Smith
 
 DESCRIPTION:
 List all the Stopwatches
 
 USAGE:
-    BackgroundTimer list [OPTIONS]
+  BackgroundTimer list [OPTIONS]
 
 OPTIONS:
-                                               DEFAULT
-    --df, --DataFileName                                  The file to keep the timers in (Default: BackgroundTimer.json, in the user's local application data)
-    -v, --VerboseOutput +/-                               Show more of what is being done
-    -o, --OutputType                           Display    How to show the list: for reading, as CSV or JSON for other tools, or with your own format. Values: Display, Csv, Json, Custom
-    --fmt, --CustomFormat                                 The format for each Stopwatch, for -o Custom - with {name}, {state}, {days}, {hours}, {minutes}, {seconds} and the start time as %Y-%m-%d
-                                                          %H:%M:%S style codes
-    -s, --SortBy                               Name       The field to put the Stopwatches in order by. Values: Name, Start, State, Elapsed
-    -r, --SortReverse +/-                                 Put them in reverse order
-    -@, --ignore-default-arguments-file +/-               Control whether to read the Default arguments file (if present)
-    -$, --ignore-local-arguments-file +/-                 Control whether to read the Local arguments file (if present)
-    -h, -?, --help                                        Prints help information
+                                             DEFAULT
+  --df, --DataFileName                                  The file to keep the timers in (Default: BackgroundTimer.json, in the user's local application data)
+  -v, --VerboseOutput +/-                               Show more of what is being done
+  -o, --OutputType                           Display    How to show the list: for reading, as CSV or JSON for other tools, or with your own format. Values: Display, Csv, Json, Custom
+  --fmt, --CustomFormat                                 The format for each Stopwatch, for -o Custom - with {name}, {state}, {days}, {hours}, {minutes}, {seconds} and the start time as %Y-%m-%d
+                                                        %H:%M:%S style codes
+  -s, --SortBy                               Name       The field to put the Stopwatches in order by. Values: Name, Start, State, Elapsed
+  -r, --SortReverse +/-                                 Put them in reverse order
+  -@, --ignore-default-arguments-file +/-               Control whether to read the Default arguments file (if present)
+  -$, --ignore-local-arguments-file +/-                 Control whether to read the Local arguments file (if present)
+  -h, -?, --help                                        Prints help information
 
 OPTIONS FILES:
-    Defaults can be set in BackgroundTimer.list.options, read from the application folder,
-    then your home folder, then the current folder. Later values override earlier ones,
-    and the command line overrides all. Use @filename to read arguments from a file (@@ for a literal @).
+  Defaults can be set in BackgroundTimer.list.options, read from the application folder,
+  then your home folder, then the current folder. Later values override earlier ones,
+  and the command line overrides all. Use @filename to read arguments from a file (@@ for a literal @).
 ```
 
 ### start
@@ -148,31 +148,31 @@ OPTIONS FILES:
 > BackgroundTimer start -?
 
 ```text
-BackgroundTimer v4.0.0.0-dev - Starts, pauses, resumes and stops named timers from separate commands - for timing the parts of a script
-Copyright ? 2018-2026 Martin Smith
+BackgroundTimer v4.1.0.0-dev - Starts, pauses, resumes and stops named timers from separate commands - for timing the parts of a script
+Copyright © 2018-2026 Martin Smith
 
 DESCRIPTION:
 Start a named Stopwatch
 
 USAGE:
-    BackgroundTimer start <name> [OPTIONS]
+  BackgroundTimer start <name> [OPTIONS]
 
 ARGUMENTS:
-    <name>    The name of the Stopwatch - anything that makes sense in the output (not case sensitive)
+  <name>    The name of the Stopwatch - anything that makes sense in the output (not case sensitive)
 
 OPTIONS:
-    --df, --DataFileName                       The file to keep the timers in (Default: BackgroundTimer.json, in the user's local application data)
-    -v, --VerboseOutput +/-                    Show more of what is being done
-    -f, --Force +/-                            Start it again, even if there is one with that name already (which is lost)
-    -q, --Quiet +/-                            Don't say that it has started
-    -@, --ignore-default-arguments-file +/-    Control whether to read the Default arguments file (if present)
-    -$, --ignore-local-arguments-file +/-      Control whether to read the Local arguments file (if present)
-    -h, -?, --help                             Prints help information
+  --df, --DataFileName                       The file to keep the timers in (Default: BackgroundTimer.json, in the user's local application data)
+  -v, --VerboseOutput +/-                    Show more of what is being done
+  -f, --Force +/-                            Start it again, even if there is one with that name already (which is lost)
+  -q, --Quiet +/-                            Don't say that it has started
+  -@, --ignore-default-arguments-file +/-    Control whether to read the Default arguments file (if present)
+  -$, --ignore-local-arguments-file +/-      Control whether to read the Local arguments file (if present)
+  -h, -?, --help                             Prints help information
 
 OPTIONS FILES:
-    Defaults can be set in BackgroundTimer.start.options, read from the application folder,
-    then your home folder, then the current folder. Later values override earlier ones,
-    and the command line overrides all. Use @filename to read arguments from a file (@@ for a literal @).
+  Defaults can be set in BackgroundTimer.start.options, read from the application folder,
+  then your home folder, then the current folder. Later values override earlier ones,
+  and the command line overrides all. Use @filename to read arguments from a file (@@ for a literal @).
 ```
 
 ### stop
@@ -182,36 +182,36 @@ OPTIONS FILES:
 > BackgroundTimer stop -?
 
 ```text
-BackgroundTimer v4.0.0.0-dev - Starts, pauses, resumes and stops named timers from separate commands - for timing the parts of a script
-Copyright ? 2018-2026 Martin Smith
+BackgroundTimer v4.1.0.0-dev - Starts, pauses, resumes and stops named timers from separate commands - for timing the parts of a script
+Copyright © 2018-2026 Martin Smith
 
 DESCRIPTION:
 Stop a Stopwatch, showing how long it ran, and forget it
 
 USAGE:
-    BackgroundTimer stop <name> [OPTIONS]
+  BackgroundTimer stop <name> [OPTIONS]
 
 ARGUMENTS:
-    <name>    The name of the Stopwatch - anything that makes sense in the output (not case sensitive)
+  <name>    The name of the Stopwatch - anything that makes sense in the output (not case sensitive)
 
 OPTIONS:
-                                               DEFAULT
-    --df, --DataFileName                                                                                                      The file to keep the timers in (Default: BackgroundTimer.json, in the
-                                                                                                                              user's local application data)
-    -v, --VerboseOutput +/-                                                                                                   Show more of what is being done
-    -s, --ShowElapsedTime +/-                  True                                                                           Show the elapsed time
-    -e, --ElapsedTimeFormat                    {name}: {action} - {days} days, {hours} hours, {minutes} minutes, {seconds}    The format to show the elapsed time in - with {name}, {action}, {state},
-                                               seconds                                                                        {days}, {hours}, {minutes}, {seconds} and the start time as %Y-%m-%d
-                                                                                                                              %H:%M:%S style codes
-    -a, --AdditionalText                                                                                                      Text to add to the end of the output
-    -@, --ignore-default-arguments-file +/-                                                                                   Control whether to read the Default arguments file (if present)
-    -$, --ignore-local-arguments-file +/-                                                                                     Control whether to read the Local arguments file (if present)
-    -h, -?, --help                                                                                                            Prints help information
+                                             DEFAULT
+  --df, --DataFileName                                                                                                       The file to keep the timers in (Default: BackgroundTimer.json, in the
+                                                                                                                             user's local application data)
+  -v, --VerboseOutput +/-                                                                                                    Show more of what is being done
+  -s, --ShowElapsedTime +/-                  True                                                                            Show the elapsed time
+  -e, --ElapsedTimeFormat                    {name}: {action} - {days} days, {hours} hours, {minutes} minutes, {seconds}     The format to show the elapsed time in - with {name}, {action}, {state},
+                                             seconds                                                                         {days}, {hours}, {minutes}, {seconds} and the start time as %Y-%m-%d
+                                                                                                                             %H:%M:%S style codes
+  -a, --AdditionalText                                                                                                       Text to add to the end of the output
+  -@, --ignore-default-arguments-file +/-                                                                                    Control whether to read the Default arguments file (if present)
+  -$, --ignore-local-arguments-file +/-                                                                                      Control whether to read the Local arguments file (if present)
+  -h, -?, --help                                                                                                             Prints help information
 
 OPTIONS FILES:
-    Defaults can be set in BackgroundTimer.stop.options, read from the application folder,
-    then your home folder, then the current folder. Later values override earlier ones,
-    and the command line overrides all. Use @filename to read arguments from a file (@@ for a literal @).
+  Defaults can be set in BackgroundTimer.stop.options, read from the application folder,
+  then your home folder, then the current folder. Later values override earlier ones,
+  and the command line overrides all. Use @filename to read arguments from a file (@@ for a literal @).
 ```
 
 ### cancel
@@ -221,29 +221,29 @@ OPTIONS FILES:
 > BackgroundTimer cancel -?
 
 ```text
-BackgroundTimer v4.0.0.0-dev - Starts, pauses, resumes and stops named timers from separate commands - for timing the parts of a script
-Copyright ? 2018-2026 Martin Smith
+BackgroundTimer v4.1.0.0-dev - Starts, pauses, resumes and stops named timers from separate commands - for timing the parts of a script
+Copyright © 2018-2026 Martin Smith
 
 DESCRIPTION:
 Cancel a Stopwatch - stop it without showing the elapsed time, and forget it
 
 USAGE:
-    BackgroundTimer cancel <name> [OPTIONS]
+  BackgroundTimer cancel <name> [OPTIONS]
 
 ARGUMENTS:
-    <name>    The name of the Stopwatch - anything that makes sense in the output (not case sensitive)
+  <name>    The name of the Stopwatch - anything that makes sense in the output (not case sensitive)
 
 OPTIONS:
-    --df, --DataFileName                       The file to keep the timers in (Default: BackgroundTimer.json, in the user's local application data)
-    -v, --VerboseOutput +/-                    Show more of what is being done
-    -@, --ignore-default-arguments-file +/-    Control whether to read the Default arguments file (if present)
-    -$, --ignore-local-arguments-file +/-      Control whether to read the Local arguments file (if present)
-    -h, -?, --help                             Prints help information
+  --df, --DataFileName                       The file to keep the timers in (Default: BackgroundTimer.json, in the user's local application data)
+  -v, --VerboseOutput +/-                    Show more of what is being done
+  -@, --ignore-default-arguments-file +/-    Control whether to read the Default arguments file (if present)
+  -$, --ignore-local-arguments-file +/-      Control whether to read the Local arguments file (if present)
+  -h, -?, --help                             Prints help information
 
 OPTIONS FILES:
-    Defaults can be set in BackgroundTimer.cancel.options, read from the application folder,
-    then your home folder, then the current folder. Later values override earlier ones,
-    and the command line overrides all. Use @filename to read arguments from a file (@@ for a literal @).
+  Defaults can be set in BackgroundTimer.cancel.options, read from the application folder,
+  then your home folder, then the current folder. Later values override earlier ones,
+  and the command line overrides all. Use @filename to read arguments from a file (@@ for a literal @).
 ```
 
 ### elapsed
@@ -253,35 +253,35 @@ OPTIONS FILES:
 > BackgroundTimer elapsed -?
 
 ```text
-BackgroundTimer v4.0.0.0-dev - Starts, pauses, resumes and stops named timers from separate commands - for timing the parts of a script
-Copyright ? 2018-2026 Martin Smith
+BackgroundTimer v4.1.0.0-dev - Starts, pauses, resumes and stops named timers from separate commands - for timing the parts of a script
+Copyright © 2018-2026 Martin Smith
 
 DESCRIPTION:
 Show how long a Stopwatch has run so far, without interrupting it
 
 USAGE:
-    BackgroundTimer elapsed <name> [OPTIONS]
+  BackgroundTimer elapsed <name> [OPTIONS]
 
 ARGUMENTS:
-    <name>    The name of the Stopwatch - anything that makes sense in the output (not case sensitive)
+  <name>    The name of the Stopwatch - anything that makes sense in the output (not case sensitive)
 
 OPTIONS:
-                                               DEFAULT
-    --df, --DataFileName                                                                                                      The file to keep the timers in (Default: BackgroundTimer.json, in the
-                                                                                                                              user's local application data)
-    -v, --VerboseOutput +/-                                                                                                   Show more of what is being done
-    -e, --ElapsedTimeFormat                    {name}: {state} - {days} days, {hours} hours, {minutes} minutes, {seconds}     The format to show the elapsed time in - with {name}, {action}, {state},
-                                               seconds                                                                        {days}, {hours}, {minutes}, {seconds} and the start time as %Y-%m-%d
-                                                                                                                              %H:%M:%S style codes
-    -a, --AdditionalText                                                                                                      Text to add to the end of the output
-    -@, --ignore-default-arguments-file +/-                                                                                   Control whether to read the Default arguments file (if present)
-    -$, --ignore-local-arguments-file +/-                                                                                     Control whether to read the Local arguments file (if present)
-    -h, -?, --help                                                                                                            Prints help information
+                                             DEFAULT
+  --df, --DataFileName                                                                                                       The file to keep the timers in (Default: BackgroundTimer.json, in the
+                                                                                                                             user's local application data)
+  -v, --VerboseOutput +/-                                                                                                    Show more of what is being done
+  -e, --ElapsedTimeFormat                    {name}: {state} - {days} days, {hours} hours, {minutes} minutes, {seconds}      The format to show the elapsed time in - with {name}, {action}, {state},
+                                             seconds                                                                         {days}, {hours}, {minutes}, {seconds} and the start time as %Y-%m-%d
+                                                                                                                             %H:%M:%S style codes
+  -a, --AdditionalText                                                                                                       Text to add to the end of the output
+  -@, --ignore-default-arguments-file +/-                                                                                    Control whether to read the Default arguments file (if present)
+  -$, --ignore-local-arguments-file +/-                                                                                      Control whether to read the Local arguments file (if present)
+  -h, -?, --help                                                                                                             Prints help information
 
 OPTIONS FILES:
-    Defaults can be set in BackgroundTimer.elapsed.options, read from the application folder,
-    then your home folder, then the current folder. Later values override earlier ones,
-    and the command line overrides all. Use @filename to read arguments from a file (@@ for a literal @).
+  Defaults can be set in BackgroundTimer.elapsed.options, read from the application folder,
+  then your home folder, then the current folder. Later values override earlier ones,
+  and the command line overrides all. Use @filename to read arguments from a file (@@ for a literal @).
 ```
 
 ### pause
@@ -291,37 +291,37 @@ OPTIONS FILES:
 > BackgroundTimer pause -?
 
 ```text
-BackgroundTimer v4.0.0.0-dev - Starts, pauses, resumes and stops named timers from separate commands - for timing the parts of a script
-Copyright ? 2018-2026 Martin Smith
+BackgroundTimer v4.1.0.0-dev - Starts, pauses, resumes and stops named timers from separate commands - for timing the parts of a script
+Copyright © 2018-2026 Martin Smith
 
 DESCRIPTION:
 Pause a running Stopwatch (its time so far is kept)
 
 USAGE:
-    BackgroundTimer pause <name> [OPTIONS]
+  BackgroundTimer pause <name> [OPTIONS]
 
 ARGUMENTS:
-    <name>    The name of the Stopwatch - anything that makes sense in the output (not case sensitive)
+  <name>    The name of the Stopwatch - anything that makes sense in the output (not case sensitive)
 
 OPTIONS:
-                                               DEFAULT
-    --df, --DataFileName                                                                                                      The file to keep the timers in (Default: BackgroundTimer.json, in the
-                                                                                                                              user's local application data)
-    -v, --VerboseOutput +/-                                                                                                   Show more of what is being done
-    -s, --ShowElapsedTime +/-                  True                                                                           Show the elapsed time
-    -e, --ElapsedTimeFormat                    {name}: {action} - {days} days, {hours} hours, {minutes} minutes, {seconds}    The format to show the elapsed time in - with {name}, {action}, {state},
-                                               seconds                                                                        {days}, {hours}, {minutes}, {seconds} and the start time as %Y-%m-%d
-                                                                                                                              %H:%M:%S style codes
-    -a, --AdditionalText                                                                                                      Text to add to the end of the output
-    -i, --IgnoreInvalidState +/-                                                                                              Don't fail if the Stopwatch is in the wrong state for this - just carry on
-    -@, --ignore-default-arguments-file +/-                                                                                   Control whether to read the Default arguments file (if present)
-    -$, --ignore-local-arguments-file +/-                                                                                     Control whether to read the Local arguments file (if present)
-    -h, -?, --help                                                                                                            Prints help information
+                                             DEFAULT
+  --df, --DataFileName                                                                                                       The file to keep the timers in (Default: BackgroundTimer.json, in the
+                                                                                                                             user's local application data)
+  -v, --VerboseOutput +/-                                                                                                    Show more of what is being done
+  -s, --ShowElapsedTime +/-                  True                                                                            Show the elapsed time
+  -e, --ElapsedTimeFormat                    {name}: {action} - {days} days, {hours} hours, {minutes} minutes, {seconds}     The format to show the elapsed time in - with {name}, {action}, {state},
+                                             seconds                                                                         {days}, {hours}, {minutes}, {seconds} and the start time as %Y-%m-%d
+                                                                                                                             %H:%M:%S style codes
+  -a, --AdditionalText                                                                                                       Text to add to the end of the output
+  -i, --IgnoreInvalidState +/-                                                                                               Don't fail if the Stopwatch is in the wrong state for this - just carry on
+  -@, --ignore-default-arguments-file +/-                                                                                    Control whether to read the Default arguments file (if present)
+  -$, --ignore-local-arguments-file +/-                                                                                      Control whether to read the Local arguments file (if present)
+  -h, -?, --help                                                                                                             Prints help information
 
 OPTIONS FILES:
-    Defaults can be set in BackgroundTimer.pause.options, read from the application folder,
-    then your home folder, then the current folder. Later values override earlier ones,
-    and the command line overrides all. Use @filename to read arguments from a file (@@ for a literal @).
+  Defaults can be set in BackgroundTimer.pause.options, read from the application folder,
+  then your home folder, then the current folder. Later values override earlier ones,
+  and the command line overrides all. Use @filename to read arguments from a file (@@ for a literal @).
 ```
 
 ### resume
@@ -331,37 +331,37 @@ OPTIONS FILES:
 > BackgroundTimer resume -?
 
 ```text
-BackgroundTimer v4.0.0.0-dev - Starts, pauses, resumes and stops named timers from separate commands - for timing the parts of a script
-Copyright ? 2018-2026 Martin Smith
+BackgroundTimer v4.1.0.0-dev - Starts, pauses, resumes and stops named timers from separate commands - for timing the parts of a script
+Copyright © 2018-2026 Martin Smith
 
 DESCRIPTION:
 Resume a paused Stopwatch
 
 USAGE:
-    BackgroundTimer resume <name> [OPTIONS]
+  BackgroundTimer resume <name> [OPTIONS]
 
 ARGUMENTS:
-    <name>    The name of the Stopwatch - anything that makes sense in the output (not case sensitive)
+  <name>    The name of the Stopwatch - anything that makes sense in the output (not case sensitive)
 
 OPTIONS:
-                                               DEFAULT
-    --df, --DataFileName                                                                                                      The file to keep the timers in (Default: BackgroundTimer.json, in the
-                                                                                                                              user's local application data)
-    -v, --VerboseOutput +/-                                                                                                   Show more of what is being done
-    -s, --ShowElapsedTime +/-                                                                                                 Show the elapsed time
-    -e, --ElapsedTimeFormat                    {name}: {state} - {days} days, {hours} hours, {minutes} minutes, {seconds}     The format to show the elapsed time in - with {name}, {action}, {state},
-                                               seconds                                                                        {days}, {hours}, {minutes}, {seconds} and the start time as %Y-%m-%d
-                                                                                                                              %H:%M:%S style codes
-    -a, --AdditionalText                                                                                                      Text to add to the end of the output
-    -i, --IgnoreInvalidState +/-                                                                                              Don't fail if the Stopwatch is in the wrong state for this - just carry on
-    -@, --ignore-default-arguments-file +/-                                                                                   Control whether to read the Default arguments file (if present)
-    -$, --ignore-local-arguments-file +/-                                                                                     Control whether to read the Local arguments file (if present)
-    -h, -?, --help                                                                                                            Prints help information
+                                             DEFAULT
+  --df, --DataFileName                                                                                                       The file to keep the timers in (Default: BackgroundTimer.json, in the
+                                                                                                                             user's local application data)
+  -v, --VerboseOutput +/-                                                                                                    Show more of what is being done
+  -s, --ShowElapsedTime +/-                                                                                                  Show the elapsed time
+  -e, --ElapsedTimeFormat                    {name}: {state} - {days} days, {hours} hours, {minutes} minutes, {seconds}      The format to show the elapsed time in - with {name}, {action}, {state},
+                                             seconds                                                                         {days}, {hours}, {minutes}, {seconds} and the start time as %Y-%m-%d
+                                                                                                                             %H:%M:%S style codes
+  -a, --AdditionalText                                                                                                       Text to add to the end of the output
+  -i, --IgnoreInvalidState +/-                                                                                               Don't fail if the Stopwatch is in the wrong state for this - just carry on
+  -@, --ignore-default-arguments-file +/-                                                                                    Control whether to read the Default arguments file (if present)
+  -$, --ignore-local-arguments-file +/-                                                                                      Control whether to read the Local arguments file (if present)
+  -h, -?, --help                                                                                                             Prints help information
 
 OPTIONS FILES:
-    Defaults can be set in BackgroundTimer.resume.options, read from the application folder,
-    then your home folder, then the current folder. Later values override earlier ones,
-    and the command line overrides all. Use @filename to read arguments from a file (@@ for a literal @).
+  Defaults can be set in BackgroundTimer.resume.options, read from the application folder,
+  then your home folder, then the current folder. Later values override earlier ones,
+  and the command line overrides all. Use @filename to read arguments from a file (@@ for a literal @).
 ```
 
 ### purge
@@ -371,29 +371,29 @@ OPTIONS FILES:
 > BackgroundTimer purge -?
 
 ```text
-BackgroundTimer v4.0.0.0-dev - Starts, pauses, resumes and stops named timers from separate commands - for timing the parts of a script
-Copyright ? 2018-2026 Martin Smith
+BackgroundTimer v4.1.0.0-dev - Starts, pauses, resumes and stops named timers from separate commands - for timing the parts of a script
+Copyright © 2018-2026 Martin Smith
 
 DESCRIPTION:
 Purge old Stopwatches - those left behind by scripts that never stopped them
 
 USAGE:
-    BackgroundTimer purge [OPTIONS]
+  BackgroundTimer purge [OPTIONS]
 
 OPTIONS:
-    --df, --DataFileName                       The file to keep the timers in (Default: BackgroundTimer.json, in the user's local application data)
-    -v, --VerboseOutput +/-                    Show more of what is being done
-    -d, --Days                                 Remove Stopwatches started before this many days ago (counting from the start of today)
-    -H, --Hours                                Remove Stopwatches started before this many hours ago
-    -s, --State                                Only remove Stopwatches in this state. Values: Active, Inactive
-    -@, --ignore-default-arguments-file +/-    Control whether to read the Default arguments file (if present)
-    -$, --ignore-local-arguments-file +/-      Control whether to read the Local arguments file (if present)
-    -h, -?, --help                             Prints help information
+  --df, --DataFileName                       The file to keep the timers in (Default: BackgroundTimer.json, in the user's local application data)
+  -v, --VerboseOutput +/-                    Show more of what is being done
+  -d, --Days                                 Remove Stopwatches started before this many days ago (counting from the start of today)
+  -H, --Hours                                Remove Stopwatches started before this many hours ago
+  -s, --State                                Only remove Stopwatches in this state. Values: Active, Inactive
+  -@, --ignore-default-arguments-file +/-    Control whether to read the Default arguments file (if present)
+  -$, --ignore-local-arguments-file +/-      Control whether to read the Local arguments file (if present)
+  -h, -?, --help                             Prints help information
 
 OPTIONS FILES:
-    Defaults can be set in BackgroundTimer.purge.options, read from the application folder,
-    then your home folder, then the current folder. Later values override earlier ones,
-    and the command line overrides all. Use @filename to read arguments from a file (@@ for a literal @).
+  Defaults can be set in BackgroundTimer.purge.options, read from the application folder,
+  then your home folder, then the current folder. Later values override earlier ones,
+  and the command line overrides all. Use @filename to read arguments from a file (@@ for a literal @).
 ```
 
 ## Examples

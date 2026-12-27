@@ -11,7 +11,7 @@ Renders text as large FIGlet-style ASCII art in the console, using built-in or e
 > FigLetText -!
 
 ```text
-4.0.0.0-dev
+4.1.0.0-dev
 ```
 
 ## Usage
@@ -21,34 +21,34 @@ Renders text as large FIGlet-style ASCII art in the console, using built-in or e
 > FigLetText -?
 
 ```text
-FigLetText v4.0.0.0-dev - Render text as large FIGlet-style ASCII art in the console
+FigLetText v4.1.0.0-dev - Render text as large FIGlet-style ASCII art in the console
 Copyright © 2004-2026 Martin Smith
 
 DESCRIPTION:
 Render text as large FIGlet-style ASCII art in the console
 
 USAGE:
-    FigLetText <text> [OPTIONS]
+  FigLetText <text> [OPTIONS]
 
 ARGUMENTS:
-    <text>    The text to render
+  <text>    The text to render
 
 OPTIONS:
-                         DEFAULT
-    --fn, --FontName                Name of a built-in FIGlet font to use. Mutually exclusive with FontFile
-    --ff, --FontFile                Path to an external FIGlet (.flf) font file to use. Mutually exclusive with FontName
-    --ta, --Alignment    Left       The alignment of the rendered text within the console. Values: Left, Right, Centre (or Center)
-    -h, -?, --help                  Prints help information
-    -!, --version                   Prints version information
+                       DEFAULT
+  --fn, --FontName                Name of a built-in FIGlet font to use. Mutually exclusive with FontFile
+  --ff, --FontFile                Path to an external FIGlet (.flf) font file to use. Mutually exclusive with FontName
+  --ta, --Alignment    Left       The alignment of the rendered text within the console. Values: Left, Right, Centre (or Center)
+  -h, -?, --help                  Prints help information
+  -!, --version                   Prints version information
 
 EXAMPLES:
-    FigLetText "Hello World"
-    FigLetText "Hello World" --fn Slant
-    FigLetText "Hello World" --ta Centre
-    FigLetText "Hello World" --ff C:\Fonts\custom.flf
+  FigLetText "Hello World"
+  FigLetText "Hello World" --fn Slant
+  FigLetText "Hello World" --ta Centre
+  FigLetText "Hello World" --ff C:\Fonts\custom.flf
 
 NOTES:
-    Built-In Fonts: OneRow, ThreeD, ThreeDDiagonal, ThreeByFive, FourMax, FiveLineOblique, Acrobatic, Alligator, Alligator2, Alligator3, Alpha, Alphabet, Amc3Line, Amc3Liv1, AmcAaa01, AmcNeko,
+  Built-In Fonts: OneRow, ThreeD, ThreeDDiagonal, ThreeByFive, FourMax, FiveLineOblique, Acrobatic, Alligator, Alligator2, Alligator3, Alpha, Alphabet, Amc3Line, Amc3Liv1, AmcAaa01, AmcNeko,
 AmcRazor2, AmcRazor, AmcSlash, AmcSlder, AmcThin, AmcTubes, AmcUn1, Arrows, AsciiNewRoman, Avatar, B1FF, Banner, Banner3, Banner3D, Banner4, BarbWire, Basic, Bear, Bell, Benjamin, Big, BigChief,
 BigFig, Binary, Block, Blocks, Bolger, Braced, Bright, Broadway, BroadwayKB, Bubble, Bulbhead, Caligraphy2, Caligraphy, Cards, CatWalk, Chiseled, Chunky, Coinstak, Cola, Colossal, Computer, Contessa,
 Contrast, Cosmic, Cosmike, Crawford, Crazy, Cricket, Cursive, CyberLarge, CyberMedium, CyberSmall, Cygnet, DANC4, DancingFont, Decimal, DefLeppard, Diamond, DietCola, Digital, Doh, Doom, DosRebel,
@@ -63,9 +63,9 @@ Stampate, Stampatello, Standard, Starstrips, Starwars, Stellar, Stforek, Stop, S
 Tiles, TinkerToy, Tombstone, Train, Trek, Tsalagi, Tubular, Twisted, TwoPoint, Univers, UsaFlag, Varsity, Wavy, Weird, WetLetter, Whimsy, Wow
 
 OPTIONS FILES:
-    Defaults can be set in FigLetText.options, read from the application folder,
-    then your home folder, then the current folder. Later values override earlier ones,
-    and the command line overrides all. Use @filename to read arguments from a file (@@ for a literal @).
+  Defaults can be set in FigLetText.options, read from the application folder,
+  then your home folder, then the current folder. Later values override earlier ones,
+  and the command line overrides all. Use @filename to read arguments from a file (@@ for a literal @).
 ```
 
 ## Examples

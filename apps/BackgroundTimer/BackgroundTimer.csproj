@@ -11,7 +11,7 @@
     <Platforms>x64</Platforms>
     <ApplicationIcon>assets\chronometer_1207429.ico</ApplicationIcon>
     <Title>Control named out-of-process timers</Title>
-    <Copyright>Copyright © 2018-{Now:yyyy} Martin Smith</Copyright>
+    <Copyright>Copyright Â© 2018-{Now:yyyy} Martin Smith</Copyright>
     <Authors>MartinSmith1968</Authors>
     <Company>Martin Smith</Company>
     <Description>Starts, pauses, resumes and stops named timers from separate commands - for timing the parts of a script</Description>

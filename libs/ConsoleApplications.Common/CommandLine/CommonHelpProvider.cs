@@ -19,6 +19,46 @@ public class CommonHelpProvider : HelpProvider
     }
 
     /// <summary>
+    /// How far every help section is indented. Spectre's own help provider hard codes 4 (through its internal
+    /// <c>Composer.Tab()</c>), so <see cref="GetUsage"/> and <see cref="GetExamples"/> re-indent what it writes
+    /// to keep the sections written here and the ones inherited from it in agreement.
+    /// </summary>
+    public const int IndentSize = 2;
+
+    /// <summary>The indent Spectre's own help provider writes, which <see cref="IndentSize"/> replaces.</summary>
+    private const int SpectreIndentSize = 4;
+
+    /// <summary>The gap between the first column of a help grid and the next.</summary>
+    private const int ColumnGap = 4;
+
+    /// <summary>The spaces every hand-written help line is prefixed with.</summary>
+    private static readonly string Indent = new(' ', IndentSize);
+
+    /// <summary>A help grid's first column: indented by <see cref="IndentSize"/>, then a <see cref="ColumnGap"/> gap.</summary>
+    private static GridColumn IndentedColumn() =>
+        new() { Padding = new Padding(IndentSize, 0, ColumnGap, 0), NoWrap = true };
+
+    /// <summary>
+    /// The usage section, re-indented from Spectre's 4 spaces to <see cref="IndentSize"/>. Its own logic is
+    /// left alone - only the leading whitespace of each rendered line changes.
+    /// </summary>
+    public override IEnumerable<IRenderable> GetUsage(ICommandModel model, ICommandInfo? command)
+        => Reindent(base.GetUsage(model, command));
+
+    /// <summary>The examples section, re-indented the same way as <see cref="GetUsage"/>.</summary>
+    public override IEnumerable<IRenderable> GetExamples(ICommandModel model, ICommandInfo? command)
+        => Reindent(base.GetExamples(model, command));
+
+    private static IEnumerable<IRenderable> Reindent(IEnumerable<IRenderable> section)
+    {
+        var renderables = section.ToList();
+
+        return renderables.Count == 0
+            ? renderables
+            : [new ReindentRenderable(renderables, SpectreIndentSize, IndentSize)];
+    }
+
+    /// <summary>
     /// Gets the header for the help information.
     /// </summary>
     /// <param name="model">The command model to write help for.</param>
@@ -126,7 +166,7 @@ public class CommonHelpProvider : HelpProvider
             return [];
 
         var grid = new Grid();
-        grid.AddColumn(new GridColumn { Padding = new Padding(4, 4), NoWrap = true });
+        grid.AddColumn(IndentedColumn());
         grid.AddColumn(new GridColumn { Padding = new Padding(0, 0) });
 
         foreach (var row in rows)
@@ -175,7 +215,7 @@ public class CommonHelpProvider : HelpProvider
         var argumentStyle = _helpProviderStyles?.Commands?.RequiredArgument ?? Style.Plain;
 
         var grid = new Grid();
-        grid.AddColumn(new GridColumn { Padding = new Padding(4, 4), NoWrap = true });
+        grid.AddColumn(IndentedColumn());
         grid.AddColumn(new GridColumn { Padding = new Padding(0, 0) });
 
         foreach (var child in commands)
@@ -231,7 +271,7 @@ public class CommonHelpProvider : HelpProvider
         var optionalStyle = _helpProviderStyles?.Arguments?.OptionalArgument ?? Style.Plain;
 
         var grid = new Grid();
-        grid.AddColumn(new GridColumn { Padding = new Padding(4, 4), NoWrap = true });
+        grid.AddColumn(IndentedColumn());
         grid.AddColumn(new GridColumn { Padding = new Padding(0, 0) });
 
         foreach (var argument in arguments)
@@ -288,7 +328,7 @@ public class CommonHelpProvider : HelpProvider
         var showDefaults = ShowOptionDefaultValues && rows.Any(r => r.DefaultValue is not null);
 
         var grid = new Grid();
-        grid.AddColumn(new GridColumn { Padding = new Padding(4, 4), NoWrap = true });
+        grid.AddColumn(IndentedColumn());
         if (showDefaults)
             grid.AddColumn(new GridColumn { Padding = new Padding(0, 0, 4, 0) });
         grid.AddColumn(new GridColumn { Padding = new Padding(0, 0) });
@@ -548,7 +588,7 @@ public class CommonHelpProvider : HelpProvider
 
             foreach (var note in notes)
             {
-                result.Add(new Markup($"    {note.EscapeMarkup()}"));
+                result.Add(new Markup($"{Indent}{note.EscapeMarkup()}"));
                 result.Add(Text.NewLine);
             }
         }
@@ -562,11 +602,11 @@ public class CommonHelpProvider : HelpProvider
             result.Add(Text.NewLine);
             result.Add(new Markup("OPTIONS FILES:", headerStyle));
             result.Add(Text.NewLine);
-            result.Add(new Markup($"    Defaults can be set in {fileName.EscapeMarkup()}, read from the application folder,"));
+            result.Add(new Markup($"{Indent}Defaults can be set in {fileName.EscapeMarkup()}, read from the application folder,"));
             result.Add(Text.NewLine);
-            result.Add(new Markup("    then your home folder, then the current folder. Later values override earlier ones,"));
+            result.Add(new Markup($"{Indent}then your home folder, then the current folder. Later values override earlier ones,"));
             result.Add(Text.NewLine);
-            result.Add(new Markup("    and the command line overrides all. Use @filename to read arguments from a file (@@ for a literal @)."));
+            result.Add(new Markup($"{Indent}and the command line overrides all. Use @filename to read arguments from a file (@@ for a literal @)."));
             result.Add(Text.NewLine);
         }
 
