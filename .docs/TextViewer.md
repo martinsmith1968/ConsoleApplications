@@ -11,7 +11,7 @@ A full screen, scrollable viewer for a text file, with optional line numbers, a 
 > TextViewer -!
 
 ```text
-4.0.0.0-dev
+4.1.0.0-dev
 ```
 
 ## Usage
@@ -21,7 +21,7 @@ A full screen, scrollable viewer for a text file, with optional line numbers, a 
 > TextViewer -?
 
 ```text
-TextViewer v4.0.0.0-dev - A full screen, scrollable text file viewer with optional line numbers, tab expansion and find
+TextViewer v4.1.0.0-dev - A full screen, scrollable text file viewer with optional line numbers, tab expansion and find
 Copyright © 2004-2026 Martin Smith
 
 USAGE:

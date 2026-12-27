@@ -11,7 +11,7 @@ Lists Windows special folder names and their resolved paths.
 > SpecialFolders -!
 
 ```text
-4.0.0.0-dev
+4.1.0.0-dev
 ```
 
 ## Usage
@@ -21,7 +21,7 @@ Lists Windows special folder names and their resolved paths.
 > SpecialFolders -?
 
 ```text
-SpecialFolders v4.0.0.0-dev -
+SpecialFolders v4.1.0.0-dev -
 
 DESCRIPTION:
 Lists Windows special folder names and their resolved paths

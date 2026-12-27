@@ -103,7 +103,7 @@ Notes
 > ExeInfo -!
 
 ```text
-4.0.0.0-dev
+4.1.0.0-dev
 ```
 
 ## Usage
@@ -113,7 +113,7 @@ Notes
 > ExeInfo -?
 
 ```text
-ExeInfo v4.0.0.0-dev - Shows the Portable Executable details of a Windows .exe or .dll - headers, imports, exports, hashes and resources
+ExeInfo v4.1.0.0-dev - Shows the Portable Executable details of a Windows .exe or .dll - headers, imports, exports, hashes and resources
 Copyright © 2004-2026 Martin Smith
 
 DESCRIPTION:

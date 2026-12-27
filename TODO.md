@@ -31,6 +31,32 @@
     of Spectre's attributes, and `NOTES:` / the copyright line need the same treatment as `EXAMPLES` already
     has in `spikes/DotMake.CommandLine.Spike.Common`
 
+- [x] System.CommandLine evaluated the same way, by migrating a whole app of each shape (see
+  [CommandLineLibraries.md](CommandLineLibraries.md) for the comparison against Spectre, and each spike's
+  `notes.md` / `help-output.txt`)
+  - `spikes/System.CommandLine.Spike.BannerText` - single command; `spikes/System.CommandLine.Spike.BackgroundTimer` - eight commands
+  - Both link the real app's logic, so only the command line layer differs; both build clean and behave the same as the app
+  - It is the better **parser**: `Settings.Validate()` ports straight into `Command.Validators` (and collects
+    every failure, not just the first), `Option<T>.CustomParser` answers `AlternateSpellingEnumConverter`,
+    `@file` is built in, options can be recursive, and the command list shows each command's argument and
+    aliases - four of the things `CommonHelpProvider` was written to add back
+  - It is the worse **library to build an app with**: no model binding at all (every option is declared as an
+    `Option<T>` field and read back from the `ParseResult`, so BannerText's command goes 152 -> 215 lines), no
+    required option groups, and no header, copyright or examples in the help
+  - **The help API is internal** in every released version (2.0.0 onwards - only the 2.0.0-rc.1 preview made it
+    public). `HelpAction` is sealed and its `Builder` is an internal type, so the only seam is to wrap
+    `HelpAction.Invoke` and write sections around it. `USAGE:`, the `DEFAULT` column and a `VALUES:` section
+    are all unreachable without replacing the help wholesale
+  - `spikes/System.CommandLine.Spike.Common` is 417 lines (DotMake's equivalent is 224) and still does not
+    close those gaps
+- [x] `feature/system-commandline-library` is superseded and can be deleted
+  - It was an attempt to move `apps/PauseN` to DotMake.CommandLine 2.8.0 in place, not to System.CommandLine,
+    and that ground is covered by the DotMake spikes
+  - The one thing on it worth keeping was `CustomHelpWriterAction` (21 lines) - wrapping the built-in
+    `HelpAction` to write a header before delegating to it. That is the seam, and it now lives in
+    `spikes/System.CommandLine.Spike.Common/AppHelpAction.cs`, credited there and in
+    [CommandLineLibraries.md](CommandLineLibraries.md)
+
 #### Evaluation (historical)
 
 ##### Ookii.Commandline
@@ -43,8 +69,7 @@
 - Rating: **10%**
 - [Notes](spikes/CommandLineParser.Spike.SingleCommand/notes.md)
 
-Not evaluated (superseded by the Spectre.Console.Cli decision): CommandLineUtils, CliFx, CommandDotNet,
-System.CommandLine.
+Not evaluated (superseded by the Spectre.Console.Cli decision): CommandLineUtils, CliFx, CommandDotNet.
 
 ### Fixes
 

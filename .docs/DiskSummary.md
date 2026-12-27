@@ -11,7 +11,7 @@ Summarises the disk space occupied by the top level folders under a base folder,
 > DiskSummary -!
 
 ```text
-4.0.0.0-dev
+4.1.0.0-dev
 ```
 
 ## Usage
@@ -21,7 +21,7 @@ Summarises the disk space occupied by the top level folders under a base folder,
 > DiskSummary -?
 
 ```text
-DiskSummary v4.0.0.0-dev - Summarises the disk space occupied by the top level folders under a base folder
+DiskSummary v4.1.0.0-dev - Summarises the disk space occupied by the top level folders under a base folder
 Copyright © 2004-2026 Martin Smith
 
 USAGE:
@@ -45,7 +45,7 @@ EXAMPLES:
 > DiskSummary space -?
 
 ```text
-DiskSummary v4.0.0.0-dev - Summarises the disk space occupied by the top level folders under a base folder
+DiskSummary v4.1.0.0-dev - Summarises the disk space occupied by the top level folders under a base folder
 Copyright © 2004-2026 Martin Smith
 
 DESCRIPTION:
@@ -60,8 +60,8 @@ ARGUMENTS:
 OPTIONS:
                                                DEFAULT
     -s, --Style                                Table      The output style. Values: Table, Breakdown, Barchart
-    -t, --OutputType                           Display    How to show the results: the table or chart given by the style, or as CSV, JSON or XML to use in other tools (sizes in bytes, no totals row, and
-                                                          the style is ignored). Values: Display, Csv, Json, Xml
+    -t, --OutputType                           Display    How to show the results: the table or chart given by the style, or as CSV, JSON or XML to use in other tools (sizes in bytes, no totals row,
+                                                          and the style is ignored). Values: Display, Csv, Json, Xml
     -o, --OrderBy                              Name       The property to order the results by. Values: Name, TotalSize, SizeOnDisk
     -d, --OrderByDescending +/-                           Order the results descending
     --size-on-disk +/-                                    Also show the size on disk: each file's length rounded up to whole clusters, as Explorer's Size on disk does. The charts show it instead of

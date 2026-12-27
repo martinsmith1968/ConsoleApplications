@@ -1,4 +1,4 @@
-TextViewer v4.0.0.0-dev - A full screen, scrollable text file viewer with optional line numbers, tab expansion and find
+TextViewer v4.1.0.0-dev - A full screen, scrollable text file viewer with optional line numbers, tab expansion and find
 Copyright © 2004-2026 Martin Smith
 
 USAGE:

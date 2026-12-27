@@ -1,4 +1,4 @@
-TomlFileHandler v4.0.0.0-dev -
+TomlFileHandler v4.1.0.0-dev -
 
 DESCRIPTION:
 Check whether a key (or an element of an array) exists in a TOML file (exit code 0 if it does, 1 if not - nothing is printed)

@@ -1,4 +1,4 @@
-IniFileHandler v4.0.0.0-dev - Reads or writes a key's value in a section of an INI file
+IniFileHandler v4.1.0.0-dev - Reads or writes a key's value in a section of an INI file
 Copyright © 2004-2026 Martin Smith
 
 DESCRIPTION:

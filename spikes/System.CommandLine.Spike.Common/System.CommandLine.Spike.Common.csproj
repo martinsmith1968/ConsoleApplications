@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The piece of ConsoleApplications.Common that a move to System.CommandLine would need: the app header,
+    the copyright line and an EXAMPLES section for the help output, none of which System.CommandLine writes
+    (Spectre's help provider writes all three). Shared by the BannerText and BackgroundTimer spikes - see
+    their notes.md.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <Platforms>AnyCPU;x64</Platforms>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.CommandLine" Version="3.0.1" />
+  </ItemGroup>
+
+</Project>

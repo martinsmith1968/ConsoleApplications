@@ -25,7 +25,7 @@ TomlFileHandler ValueExists -f settings.toml -s server -n ports -i 2 && echo The
 > TomlFileHandler -!
 
 ```text
-4.0.0.0-dev
+4.1.0.0-dev
 ```
 
 ## Usage
@@ -35,7 +35,7 @@ TomlFileHandler ValueExists -f settings.toml -s server -n ports -i 2 && echo The
 > TomlFileHandler -?
 
 ```text
-TomlFileHandler v4.0.0.0-dev -
+TomlFileHandler v4.1.0.0-dev -
 
 USAGE:
     TomlFileHandler [OPTIONS] <COMMAND>
@@ -73,7 +73,7 @@ EXAMPLES:
 > TomlFileHandler get -?
 
 ```text
-TomlFileHandler v4.0.0.0-dev -
+TomlFileHandler v4.1.0.0-dev -
 
 DESCRIPTION:
 Get a value from a TOML file
@@ -106,7 +106,7 @@ OPTIONS FILES:
 > TomlFileHandler set -?
 
 ```text
-TomlFileHandler v4.0.0.0-dev -
+TomlFileHandler v4.1.0.0-dev -
 
 DESCRIPTION:
 Set a value in a TOML file (creating the file, if asked to)
@@ -138,7 +138,7 @@ OPTIONS FILES:
 > TomlFileHandler delete -?
 
 ```text
-TomlFileHandler v4.0.0.0-dev -
+TomlFileHandler v4.1.0.0-dev -
 
 DESCRIPTION:
 Delete a Section or Value from a TOML file
@@ -168,7 +168,7 @@ OPTIONS FILES:
 > TomlFileHandler export -?
 
 ```text
-TomlFileHandler v4.0.0.0-dev -
+TomlFileHandler v4.1.0.0-dev -
 
 DESCRIPTION:
 Export a TOML file in a different format

@@ -11,7 +11,7 @@ Lists environment variables, with search and sort, output as a grid or table.
 > VarList -!
 
 ```text
-4.0.0.0-dev
+4.1.0.0-dev
 ```
 
 ## Usage
@@ -21,7 +21,7 @@ Lists environment variables, with search and sort, output as a grid or table.
 > VarList -?
 
 ```text
-VarList v4.0.0.0-dev - Lists environment variables, with search and sort
+VarList v4.1.0.0-dev - Lists environment variables, with search and sort
 Copyright © 2004-2026 Martin Smith
 
 USAGE:

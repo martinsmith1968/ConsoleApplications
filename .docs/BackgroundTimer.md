@@ -56,7 +56,7 @@ It keeps the timers in a JSON file, rather than a delimited text one.
 > BackgroundTimer -!
 
 ```text
-4.0.0.0-dev
+4.1.0.0-dev
 ```
 
 ## Usage
@@ -66,7 +66,7 @@ It keeps the timers in a JSON file, rather than a delimited text one.
 > BackgroundTimer -?
 
 ```text
-BackgroundTimer v4.0.0.0-dev - Starts, pauses, resumes and stops named timers from separate commands - for timing the parts of a script
+BackgroundTimer v4.1.0.0-dev - Starts, pauses, resumes and stops named timers from separate commands - for timing the parts of a script
 Copyright ? 2018-2026 Martin Smith
 
 USAGE:
@@ -113,7 +113,7 @@ EXAMPLES:
 > BackgroundTimer list -?
 
 ```text
-BackgroundTimer v4.0.0.0-dev - Starts, pauses, resumes and stops named timers from separate commands - for timing the parts of a script
+BackgroundTimer v4.1.0.0-dev - Starts, pauses, resumes and stops named timers from separate commands - for timing the parts of a script
 Copyright ? 2018-2026 Martin Smith
 
 DESCRIPTION:
@@ -148,7 +148,7 @@ OPTIONS FILES:
 > BackgroundTimer start -?
 
 ```text
-BackgroundTimer v4.0.0.0-dev - Starts, pauses, resumes and stops named timers from separate commands - for timing the parts of a script
+BackgroundTimer v4.1.0.0-dev - Starts, pauses, resumes and stops named timers from separate commands - for timing the parts of a script
 Copyright ? 2018-2026 Martin Smith
 
 DESCRIPTION:
@@ -182,7 +182,7 @@ OPTIONS FILES:
 > BackgroundTimer stop -?
 
 ```text
-BackgroundTimer v4.0.0.0-dev - Starts, pauses, resumes and stops named timers from separate commands - for timing the parts of a script
+BackgroundTimer v4.1.0.0-dev - Starts, pauses, resumes and stops named timers from separate commands - for timing the parts of a script
 Copyright ? 2018-2026 Martin Smith
 
 DESCRIPTION:
@@ -221,7 +221,7 @@ OPTIONS FILES:
 > BackgroundTimer cancel -?
 
 ```text
-BackgroundTimer v4.0.0.0-dev - Starts, pauses, resumes and stops named timers from separate commands - for timing the parts of a script
+BackgroundTimer v4.1.0.0-dev - Starts, pauses, resumes and stops named timers from separate commands - for timing the parts of a script
 Copyright ? 2018-2026 Martin Smith
 
 DESCRIPTION:
@@ -253,7 +253,7 @@ OPTIONS FILES:
 > BackgroundTimer elapsed -?
 
 ```text
-BackgroundTimer v4.0.0.0-dev - Starts, pauses, resumes and stops named timers from separate commands - for timing the parts of a script
+BackgroundTimer v4.1.0.0-dev - Starts, pauses, resumes and stops named timers from separate commands - for timing the parts of a script
 Copyright ? 2018-2026 Martin Smith
 
 DESCRIPTION:
@@ -291,7 +291,7 @@ OPTIONS FILES:
 > BackgroundTimer pause -?
 
 ```text
-BackgroundTimer v4.0.0.0-dev - Starts, pauses, resumes and stops named timers from separate commands - for timing the parts of a script
+BackgroundTimer v4.1.0.0-dev - Starts, pauses, resumes and stops named timers from separate commands - for timing the parts of a script
 Copyright ? 2018-2026 Martin Smith
 
 DESCRIPTION:
@@ -331,7 +331,7 @@ OPTIONS FILES:
 > BackgroundTimer resume -?
 
 ```text
-BackgroundTimer v4.0.0.0-dev - Starts, pauses, resumes and stops named timers from separate commands - for timing the parts of a script
+BackgroundTimer v4.1.0.0-dev - Starts, pauses, resumes and stops named timers from separate commands - for timing the parts of a script
 Copyright ? 2018-2026 Martin Smith
 
 DESCRIPTION:
@@ -371,7 +371,7 @@ OPTIONS FILES:
 > BackgroundTimer purge -?
 
 ```text
-BackgroundTimer v4.0.0.0-dev - Starts, pauses, resumes and stops named timers from separate commands - for timing the parts of a script
+BackgroundTimer v4.1.0.0-dev - Starts, pauses, resumes and stops named timers from separate commands - for timing the parts of a script
 Copyright ? 2018-2026 Martin Smith
 
 DESCRIPTION:

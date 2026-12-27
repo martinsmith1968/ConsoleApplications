@@ -1,4 +1,4 @@
-TomlFileHandler v4.0.0.0-dev -
+TomlFileHandler v4.1.0.0-dev -
 
 DESCRIPTION:
 Set a value in a TOML file (creating the file, if asked to)

@@ -74,7 +74,7 @@ Notes
 > IniFileHandler -!
 
 ```text
-4.0.0.0-dev
+4.1.0.0-dev
 ```
 
 ## Usage
@@ -84,7 +84,7 @@ Notes
 > IniFileHandler -?
 
 ```text
-IniFileHandler v4.0.0.0-dev - Reads or writes a key's value in a section of an INI file
+IniFileHandler v4.1.0.0-dev - Reads or writes a key's value in a section of an INI file
 Copyright © 2004-2026 Martin Smith
 
 USAGE:
@@ -123,7 +123,7 @@ EXAMPLES:
 > IniFileHandler read -?
 
 ```text
-IniFileHandler v4.0.0.0-dev - Reads or writes a key's value in a section of an INI file
+IniFileHandler v4.1.0.0-dev - Reads or writes a key's value in a section of an INI file
 Copyright © 2004-2026 Martin Smith
 
 DESCRIPTION:
@@ -153,7 +153,7 @@ OPTIONS FILES:
 > IniFileHandler write -?
 
 ```text
-IniFileHandler v4.0.0.0-dev - Reads or writes a key's value in a section of an INI file
+IniFileHandler v4.1.0.0-dev - Reads or writes a key's value in a section of an INI file
 Copyright © 2004-2026 Martin Smith
 
 DESCRIPTION:
@@ -185,7 +185,7 @@ OPTIONS FILES:
 > IniFileHandler delete -?
 
 ```text
-IniFileHandler v4.0.0.0-dev - Reads or writes a key's value in a section of an INI file
+IniFileHandler v4.1.0.0-dev - Reads or writes a key's value in a section of an INI file
 Copyright © 2004-2026 Martin Smith
 
 DESCRIPTION:
@@ -216,7 +216,7 @@ OPTIONS FILES:
 > IniFileHandler remove -?
 
 ```text
-IniFileHandler v4.0.0.0-dev - Reads or writes a key's value in a section of an INI file
+IniFileHandler v4.1.0.0-dev - Reads or writes a key's value in a section of an INI file
 Copyright © 2004-2026 Martin Smith
 
 DESCRIPTION:
@@ -246,7 +246,7 @@ OPTIONS FILES:
 > IniFileHandler export -?
 
 ```text
-IniFileHandler v4.0.0.0-dev - Reads or writes a key's value in a section of an INI file
+IniFileHandler v4.1.0.0-dev - Reads or writes a key's value in a section of an INI file
 Copyright © 2004-2026 Martin Smith
 
 DESCRIPTION:

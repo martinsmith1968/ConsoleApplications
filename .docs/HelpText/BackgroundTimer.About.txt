@@ -1,4 +1,4 @@
-BackgroundTimer v4.0.0.0-dev - Starts, pauses, resumes and stops named timers from separate commands - for timing the parts of a script
+BackgroundTimer v4.1.0.0-dev - Starts, pauses, resumes and stops named timers from separate commands - for timing the parts of a script
 Copyright ? 2018-2026 Martin Smith
 
 USAGE:

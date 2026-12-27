@@ -11,7 +11,7 @@ Formats a .NET composite format string against supplied arguments.
 > PrintFormat -!
 
 ```text
-4.0.0.0-dev
+4.1.0.0-dev
 ```
 
 ## Usage
@@ -21,7 +21,7 @@ Formats a .NET composite format string against supplied arguments.
 > PrintFormat -?
 
 ```text
-PrintFormat v4.0.0.0-dev -
+PrintFormat v4.1.0.0-dev -
 
 DESCRIPTION:
 Formats a .NET composite format string against supplied arguments

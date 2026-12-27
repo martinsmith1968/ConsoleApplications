@@ -1,4 +1,4 @@
-SpecialFolders v4.0.0.0-dev -
+SpecialFolders v4.1.0.0-dev -
 
 DESCRIPTION:
 Lists Windows special folder names and their resolved paths
