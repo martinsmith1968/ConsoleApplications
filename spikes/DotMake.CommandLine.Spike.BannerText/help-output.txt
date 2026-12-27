@@ -1,0 +1,40 @@
+> BannerText -?
+
+BannerText v4.0.0.0-dev
+Copyright © 2004-{Now:yyyy} Martin Smith
+
+Prints text banners, with alignment and header/footer/affix options
+
+USAGE
+  BannerText <text>... [options]
+
+ARGUMENTS
+  <text>  The text line(s) to display [required]
+
+OPTIONS
+  --hlc, --HeaderLineChar <HeaderLineChar>           The character to use for header lines [default: *]
+  --hln, --HeaderLineCount <HeaderLineCount>         The number of header lines to print [default: 1]
+  --flc, --FooterLineChar <FooterLineChar>           The character to use for footer lines [default: *]
+  --fln, --FooterLineCount <FooterLineCount>         The number of footer lines to print [default: 1]
+  --tlc, --TextLineChar <TextLineChar>               The character to use for the text line prefix/suffix [default: *]
+  --tpc, --TitlePrefixCount <TitlePrefixCount>       The number of prefix characters before each text line [default: 2]
+  --tsc, --TitleSuffixCount <TitleSuffixCount>       The number of suffix characters after each text line [default: 2]
+  --tpgs, --TitlePrefixGapSize <TitlePrefixGapSize>  The gap size between the prefix and the text [default: 2]
+  --tsgs, --TitleSuffixGapSize <TitleSuffixGapSize>  The gap size between the text and the suffix [default: 2]
+  --ta, --Alignment <Center|Left|Right>              How to align the text line(s) [default: Left]
+  --minl, --MinTotalLength <MinTotalLength>          The minimum total line length
+  --maxl, --MaxTotalLength <MaxTotalLength>          The maximum total line length
+  -?, -h, --help                                     Show help and usage information
+  -!, --version                                      Show version information
+
+EXAMPLES
+  BannerText "Hello World"
+  BannerText "Hello World" --minl 80
+  BannerText "Hello World" --minl 80 --ta Center
+  BannerText "Hello World" --hlc # --flc # --tlc #
+
+
+> BannerText -!
+
+4.0.0.0-dev+d0b27cd77ced6dcccda1d3d5b3ff19b88da5a1d9
+

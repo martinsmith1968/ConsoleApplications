@@ -33,9 +33,9 @@ public partial class OutputTests
 
         public Task SetImageAsync(byte[] png, CancellationToken cancellation = default) => throw new NotSupportedException();
 
-        public IReadOnlyList<string>? GetFiles() => throw new NotSupportedException();
+        public IReadOnlyList<string> GetFiles() => throw new NotSupportedException();
 
-        public Task<IReadOnlyList<string>?> GetFilesAsync(CancellationToken cancellation = default) => throw new NotSupportedException();
+        public Task<IReadOnlyList<string>> GetFilesAsync(CancellationToken cancellation = default) => throw new NotSupportedException();
 
         public void SetFiles(IEnumerable<string> paths) => throw new NotSupportedException();
 

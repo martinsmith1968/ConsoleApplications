@@ -1,3 +1,8 @@
+// The project is <Nullable>disable</Nullable>, so the string? on the index theory parameter below
+// needs an annotations context of its own (CS8632). Enabling it project-wide brings 20+ CS8603 /
+// CS8604 warnings in with it, which is a change of its own rather than a fix for this one.
+#nullable enable
+
 using Snapshooter.Xunit3;
 
 namespace TomlFileHandler.Tests;
