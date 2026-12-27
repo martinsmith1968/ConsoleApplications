@@ -88,32 +88,32 @@ IniFileHandler v4.1.0.0-dev - Reads or writes a key's value in a section of an I
 Copyright © 2004-2026 Martin Smith
 
 USAGE:
-    IniFileHandler [OPTIONS] <COMMAND>
+  IniFileHandler [OPTIONS] <COMMAND>
 
 COMMANDS:
-    read             Read a key's value from a section of an INI file
-    write            Write a key's value to a section of an INI file (adding the key or section, or the file, if needed)
-    delete           Delete a key from a section of an INI file
-    remove           Remove a whole section, and all its keys, from an INI file
-    export           Export the whole contents of an INI file to another format - CSV (Section, Key, Value) or JSON (an object for each section)
-    ValueExists      Check whether a key exists in a section of an INI file (exit code 0 if it does, 1 if not - nothing is printed)
-    SectionExists    Check whether a section exists in an INI file (exit code 0 if it does, 1 if not - nothing is printed)
+  read             Read a key's value from a section of an INI file
+  write            Write a key's value to a section of an INI file (adding the key or section, or the file, if needed)
+  delete           Delete a key from a section of an INI file
+  remove           Remove a whole section, and all its keys, from an INI file
+  export           Export the whole contents of an INI file to another format - CSV (Section, Key, Value) or JSON (an object for each section)
+  ValueExists      Check whether a key exists in a section of an INI file (exit code 0 if it does, 1 if not - nothing is printed)
+  SectionExists    Check whether a section exists in an INI file (exit code 0 if it does, 1 if not - nothing is printed)
 
 OPTIONS:
-    -h, -?, --help    Prints help information
-    -!, --version     Prints version information
+  -h, -?, --help    Prints help information
+  -!, --version     Prints version information
 
 EXAMPLES:
-    IniFileHandler read -f settings.ini -s Database -k Server
-    IniFileHandler write -f settings.ini -s Database -k Server -v localhost
-    IniFileHandler write -f new.ini -s Database -k Server -v localhost -c
-    IniFileHandler delete -f settings.ini -s Database -k Server
-    IniFileHandler remove -f settings.ini -s Database
-    IniFileHandler export -f settings.ini
-    IniFileHandler export -f settings.ini -t Csv -o settings.csv
-    IniFileHandler export -f settings.ini -t Json
-    IniFileHandler ValueExists -f settings.ini -s Database -k Server
-    IniFileHandler SectionExists -f settings.ini -s Database
+  IniFileHandler read -f settings.ini -s Database -k Server
+  IniFileHandler write -f settings.ini -s Database -k Server -v localhost
+  IniFileHandler write -f new.ini -s Database -k Server -v localhost -c
+  IniFileHandler delete -f settings.ini -s Database -k Server
+  IniFileHandler remove -f settings.ini -s Database
+  IniFileHandler export -f settings.ini
+  IniFileHandler export -f settings.ini -t Csv -o settings.csv
+  IniFileHandler export -f settings.ini -t Json
+  IniFileHandler ValueExists -f settings.ini -s Database -k Server
+  IniFileHandler SectionExists -f settings.ini -s Database
 ```
 
 ### read
@@ -130,20 +130,20 @@ DESCRIPTION:
 Read a key's value from a section of an INI file
 
 USAGE:
-    IniFileHandler read [OPTIONS]
+  IniFileHandler read [OPTIONS]
 
 OPTIONS:
-    -f, --FileName                             The INI file name to access. Required
-    -s, --SectionName                          The Section name to access (Default: the global section, i.e. keys before any section)
-    -k, --KeyName                              The Key name to access. Required
-    -@, --ignore-default-arguments-file +/-    Control whether to read the Default arguments file (if present)
-    -$, --ignore-local-arguments-file +/-      Control whether to read the Local arguments file (if present)
-    -h, -?, --help                             Prints help information
+  -f, --FileName                             The INI file name to access. Required
+  -s, --SectionName                          The Section name to access (Default: the global section, i.e. keys before any section)
+  -k, --KeyName                              The Key name to access. Required
+  -@, --ignore-default-arguments-file +/-    Control whether to read the Default arguments file (if present)
+  -$, --ignore-local-arguments-file +/-      Control whether to read the Local arguments file (if present)
+  -h, -?, --help                             Prints help information
 
 OPTIONS FILES:
-    Defaults can be set in IniFileHandler.read.options, read from the application folder,
-    then your home folder, then the current folder. Later values override earlier ones,
-    and the command line overrides all. Use @filename to read arguments from a file (@@ for a literal @).
+  Defaults can be set in IniFileHandler.read.options, read from the application folder,
+  then your home folder, then the current folder. Later values override earlier ones,
+  and the command line overrides all. Use @filename to read arguments from a file (@@ for a literal @).
 ```
 
 ### write
@@ -160,22 +160,22 @@ DESCRIPTION:
 Write a key's value to a section of an INI file (adding the key or section, or the file, if needed)
 
 USAGE:
-    IniFileHandler write [OPTIONS]
+  IniFileHandler write [OPTIONS]
 
 OPTIONS:
-    -f, --FileName                             The INI file name to access. Required
-    -s, --SectionName                          The Section name to access (Default: the global section, i.e. keys before any section)
-    -k, --KeyName                              The Key name to access. Required
-    -v, --Value                                The Value to write. Required
-    -c, --CreateFile +/-                       Create the file if it doesn't exist (the folder must)
-    -@, --ignore-default-arguments-file +/-    Control whether to read the Default arguments file (if present)
-    -$, --ignore-local-arguments-file +/-      Control whether to read the Local arguments file (if present)
-    -h, -?, --help                             Prints help information
+  -f, --FileName                             The INI file name to access. Required
+  -s, --SectionName                          The Section name to access (Default: the global section, i.e. keys before any section)
+  -k, --KeyName                              The Key name to access. Required
+  -v, --Value                                The Value to write. Required
+  -c, --CreateFile +/-                       Create the file if it doesn't exist (the folder must)
+  -@, --ignore-default-arguments-file +/-    Control whether to read the Default arguments file (if present)
+  -$, --ignore-local-arguments-file +/-      Control whether to read the Local arguments file (if present)
+  -h, -?, --help                             Prints help information
 
 OPTIONS FILES:
-    Defaults can be set in IniFileHandler.write.options, read from the application folder,
-    then your home folder, then the current folder. Later values override earlier ones,
-    and the command line overrides all. Use @filename to read arguments from a file (@@ for a literal @).
+  Defaults can be set in IniFileHandler.write.options, read from the application folder,
+  then your home folder, then the current folder. Later values override earlier ones,
+  and the command line overrides all. Use @filename to read arguments from a file (@@ for a literal @).
 ```
 
 ### delete
@@ -192,21 +192,21 @@ DESCRIPTION:
 Delete a key from a section of an INI file
 
 USAGE:
-    IniFileHandler delete [OPTIONS]
+  IniFileHandler delete [OPTIONS]
 
 OPTIONS:
-    -f, --FileName                             The INI file name to access. Required
-    -s, --SectionName                          The Section name to access (Default: the global section, i.e. keys before any section)
-    -k, --KeyName                              The Key name to access. Required
-    -m, --IgnoreMissing +/-                    Don't fail if the key (or its section) isn't there - so the command can be repeated safely
-    -@, --ignore-default-arguments-file +/-    Control whether to read the Default arguments file (if present)
-    -$, --ignore-local-arguments-file +/-      Control whether to read the Local arguments file (if present)
-    -h, -?, --help                             Prints help information
+  -f, --FileName                             The INI file name to access. Required
+  -s, --SectionName                          The Section name to access (Default: the global section, i.e. keys before any section)
+  -k, --KeyName                              The Key name to access. Required
+  -m, --IgnoreMissing +/-                    Don't fail if the key (or its section) isn't there - so the command can be repeated safely
+  -@, --ignore-default-arguments-file +/-    Control whether to read the Default arguments file (if present)
+  -$, --ignore-local-arguments-file +/-      Control whether to read the Local arguments file (if present)
+  -h, -?, --help                             Prints help information
 
 OPTIONS FILES:
-    Defaults can be set in IniFileHandler.delete.options, read from the application folder,
-    then your home folder, then the current folder. Later values override earlier ones,
-    and the command line overrides all. Use @filename to read arguments from a file (@@ for a literal @).
+  Defaults can be set in IniFileHandler.delete.options, read from the application folder,
+  then your home folder, then the current folder. Later values override earlier ones,
+  and the command line overrides all. Use @filename to read arguments from a file (@@ for a literal @).
 ```
 
 ### remove
@@ -223,20 +223,20 @@ DESCRIPTION:
 Remove a whole section, and all its keys, from an INI file
 
 USAGE:
-    IniFileHandler remove [OPTIONS]
+  IniFileHandler remove [OPTIONS]
 
 OPTIONS:
-    -f, --FileName                             The INI file name to access. Required
-    -s, --SectionName                          The Section name to remove. Required
-    -m, --IgnoreMissing +/-                    Don't fail if the section isn't there - so the command can be repeated safely
-    -@, --ignore-default-arguments-file +/-    Control whether to read the Default arguments file (if present)
-    -$, --ignore-local-arguments-file +/-      Control whether to read the Local arguments file (if present)
-    -h, -?, --help                             Prints help information
+  -f, --FileName                             The INI file name to access. Required
+  -s, --SectionName                          The Section name to remove. Required
+  -m, --IgnoreMissing +/-                    Don't fail if the section isn't there - so the command can be repeated safely
+  -@, --ignore-default-arguments-file +/-    Control whether to read the Default arguments file (if present)
+  -$, --ignore-local-arguments-file +/-      Control whether to read the Local arguments file (if present)
+  -h, -?, --help                             Prints help information
 
 OPTIONS FILES:
-    Defaults can be set in IniFileHandler.remove.options, read from the application folder,
-    then your home folder, then the current folder. Later values override earlier ones,
-    and the command line overrides all. Use @filename to read arguments from a file (@@ for a literal @).
+  Defaults can be set in IniFileHandler.remove.options, read from the application folder,
+  then your home folder, then the current folder. Later values override earlier ones,
+  and the command line overrides all. Use @filename to read arguments from a file (@@ for a literal @).
 ```
 
 ### export
@@ -253,22 +253,22 @@ DESCRIPTION:
 Export the whole contents of an INI file to another format - CSV (Section, Key, Value) or JSON (an object for each section)
 
 USAGE:
-    IniFileHandler export [OPTIONS]
+  IniFileHandler export [OPTIONS]
 
 OPTIONS:
-                                               DEFAULT
-    -f, --FileName                                        The INI file name to access. Required
-    -t, --FormatType                           Csv        The format to export to. Values: Csv, Json
-    -o, --OutputFileName                                  The file to write the export to (Default: write it to the console)
-    --overwrite +/-                                       Replace the output file if it already exists
-    -@, --ignore-default-arguments-file +/-               Control whether to read the Default arguments file (if present)
-    -$, --ignore-local-arguments-file +/-                 Control whether to read the Local arguments file (if present)
-    -h, -?, --help                                        Prints help information
+                                             DEFAULT
+  -f, --FileName                                        The INI file name to access. Required
+  -t, --FormatType                           Csv        The format to export to. Values: Csv, Json
+  -o, --OutputFileName                                  The file to write the export to (Default: write it to the console)
+  --overwrite +/-                                       Replace the output file if it already exists
+  -@, --ignore-default-arguments-file +/-               Control whether to read the Default arguments file (if present)
+  -$, --ignore-local-arguments-file +/-                 Control whether to read the Local arguments file (if present)
+  -h, -?, --help                                        Prints help information
 
 OPTIONS FILES:
-    Defaults can be set in IniFileHandler.export.options, read from the application folder,
-    then your home folder, then the current folder. Later values override earlier ones,
-    and the command line overrides all. Use @filename to read arguments from a file (@@ for a literal @).
+  Defaults can be set in IniFileHandler.export.options, read from the application folder,
+  then your home folder, then the current folder. Later values override earlier ones,
+  and the command line overrides all. Use @filename to read arguments from a file (@@ for a literal @).
 ```
 
 ## Examples

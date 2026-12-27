@@ -2,17 +2,17 @@
 Copyright © 2004-{YEAR} Martin Smith
 
 USAGE:
-    Calendar [OPTIONS] <COMMAND>
+  Calendar [OPTIONS] <COMMAND>
 
 COMMANDS:
-    month, mon    Show a calendar for a single month
-    year, yr      Show a grid of calendars covering a range of months in a year
+  month, mon    Show a calendar for a single month
+  year, yr      Show a grid of calendars covering a range of months in a year
 
 OPTIONS:
-    -h, -?, --help    Prints help information
-    -!, --version     Prints version information
+  -h, -?, --help    Prints help information
+  -!, --version     Prints version information
 
 EXAMPLES:
-    Calendar month -m 7
-    Calendar year -y 2000
-    Calendar year -y 2000 -f 7
+  Calendar month -m 7
+  Calendar year -y 2000
+  Calendar year -y 2000 -f 7

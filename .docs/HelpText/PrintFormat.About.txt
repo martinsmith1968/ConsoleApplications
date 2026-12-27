@@ -4,23 +4,23 @@ DESCRIPTION:
 Formats a .NET composite format string against supplied arguments
 
 USAGE:
-    PrintFormat <format> <arguments> [OPTIONS]
+  PrintFormat <format> <arguments> [OPTIONS]
 
 ARGUMENTS:
-    <format>       The Format string to use - each placeholder is {index,alignment:format} (see the examples)
-    <arguments>    The format arguments
+  <format>       The Format string to use - each placeholder is {index,alignment:format} (see the examples)
+  <arguments>    The format arguments
 
 OPTIONS:
-    -h, -?, --help    Prints help information
-    -!, --version     Prints version information
+  -h, -?, --help    Prints help information
+  -!, --version     Prints version information
 
 EXAMPLES:
-    PrintFormat "{0} is {1}" Bob 5
-    PrintFormat "{0,20} | {1,-20}" right left
-    PrintFormat "{0,-10}{1,8:N2}" Widget 1234.5
-    PrintFormat "{0:N2} / {1:yyyy-MM-dd}" 1234.5 2026-12-25
+  PrintFormat "{0} is {1}" Bob 5
+  PrintFormat "{0,20} | {1,-20}" right left
+  PrintFormat "{0,-10}{1,8:N2}" Widget 1234.5
+  PrintFormat "{0:N2} / {1:yyyy-MM-dd}" 1234.5 2026-12-25
 
 OPTIONS FILES:
-    Defaults can be set in PrintFormat.options, read from the application folder,
-    then your home folder, then the current folder. Later values override earlier ones,
-    and the command line overrides all. Use @filename to read arguments from a file (@@ for a literal @).
+  Defaults can be set in PrintFormat.options, read from the application folder,
+  then your home folder, then the current folder. Later values override earlier ones,
+  and the command line overrides all. Use @filename to read arguments from a file (@@ for a literal @).
