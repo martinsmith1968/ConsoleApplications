@@ -120,4 +120,5 @@ Missing, against what this app uses today:
   the exception before `Program.cs` sees it.
 - **The docs script would need work**, as it would for DotMake: `.scripts/PopulateHelpText.ps1` looks for
   `USAGE:` to decide it has found help text (System.CommandLine writes `Usage:`, and the casing cannot be
-  changed) and finds each command under `COMMANDS:` by its 4-space indent (this uses 2).
+  changed). It used to find each command under `COMMANDS:` by its 4-space indent as well; it now takes the
+  indent from the first line of the section, so only the `USAGE:` half is still a problem.

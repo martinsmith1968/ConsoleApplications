@@ -94,8 +94,9 @@ Different:
   no way to have both a short placeholder and the values.
 - **Enum values are in the placeholder** rather than appended to the description (`Values: Left, Right,
   Center`), and are **sorted alphabetically** rather than left in declaration order - the same as DotMake.
-- **Indentation is 2 spaces, not 4**, and wrapped lines keep their trailing whitespace (Spectre has
-  `TrimTrailingWhitespaceRenderable` for exactly that).
+- **Wrapped lines keep their trailing whitespace** (Spectre has `TrimTrailingWhitespaceRenderable` for
+  exactly that). The 2 space indentation was a difference when this was written; Spectre's has since been
+  reduced to 2 as well (`CommonHelpProvider.IndentSize`), so it no longer is.
 - **No `OPTIONS FILES` footer**, because there are no `.options` files - see below.
 - **The EXAMPLES section has to come last**, after the built-in help, because there is nowhere else to put it.
   Spectre's is also last, so this happens to match; it is luck rather than a choice.

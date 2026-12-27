@@ -97,9 +97,11 @@ Spectre's `config.AddExample` and its help provider cover it between them. Set a
 ### Help output: what changes
 
 Headings become `USAGE` / `OPTIONS` (uppercase is themeable, but the colon cannot be kept - `HeadingCasing`
-runs the heading through the symbol name casing convention, which drops punctuation). Indentation is 2 spaces
-not 4, defaults are inline rather than in a column, enum values sit in the value placeholder and are sorted
-alphabetically rather than left in declaration order, and nothing is wrapped when output is redirected.
+runs the heading through the symbol name casing convention, which drops punctuation). Defaults are inline
+rather than in a column, enum values sit in the value placeholder and are sorted alphabetically rather than
+left in declaration order, and nothing is wrapped when output is redirected. The 2 space indentation used to
+differ from Spectre's 4; it no longer does, Spectre's having since been reduced to 2 as well
+(`CommonHelpProvider.IndentSize`).
 
 A command's own options are listed before the ones it inherits (Spectre does the reverse), and subcommands are
 listed alphabetically unless the root command names them in order via `Children`.
@@ -110,7 +112,8 @@ exists because SpecialFolders' `[name]` runs to 47 values and 657 characters - a
 written ourselves too (the same way as `EXAMPLES`), or those options given a `HelpName`.
 
 `.scripts\PopulateHelpText.ps1` would need changing either way: it decides it has found help text by looking
-for `USAGE:`, and picks commands out of the `COMMANDS:` section by their 4-space indent.
+for `USAGE:`. (It used to pick commands out of the `COMMANDS:` section by their 4-space indent too; it now
+takes the indent from the first line of the section, so that part no longer cares.)
 
 ### Traps found
 
@@ -218,10 +221,11 @@ thing on that branch worth keeping, and it is kept here.
 ### Help output: what changes
 
 Headings become `Description:` / `Usage:` / `Arguments:` / `Options:` - title case with a colon, and
-**unchangeable**, coming from internal localization resources. Indentation is 2 spaces not 4, defaults are
-inline rather than in a column, enum values sit in the value placeholder and are sorted alphabetically rather
-than left in declaration order, value placeholders repeat the option name (`--HeaderLineChar, --hlc <hlc>`),
-and wrapped lines keep their trailing whitespace (which `TrimTrailingWhitespaceRenderable` strips for Spectre).
+**unchangeable**, coming from internal localization resources. Defaults are inline rather than in a column,
+enum values sit in the value placeholder and are sorted alphabetically rather than left in declaration order,
+value placeholders repeat the option name (`--HeaderLineChar, --hlc <hlc>`), and wrapped lines keep their
+trailing whitespace (which `TrimTrailingWhitespaceRenderable` strips for Spectre). The 2 space indentation no
+longer differs: Spectre's has since been reduced to 2 as well (`CommonHelpProvider.IndentSize`).
 
 A command's inherited options are listed before its own, and subcommands are listed in the order they were
 added - both as Spectre does, and both the opposite of DotMake. Commands get a `Description:` section of their
@@ -229,7 +233,8 @@ own, as under Spectre, where DotMake wrote a one-line synopsis. `Options:` is li
 Spectre writes `COMMANDS:` first.
 
 `.scripts\PopulateHelpText.ps1` would need changing either way: it decides it has found help text by looking
-for `USAGE:`, and picks commands out of the `COMMANDS:` section by their 4-space indent.
+for `USAGE:`. (It used to pick commands out of the `COMMANDS:` section by their 4-space indent too; it now
+takes the indent from the first line of the section, so that part no longer cares.)
 
 ### Traps found
 

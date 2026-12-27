@@ -24,9 +24,9 @@
     exactly - `NOTES:` and the copyright line are reachable the same way
 - [x] Decided (2026-12-27): **staying with Spectre.Console.Cli for now.** The spikes stay in `spikes/` as the
   record of what a move would involve, rather than being acted on
-  - What a move would cost, if it is ever revisited: the help output changes shape (headings, indentation,
-    defaults column, enum value order), so every help snapshot and `.docs/HelpText/*` is regenerated, and
-    `.scripts/PopulateHelpText.ps1` needs changing (it looks for `USAGE:` and a 4-space indent under `COMMANDS:`)
+  - What a move would cost, if it is ever revisited: the help output changes shape (headings, defaults column,
+    enum value order), so every help snapshot and `.docs/HelpText/*` is regenerated, and
+    `.scripts/PopulateHelpText.ps1` needs changing (it looks for `USAGE:`)
   - And: `ArgumentsFileExpander` carries over but `CommandArgumentSchema` must read `[CliOption]` instead
     of Spectre's attributes, and `NOTES:` / the copyright line need the same treatment as `EXAMPLES` already
     has in `spikes/DotMake.CommandLine.Spike.Common`
@@ -77,6 +77,26 @@ Not evaluated (superseded by the Spectre.Console.Cli decision): CommandLineUtils
   - Command's own options first, then `--ignore-default / local-arguments-file`, then `-h|--help` / `--version` last
   - `-?` is shown as a help alias (Spectre already accepted it); `-@` / `-$` are the ignore-file aliases
 - [x] Help grid is padded to full width (`TrimTrailingWhitespaceRenderable` strips trailing padding)
+- [x] Help sections are indented by 2 spaces, not 4 (`CommonHelpProvider.IndentSize`)
+  - The four grids `CommonHelpProvider` builds (`COMMANDS:`, `ARGUMENTS:`, `OPTIONS:`, `VALUES:`) take it from
+    `IndentedColumn()`; the `NOTES:` / `OPTIONS FILES:` footer lines take it from `Indent`
+  - `USAGE:` and `EXAMPLES:` come from Spectre's own help provider, which hard codes 4 through its internal
+    `Composer.Tab()` and exposes no setting - so `GetUsage` / `GetExamples` now wrap what it writes in
+    `ReindentRenderable`, which rewrites the leading whitespace of each rendered line. Cloning both methods was
+    the alternative, and would have meant reproducing how a usage line is assembled
+  - `.scripts/PopulateHelpText.ps1` found each command under `COMMANDS:` by a hard-coded 4-space indent, so it
+    silently found no commands and deleted every `<App>-<command>.About.txt`; it now takes the indent from the
+    first line of the section, so it no longer cares what the indent is
+  - Every help snapshot and `.docs/HelpText/*` regenerated. Three descriptions that used to wrap
+    (ExeInfo `<files>`, Toaster, DiskSummary `space`) now fit on one line, the indent having freed 2 columns
+  - `DESCRIPTION:` is still written flush left by Spectre's `GetDescription`, as it always was - the only
+    section not indented. Worth settling one way or the other
+- [x] `apps/BackgroundTimer/BackgroundTimer.csproj` was saved as ISO-8859-1, not UTF-8
+  - Its `©` was a lone `0xA9` byte, which MSBuild (reading the file as UTF-8) could not decode, so
+    `AssemblyCopyright` held a replacement character and all nine `BackgroundTimer*.About.txt` files read
+    `Copyright ? 2018-2026` instead of `Copyright ©`
+  - `.editorconfig` already says `charset = utf-8` under `[*]`, so the file was simply in violation; it was the
+    only csproj in the repo that was
 - [x] Arguments files implemented (`ArgumentsFileExpander`): `<app>[.<command>].options` from exe folder, home folder, current folder, then the command line (`@file` supported); `-@` / `--ignore-default-arguments-file` skips exe+home, `-$` / `--ignore-local-arguments-file` skips current folder
   - `@@value` escapes a literal `@value` argument
   - Nested `@file` includes (a line starting with `@` inside any arguments file) are an error; use `@@` for a literal `@`
