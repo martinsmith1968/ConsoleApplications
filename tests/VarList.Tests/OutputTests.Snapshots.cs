@@ -31,7 +31,7 @@ public partial class OutputTests
             Environment.SetEnvironmentVariable(name, null, EnvironmentVariableTarget.Process);
     }
 
-    private async Task<int> Run(params string[] args)
+    private static async Task<int> Run(params string[] args)
     {
         SetSampleVariables();
         try
@@ -116,7 +116,7 @@ public partial class OutputTests
     [InlineData("A.C", "ABC", false)]          // other regular expression characters are plain characters
     [InlineData("A.C", "A.C", true)]
     [InlineData("(x)", "(x)", true)]
-    public void Matches_treats_star_and_question_mark_as_wildcards_and_ignores_case(string search, string name, bool expected)
+    public void Matches_treats_star_and_question_mark_as_wildcards_and_ignores_case(string? search, string name, bool expected)
     {
         VarListCommand.Matches(name, search).ShouldBe(expected);
     }
